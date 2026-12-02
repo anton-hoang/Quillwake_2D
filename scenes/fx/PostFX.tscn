@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/post_fx.gd" id="1_post_fx_script"]
+[ext_resource type="Resource" path="res://resources/PostFXSettings.tres" id="2_default_settings"]
+[ext_resource type="Shader" path="res://assets/shaders/grade_post.gdshader" id="3_grade_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grade"]
+shader = ExtResource("3_grade_shader")
+shader_parameter/virtual_res = Vector2(480, 270)
+shader_parameter/highlight_clamp = 0.92
+shader_parameter/contrast = 1.14
+shader_parameter/levels = 16.0
+shader_parameter/dither_strength = 0.42
+shader_parameter/vignette = 0.28
+
+[node name="PostFX" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("1_post_fx_script")
+default_settings = ExtResource("2_default_settings")
+
+[node name="GradeRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_grade")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
