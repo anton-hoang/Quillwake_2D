@@ -1,0 +1,166 @@
+[gd_resource type="SpriteFrames" load_steps=22 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/vfx/skyfall_talon_sheet.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_dive_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_dive_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_dive_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_dive_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 0, 32, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_ring_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 64, 96, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_ring_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 64, 96, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_ring_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 64, 96, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_ring_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(288, 64, 96, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_ring_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(384, 64, 96, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_ring_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(480, 64, 96, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_dust_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 88, 32, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_dust_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 88, 32, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_dust_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 88, 32, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_dust_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 88, 32, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_dust_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 88, 32, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_dust_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(160, 88, 32, 24)
+
+[sub_resource type="AtlasTexture" id="Atlas_debris_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 112, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_debris_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 112, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_debris_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 112, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Atlas_debris_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 112, 16, 16)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_debris_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_debris_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_debris_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_debris_3")
+}],
+"loop": false,
+"name": &"debris_chunks",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_dive_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_dive_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_dive_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_dive_3")
+}],
+"loop": true,
+"name": &"dive_lines",
+"speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_dust_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_dust_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_dust_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_dust_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_dust_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_dust_5")
+}],
+"loop": false,
+"name": &"dust_pair",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_ring_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_ring_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_ring_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_ring_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_ring_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_ring_5")
+}],
+"loop": false,
+"name": &"shockwave",
+"speed": 26.0
+}]

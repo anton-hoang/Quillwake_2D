@@ -1,0 +1,99 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skyfall_talon.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://resources/SkyfallTalonSpriteFrames.tres" id="2_skyfall_frames"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="3_soft_light"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_skill_skyfall_impact.mp3" id="4_impact_sfx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dive"]
+size = Vector2(18, 22)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shockwave"]
+size = Vector2(96, 24)
+
+[sub_resource type="Gradient" id="Gradient_dust"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.95, 0.96, 0.9, 0.95, 0.62, 0.78, 0.88, 0.75, 0.35, 0.42, 0.48, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_dust"]
+gradient = SubResource("Gradient_dust")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(36, 3, 1)
+direction = Vector3(0, -1, 0)
+spread = 65.0
+initial_velocity_min = 32.0
+initial_velocity_max = 95.0
+gravity = Vector3(0, 170, 0)
+scale_min = 1.0
+scale_max = 2.0
+color_ramp = SubResource("GradientTexture1D_dust")
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_px"]
+size = Vector2(1, 1)
+
+[node name="SkyfallTalon" type="Node2D"]
+z_index = 6
+script = ExtResource("1_script")
+landing_impact_sfx = ExtResource("4_impact_sfx")
+
+[node name="DiveSpeedLines" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -26)
+sprite_frames = ExtResource("2_skyfall_frames")
+animation = &"dive_lines"
+autoplay = "dive_lines"
+
+[node name="ShockwaveRing" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(0, -9)
+sprite_frames = ExtResource("2_skyfall_frames")
+animation = &"shockwave"
+
+[node name="LandingDustPair" type="AnimatedSprite2D" parent="."]
+visible = false
+z_index = 7
+position = Vector2(0, -10)
+sprite_frames = ExtResource("2_skyfall_frames")
+animation = &"dust_pair"
+
+[node name="DiveHitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DiveHitbox"]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_dive")
+
+[node name="ShockwaveArea" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 5
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShockwaveArea"]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_shockwave")
+disabled = true
+
+[node name="LandingDust" type="GPUParticles2D" parent="."]
+position = Vector2(0, -2)
+emitting = false
+amount = 24
+process_material = SubResource("ParticleProcessMaterial_dust")
+texture = SubResource("PlaceholderTexture2D_px")
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.92
+local_coords = false
+
+[node name="RimLight" type="PointLight2D" parent="."]
+position = Vector2(0, -12)
+color = Color(0.45, 0.8, 1, 1)
+energy = 0.72
+shadow_enabled = false
+texture = ExtResource("3_soft_light")
+texture_scale = 0.8
+
+[node name="SfxPlayer" type="AudioStreamPlayer2D" parent="."]
+volume_db = 0.0
