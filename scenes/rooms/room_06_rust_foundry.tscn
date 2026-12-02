@@ -1,0 +1,248 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/Room.tscn" id="1_base_room"]
+[ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_room_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/Checkpoint.tscn" id="3_checkpoint"]
+[ext_resource type="Script" path="res://scripts/systems/spawn_point.gd" id="4_spawn_point"]
+[ext_resource type="PackedScene" path="res://scenes/props/SkillShrine.tscn" id="5_skill_shrine"]
+[ext_resource type="Resource" path="res://resources/skills/Rootsnare.tres" id="6_rootsnare"]
+[ext_resource type="PackedScene" path="res://scenes/props/BurnableBarrier.tscn" id="7_burnable_barrier"]
+[ext_resource type="PackedScene" path="res://scenes/props/LightShaft.tscn" id="8_light_shaft"]
+[ext_resource type="PackedScene" path="res://scenes/props/LanternLight.tscn" id="9_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/props/HangingCable.tscn" id="10_cable"]
+[ext_resource type="PackedScene" path="res://scenes/props/WallRuneSign.tscn" id="11_wall_rune"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/MossCrawler.tscn" id="12_crawler"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/SporeDrifter.tscn" id="13_drifter"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/RustboundWarden.tscn" id="14_warden"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/SporeSpitter.tscn" id="15_spitter"]
+
+[sub_resource type="RectangleShape2D" id="Rect_floor"]
+size = Vector2(544, 32)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall"]
+size = Vector2(16, 256)
+
+[sub_resource type="RectangleShape2D" id="Rect_gantry_low"]
+size = Vector2(112, 8)
+
+[sub_resource type="RectangleShape2D" id="Rect_gantry_high"]
+size = Vector2(128, 8)
+
+[sub_resource type="RectangleShape2D" id="Rect_ceiling"]
+size = Vector2(576, 16)
+
+[node name="Room06RustFoundry" instance=ExtResource("1_base_room")]
+room_id = &"rust_foundry_01"
+area_name = "RUST FOUNDRY"
+subarea_name = "OVERGROWN GANTRY"
+minimap_coords = Vector2i(-1, -1)
+camera_limits = Rect2i(0, 0, 576, 272)
+mood = "warm_fog"
+light_shaft_color = Color(0.98, 0.86, 0.56, 1)
+light_shaft_angle = 20.0
+light_shaft_density = 0.24
+
+[node name="Background" parent="." index="0"]
+offset_right = 576.0
+offset_bottom = 272.0
+
+[node name="SpawnDefault" parent="Spawns" index="0"]
+position = Vector2(56, 224)
+
+[node name="SpawnFromSouthCrypt" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
+position = Vector2(56, 224)
+script = ExtResource("4_spawn_point")
+spawn_id = &"from_south_crypt"
+facing_direction = 1
+
+[node name="SpawnFromSouthShortcut" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
+position = Vector2(512, 224)
+script = ExtResource("4_spawn_point")
+spawn_id = &"from_south_shortcut"
+facing_direction = -1
+
+[node name="DoorSouthCrypt" parent="Doors" instance=ExtResource("2_room_door")]
+position = Vector2(24, 200)
+target_room_path = "res://scenes/rooms/room_05_skyfall_crypt.tscn"
+target_spawn_id = &"from_north_foundry"
+direction = -1
+
+[node name="DoorEastShortcut" parent="Doors" instance=ExtResource("2_room_door")]
+position = Vector2(552, 200)
+target_room_path = "res://scenes/rooms/room_01_mosswake_yards.tscn"
+target_spawn_id = &"from_north_shortcut"
+direction = 1
+
+[node name="Ceiling" type="StaticBody2D" parent="Props"]
+position = Vector2(288, 8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/Ceiling"]
+shape = SubResource("Rect_ceiling")
+
+[node name="Rect" type="ColorRect" parent="Props/Ceiling"]
+offset_left = -288.0
+offset_top = -8.0
+offset_right = 288.0
+offset_bottom = 8.0
+color = Color(0.2, 0.17, 0.14, 1)
+
+[node name="WallLeft" type="StaticBody2D" parent="Props"]
+position = Vector2(8, 144)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/WallLeft"]
+shape = SubResource("Rect_wall")
+
+[node name="Rect" type="ColorRect" parent="Props/WallLeft"]
+offset_left = -8.0
+offset_top = -128.0
+offset_right = 8.0
+offset_bottom = 128.0
+color = Color(0.2, 0.17, 0.14, 1)
+
+[node name="WallRight" type="StaticBody2D" parent="Props"]
+position = Vector2(568, 144)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/WallRight"]
+shape = SubResource("Rect_wall")
+
+[node name="Rect" type="ColorRect" parent="Props/WallRight"]
+offset_left = -8.0
+offset_top = -128.0
+offset_right = 8.0
+offset_bottom = 128.0
+color = Color(0.2, 0.17, 0.14, 1)
+
+[node name="MainFloor" type="StaticBody2D" parent="Props"]
+position = Vector2(288, 240)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/MainFloor"]
+shape = SubResource("Rect_floor")
+
+[node name="IronBase" type="ColorRect" parent="Props/MainFloor"]
+offset_left = -272.0
+offset_top = -16.0
+offset_right = 272.0
+offset_bottom = 16.0
+color = Color(0.24, 0.2, 0.16, 1)
+
+[node name="MossTop" type="ColorRect" parent="Props/MainFloor"]
+offset_left = -272.0
+offset_top = -16.0
+offset_right = 272.0
+offset_bottom = -13.0
+color = Color(0.38, 0.48, 0.26, 1)
+
+[node name="GantryLow" type="StaticBody2D" parent="Props"]
+position = Vector2(188, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/GantryLow"]
+position = Vector2(0, 4)
+shape = SubResource("Rect_gantry_low")
+one_way_collision = true
+
+[node name="Beam" type="ColorRect" parent="Props/GantryLow"]
+offset_left = -56.0
+offset_top = 0.0
+offset_right = 56.0
+offset_bottom = 8.0
+color = Color(0.36, 0.25, 0.17, 1)
+
+[node name="TopTrim" type="ColorRect" parent="Props/GantryLow"]
+offset_left = -56.0
+offset_top = 0.0
+offset_right = 56.0
+offset_bottom = 2.0
+color = Color(0.56, 0.44, 0.28, 1)
+
+[node name="GantryHigh" type="StaticBody2D" parent="Props"]
+position = Vector2(336, 140)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/GantryHigh"]
+position = Vector2(0, 4)
+shape = SubResource("Rect_gantry_high")
+one_way_collision = true
+
+[node name="Beam" type="ColorRect" parent="Props/GantryHigh"]
+offset_left = -64.0
+offset_top = 0.0
+offset_right = 64.0
+offset_bottom = 8.0
+color = Color(0.36, 0.25, 0.17, 1)
+
+[node name="TopTrim" type="ColorRect" parent="Props/GantryHigh"]
+offset_left = -64.0
+offset_top = 0.0
+offset_right = 64.0
+offset_bottom = 2.0
+color = Color(0.48, 0.58, 0.3, 1)
+
+[node name="Checkpoint" parent="Props" instance=ExtResource("3_checkpoint")]
+position = Vector2(104, 224)
+spawn_id = &"foundry_lantern"
+
+[node name="RootsnareShrine" parent="Props" instance=ExtResource("5_skill_shrine")]
+position = Vector2(336, 140)
+skill_data = ExtResource("6_rootsnare")
+skill_id = &"rootsnare"
+shrine_color = Color(0.54, 0.92, 0.44, 1)
+prompt_text = "[E] Rootsnare"
+
+[node name="ShortcutBarrierEast" parent="Props" instance=ExtResource("7_burnable_barrier")]
+position = Vector2(486, 224)
+barrier_id = &"foundry_east_shortcut_barrier"
+
+[node name="FoundryRune" parent="Props" instance=ExtResource("11_wall_rune")]
+position = Vector2(452, 224)
+hint_text = "SHORTCUT BACK TO MOSSWAKE YARDS
+BURN THE ROTTEN BARRICADE WITH [U]"
+
+[node name="LightShaft1" parent="Props" instance=ExtResource("8_light_shaft")]
+position = Vector2(210, 136)
+
+[node name="LightShaft2" parent="Props" instance=ExtResource("8_light_shaft")]
+position = Vector2(420, 136)
+base_alpha = 0.18
+
+[node name="LanternMid" parent="Props" instance=ExtResource("9_lantern")]
+position = Vector2(276, 224)
+
+[node name="Cable1" parent="Props" instance=ExtResource("10_cable")]
+position = Vector2(160, 20)
+
+[node name="Cable2" parent="Props" instance=ExtResource("10_cable")]
+position = Vector2(408, 20)
+
+[node name="MossCrawler1" parent="Props" instance=ExtResource("12_crawler")]
+position = Vector2(216, 224)
+
+[node name="RustboundWarden" parent="Props" instance=ExtResource("14_warden")]
+position = Vector2(356, 224)
+
+[node name="SporeSpitter1" parent="Props" instance=ExtResource("15_spitter")]
+position = Vector2(164, 180)
+
+[node name="SporeDrifter1" parent="Props" instance=ExtResource("13_drifter")]
+position = Vector2(312, 92)
+
+[node name="ShortcutSign" type="Label" parent="Props"]
+offset_left = 486.0
+offset_top = 160.0
+offset_right = 560.0
+offset_bottom = 172.0
+theme_override_colors/font_color = Color(0.9, 0.86, 0.72, 0.92)
+theme_override_colors/font_outline_color = Color(0.06, 0.06, 0.05, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 8
+text = "Yards ->"

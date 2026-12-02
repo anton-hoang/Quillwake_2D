@@ -1,0 +1,76 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/spawn_point.gd" id="1_spawn_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(480, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(16, 270)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ledge"]
+size = Vector2(96, 12)
+
+[node name="Room01Start" type="Node2D"]
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0.08, 0.11, 0.1, 1)
+
+[node name="WorldGeometry" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorShape" type="CollisionShape2D" parent="WorldGeometry"]
+position = Vector2(240, 254)
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="FloorVisual" type="ColorRect" parent="WorldGeometry"]
+offset_top = 238.0
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0.18, 0.27, 0.21, 1)
+
+[node name="LeftWallShape" type="CollisionShape2D" parent="WorldGeometry"]
+position = Vector2(8, 135)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="LeftWallVisual" type="ColorRect" parent="WorldGeometry"]
+offset_right = 16.0
+offset_bottom = 270.0
+color = Color(0.14, 0.21, 0.17, 1)
+
+[node name="RightWallShape" type="CollisionShape2D" parent="WorldGeometry"]
+position = Vector2(472, 135)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWallVisual" type="ColorRect" parent="WorldGeometry"]
+offset_left = 464.0
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0.14, 0.21, 0.17, 1)
+
+[node name="LedgeShape" type="CollisionShape2D" parent="WorldGeometry"]
+position = Vector2(240, 190)
+shape = SubResource("RectangleShape2D_ledge")
+
+[node name="LedgeVisual" type="ColorRect" parent="WorldGeometry"]
+offset_left = 192.0
+offset_top = 184.0
+offset_right = 288.0
+offset_bottom = 196.0
+color = Color(0.24, 0.36, 0.26, 1)
+
+[node name="SpawnDefault" type="Marker2D" parent="." groups=["spawn_points"]]
+position = Vector2(96, 238)
+script = ExtResource("1_spawn_script")
+spawn_id = &"default"
+
+[node name="TitleLabel" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 320.0
+offset_bottom = 48.0
+text = "MOSSWAKE (480x270)
+Move: A/D or Arrows | Jump: Space/Z"

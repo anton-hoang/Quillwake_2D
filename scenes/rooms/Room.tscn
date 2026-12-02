@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/room.gd" id="1_room_script"]
+[ext_resource type="TileSet" path="res://assets/tilesets/mosswake_tileset.tres" id="2_tileset"]
+[ext_resource type="Script" path="res://scripts/systems/spawn_point.gd" id="3_spawn_script"]
+[ext_resource type="PackedScene" path="res://scenes/props/AtmosphereRig.tscn" id="4_atmosphere_rig"]
+
+[node name="Room" type="Node2D"]
+script = ExtResource("1_room_script")
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -40
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0.04, 0.06, 0.06, 1)
+
+[node name="DecorationLayer" type="TileMapLayer" parent="."]
+modulate = Color(0.66, 0.68, 0.6, 1)
+z_index = -2
+tile_set = ExtResource("2_tileset")
+
+[node name="GroundLayer" type="TileMapLayer" parent="."]
+tile_set = ExtResource("2_tileset")
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="SpawnDefault" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
+position = Vector2(64, 224)
+script = ExtResource("3_spawn_script")
+spawn_id = &"default"
+
+[node name="Doors" type="Node2D" parent="."]
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="AtmosphereRig" parent="." instance=ExtResource("4_atmosphere_rig")]

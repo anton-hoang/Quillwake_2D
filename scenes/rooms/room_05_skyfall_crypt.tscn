@@ -1,0 +1,347 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rooms/Room.tscn" id="1_base_room"]
+[ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_room_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/Checkpoint.tscn" id="3_checkpoint"]
+[ext_resource type="Script" path="res://scripts/systems/spawn_point.gd" id="4_spawn_point"]
+[ext_resource type="PackedScene" path="res://scenes/props/BreakableFloor.tscn" id="5_breakable_floor"]
+[ext_resource type="PackedScene" path="res://scenes/props/EmberShardPickup.tscn" id="6_ember_shard"]
+[ext_resource type="PackedScene" path="res://scenes/props/WallRuneSign.tscn" id="7_wall_rune"]
+[ext_resource type="PackedScene" path="res://scenes/props/GlowMushroom.tscn" id="8_glow_mushroom"]
+[ext_resource type="PackedScene" path="res://scenes/props/LanternLight.tscn" id="9_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/MossCrawler.tscn" id="10_crawler"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/SporeDrifter.tscn" id="11_drifter"]
+[ext_resource type="PackedScene" path="res://scenes/props/SkillShrine.tscn" id="12_skill_shrine"]
+[ext_resource type="Resource" path="res://resources/skills/SkyfallTalon.tres" id="13_skyfall_talon"]
+
+[sub_resource type="RectangleShape2D" id="Rect_ceiling"]
+size = Vector2(480, 16)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall_side"]
+size = Vector2(16, 256)
+
+[sub_resource type="RectangleShape2D" id="Rect_upper_floor_half"]
+size = Vector2(200, 16)
+
+[sub_resource type="RectangleShape2D" id="Rect_vault_wall"]
+size = Vector2(128, 80)
+
+[sub_resource type="RectangleShape2D" id="Rect_vault_floor"]
+size = Vector2(448, 32)
+
+[sub_resource type="RectangleShape2D" id="Rect_jump_plat"]
+size = Vector2(56, 8)
+
+[sub_resource type="RectangleShape2D" id="Rect_climb_step"]
+size = Vector2(36, 6)
+
+[node name="Room05SkyfallCrypt" instance=ExtResource("1_base_room")]
+room_id = &"skyfall_crypt_05"
+area_name = "THE WAKE"
+subarea_name = "SKYFALL CRYPT"
+minimap_coords = Vector2i(-1, 0)
+camera_limits = Rect2i(0, 0, 480, 272)
+mood = "glow_dark"
+
+[node name="Background" parent="." index="0"]
+offset_right = 480.0
+offset_bottom = 272.0
+
+[node name="SpawnDefault" parent="Spawns" index="0"]
+position = Vector2(56, 144)
+
+[node name="SpawnFromEast" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
+position = Vector2(416, 144)
+script = ExtResource("4_spawn_point")
+spawn_id = &"from_east"
+facing_direction = -1
+
+[node name="SpawnFromNorthFoundry" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
+position = Vector2(56, 144)
+script = ExtResource("4_spawn_point")
+spawn_id = &"from_north_foundry"
+facing_direction = 1
+
+[node name="DoorEast" parent="Doors" instance=ExtResource("2_room_door")]
+position = Vector2(452, 120)
+target_room_path = "res://scenes/rooms/room_01_mosswake_yards.tscn"
+target_spawn_id = &"from_west_crypt"
+direction = 1
+
+[node name="DoorNorthFoundry" parent="Doors" instance=ExtResource("2_room_door")]
+position = Vector2(32, 120)
+target_room_path = "res://scenes/rooms/room_06_rust_foundry.tscn"
+target_spawn_id = &"from_south_crypt"
+direction = -1
+
+[node name="VaultBackdrop" type="ColorRect" parent="Props"]
+z_index = -4
+offset_left = 144.0
+offset_top = 160.0
+offset_right = 336.0
+offset_bottom = 240.0
+color = Color(0.05, 0.08, 0.09, 0.94)
+
+[node name="Ceiling" type="StaticBody2D" parent="Props"]
+position = Vector2(240, 8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/Ceiling"]
+shape = SubResource("Rect_ceiling")
+
+[node name="Rect" type="ColorRect" parent="Props/Ceiling"]
+offset_left = -240.0
+offset_top = -8.0
+offset_right = 240.0
+offset_bottom = 8.0
+color = Color(0.11, 0.14, 0.13, 1)
+
+[node name="WallLeft" type="StaticBody2D" parent="Props"]
+position = Vector2(8, 144)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/WallLeft"]
+shape = SubResource("Rect_wall_side")
+
+[node name="Rect" type="ColorRect" parent="Props/WallLeft"]
+offset_left = -8.0
+offset_top = -128.0
+offset_right = 8.0
+offset_bottom = 128.0
+color = Color(0.11, 0.14, 0.13, 1)
+
+[node name="WallRight" type="StaticBody2D" parent="Props"]
+position = Vector2(472, 144)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/WallRight"]
+shape = SubResource("Rect_wall_side")
+
+[node name="Rect" type="ColorRect" parent="Props/WallRight"]
+offset_left = -8.0
+offset_top = -128.0
+offset_right = 8.0
+offset_bottom = 128.0
+color = Color(0.11, 0.14, 0.13, 1)
+
+[node name="UpperFloorLeft" type="StaticBody2D" parent="Props"]
+position = Vector2(116, 152)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/UpperFloorLeft"]
+shape = SubResource("Rect_upper_floor_half")
+
+[node name="Stone" type="ColorRect" parent="Props/UpperFloorLeft"]
+offset_left = -100.0
+offset_top = -8.0
+offset_right = 100.0
+offset_bottom = 8.0
+color = Color(0.18, 0.21, 0.2, 1)
+
+[node name="Trim" type="ColorRect" parent="Props/UpperFloorLeft"]
+offset_left = -100.0
+offset_top = -8.0
+offset_right = 100.0
+offset_bottom = -6.0
+color = Color(0.32, 0.44, 0.36, 1)
+
+[node name="UpperFloorRight" type="StaticBody2D" parent="Props"]
+position = Vector2(364, 152)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/UpperFloorRight"]
+shape = SubResource("Rect_upper_floor_half")
+
+[node name="Stone" type="ColorRect" parent="Props/UpperFloorRight"]
+offset_left = -100.0
+offset_top = -8.0
+offset_right = 100.0
+offset_bottom = 8.0
+color = Color(0.18, 0.21, 0.2, 1)
+
+[node name="Trim" type="ColorRect" parent="Props/UpperFloorRight"]
+offset_left = -100.0
+offset_top = -8.0
+offset_right = 100.0
+offset_bottom = -6.0
+color = Color(0.32, 0.44, 0.36, 1)
+
+[node name="VaultWallLeft" type="StaticBody2D" parent="Props"]
+position = Vector2(80, 200)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/VaultWallLeft"]
+shape = SubResource("Rect_vault_wall")
+
+[node name="Stone" type="ColorRect" parent="Props/VaultWallLeft"]
+offset_left = -64.0
+offset_top = -40.0
+offset_right = 64.0
+offset_bottom = 40.0
+color = Color(0.12, 0.15, 0.14, 1)
+
+[node name="VaultWallRight" type="StaticBody2D" parent="Props"]
+position = Vector2(400, 200)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/VaultWallRight"]
+shape = SubResource("Rect_vault_wall")
+
+[node name="Stone" type="ColorRect" parent="Props/VaultWallRight"]
+offset_left = -64.0
+offset_top = -40.0
+offset_right = 64.0
+offset_bottom = 40.0
+color = Color(0.12, 0.15, 0.14, 1)
+
+[node name="VaultFloor" type="StaticBody2D" parent="Props"]
+position = Vector2(240, 256)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/VaultFloor"]
+shape = SubResource("Rect_vault_floor")
+
+[node name="Stone" type="ColorRect" parent="Props/VaultFloor"]
+offset_left = -224.0
+offset_top = -16.0
+offset_right = 224.0
+offset_bottom = 16.0
+color = Color(0.15, 0.19, 0.18, 1)
+
+[node name="Trim" type="ColorRect" parent="Props/VaultFloor"]
+offset_left = -224.0
+offset_top = -16.0
+offset_right = 224.0
+offset_bottom = -14.0
+color = Color(0.28, 0.42, 0.36, 1)
+
+[node name="HighJumpPlatform" type="StaticBody2D" parent="Props"]
+position = Vector2(172, 108)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/HighJumpPlatform"]
+position = Vector2(0, 4)
+shape = SubResource("Rect_jump_plat")
+one_way_collision = true
+
+[node name="Stone" type="ColorRect" parent="Props/HighJumpPlatform"]
+offset_left = -28.0
+offset_top = 0.0
+offset_right = 28.0
+offset_bottom = 8.0
+color = Color(0.22, 0.26, 0.25, 1)
+
+[node name="Trim" type="ColorRect" parent="Props/HighJumpPlatform"]
+offset_left = -28.0
+offset_top = 0.0
+offset_right = 28.0
+offset_bottom = 2.0
+color = Color(0.36, 0.56, 0.48, 1)
+
+[node name="ClimbStepLow" type="StaticBody2D" parent="Props"]
+position = Vector2(288, 206)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ClimbStepLow"]
+position = Vector2(0, 3)
+shape = SubResource("Rect_climb_step")
+one_way_collision = true
+
+[node name="Stone" type="ColorRect" parent="Props/ClimbStepLow"]
+offset_left = -18.0
+offset_top = 0.0
+offset_right = 18.0
+offset_bottom = 6.0
+color = Color(0.24, 0.28, 0.27, 1)
+
+[node name="ClimbStepHigh" type="StaticBody2D" parent="Props"]
+position = Vector2(252, 174)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ClimbStepHigh"]
+position = Vector2(0, 3)
+shape = SubResource("Rect_climb_step")
+one_way_collision = true
+
+[node name="Stone" type="ColorRect" parent="Props/ClimbStepHigh"]
+offset_left = -18.0
+offset_top = 0.0
+offset_right = 18.0
+offset_bottom = 6.0
+color = Color(0.24, 0.28, 0.27, 1)
+
+[node name="CrackedVaultFloor" parent="Props" instance=ExtResource("5_breakable_floor")]
+position = Vector2(240, 144)
+floor_id = &"skyfall_crypt_hidden_floor"
+
+[node name="HiddenEmberShard" parent="Props" instance=ExtResource("6_ember_shard")]
+position = Vector2(192, 222)
+pickup_id = &"skyfall_crypt_hidden_shard"
+
+[node name="Checkpoint" parent="Props" instance=ExtResource("3_checkpoint")]
+position = Vector2(116, 144)
+spawn_id = &"skyfall_crypt_lantern"
+
+[node name="SkyfallTalonShrine" parent="Props" instance=ExtResource("12_skill_shrine")]
+position = Vector2(172, 108)
+skill_data = ExtResource("13_skyfall_talon")
+skill_id = &"skyfall_talon"
+shrine_color = Color(0.45, 0.82, 1, 1)
+prompt_text = "[E] Skyfall Talon"
+
+[node name="SkyfallHintRune" parent="Props" instance=ExtResource("7_wall_rune")]
+position = Vector2(82, 144)
+hint_text = "SKYFALL TALON [P] (AIR ONLY, >24PX)
+DIVE TO POGO ENEMIES OR SMASH
+THE CRACKED FLOOR FOR HIDDEN LOOT"
+
+[node name="VaultMushroomLeft" parent="Props" instance=ExtResource("8_glow_mushroom")]
+position = Vector2(162, 240)
+
+[node name="VaultMushroomRight" parent="Props" instance=ExtResource("8_glow_mushroom")]
+position = Vector2(318, 240)
+
+[node name="UpperLantern" parent="Props" instance=ExtResource("9_lantern")]
+position = Vector2(400, 144)
+
+[node name="MossCrawler1" parent="Props" instance=ExtResource("10_crawler")]
+position = Vector2(316, 144)
+
+[node name="MossCrawler2" parent="Props" instance=ExtResource("10_crawler")]
+position = Vector2(364, 144)
+
+[node name="SporeDrifterPogo" parent="Props" instance=ExtResource("11_drifter")]
+position = Vector2(240, 86)
+
+[node name="VaultLabel" type="Label" parent="Props"]
+offset_left = 152.0
+offset_top = 184.0
+offset_right = 236.0
+offset_bottom = 194.0
+theme_override_colors/font_color = Color(0.55, 0.88, 1, 0.88)
+theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.08, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 8
+text = "HIDDEN VAULT"
+
+[node name="BackSign" type="Label" parent="Props"]
+offset_left = 372.0
+offset_top = 92.0
+offset_right = 456.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.76, 0.86, 0.8, 0.9)
+theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.06, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 8
+text = "Yards ->"
