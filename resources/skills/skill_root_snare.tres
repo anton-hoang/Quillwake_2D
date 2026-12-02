@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/skills/SkillData.gd" id="1_skill_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_skill_root_snare.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/skills/SkillRootSnare.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_skill_data")
+id = &"root_snare"
+display_name = "Root Snare"
+icon = ExtResource("2_icon")
+energy_cost = 30.0
+cooldown = 2.5
+cast_time = 0.14
+recovery_time = 0.16
+can_cast_in_air = false
+lock_movement = true
+unlock_flag = "skill_root_snare"
+scene = ExtResource("3_scene")

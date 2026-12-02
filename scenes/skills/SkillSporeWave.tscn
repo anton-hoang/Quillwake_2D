@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_spore_wave.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://resources/VfxSpriteFrames.tres" id="2_vfx"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="3_light"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded"]
+light_mode = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wave"]
+size = Vector2(16, 14)
+
+[node name="SkillSporeWave" type="Area2D"]
+z_index = 6
+collision_layer = 8
+collision_mask = 5
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+modulate = Color(0.58, 1, 0.82, 1)
+material = SubResource("CanvasItemMaterial_unshaded")
+sprite_frames = ExtResource("2_vfx")
+animation = &"dash_trail"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_wave")
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+color = Color(0.55, 0.98, 0.78, 1)
+energy = 0.5
+shadow_enabled = false
+texture = ExtResource("3_light")
+texture_scale = 0.5

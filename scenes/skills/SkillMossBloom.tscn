@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_moss_bloom.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://resources/VfxSpriteFrames.tres" id="2_vfx"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="3_light"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded"]
+light_mode = 1
+
+[node name="SkillMossBloom" type="Node2D"]
+z_index = 6
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+modulate = Color(0.52, 0.98, 0.72, 1)
+material = SubResource("CanvasItemMaterial_unshaded")
+sprite_frames = ExtResource("2_vfx")
+animation = &"spore_burst"
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+color = Color(0.58, 1, 0.78, 1)
+energy = 0.65
+shadow_enabled = false
+texture = ExtResource("3_light")
+texture_scale = 0.65
