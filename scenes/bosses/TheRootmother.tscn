@@ -1,0 +1,229 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/the_rootmother.gd" id="1_boss_script"]
+[ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="2_contact_script"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/RootSpike.tscn" id="3_root_spike"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/BossSporeOrb.tscn" id="4_spore_orb"]
+[ext_resource type="PackedScene" path="res://scenes/props/EmberShardPickup.tscn" id="5_ember_shard"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="6_light_tex"]
+[ext_resource type="Script" path="res://scripts/systems/light_flicker.gd" id="7_flicker"]
+[ext_resource type="SpriteFrames" path="res://resources/RootmotherSpriteFrames.tres" id="8_sprite_frames"]
+[ext_resource type="Material" path="res://resources/SpriteOutline.tres" id="9_sprite_outline"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(64, 108)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(54, 96)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_biolum"]
+light_mode = 1
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_idle"]
+resource_name = "idle"
+length = 1.15
+loop_mode = 1
+
+[sub_resource type="Animation" id="Animation_roar_intro"]
+resource_name = "roar_intro"
+length = 1.0
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(1.0),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_finish_attack_sequence"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_phase_shift"]
+resource_name = "phase_shift"
+length = 0.9
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.9),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_finish_attack_sequence"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_attack_root_spikes"]
+resource_name = "attack_root_spikes"
+length = 1.05
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.35, 1.05),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"_execute_root_spikes"
+}, {
+"args": [],
+"method": &"_finish_attack_sequence"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_attack_spore_orbs"]
+resource_name = "attack_spore_orbs"
+length = 1.05
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.4, 1.05),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"_execute_spore_orbs"
+}, {
+"args": [],
+"method": &"_finish_attack_sequence"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_attack_arena_sweep"]
+resource_name = "attack_arena_sweep"
+length = 1.2
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.45, 1.2),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"_execute_arena_sweep"
+}, {
+"args": [],
+"method": &"_finish_attack_sequence"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_defeated"]
+resource_name = "defeated"
+length = 1.6
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(1.6),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_complete_defeat"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rootmother"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"attack_arena_sweep": SubResource("Animation_attack_arena_sweep"),
+&"attack_root_spikes": SubResource("Animation_attack_root_spikes"),
+&"attack_spore_orbs": SubResource("Animation_attack_spore_orbs"),
+&"defeated": SubResource("Animation_defeated"),
+&"idle": SubResource("Animation_idle"),
+&"phase_shift": SubResource("Animation_phase_shift"),
+&"roar_intro": SubResource("Animation_roar_intro")
+}
+
+[node name="TheRootmother" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_boss_script")
+max_health = 24
+knockback_resistance = 1.0
+uses_gravity = false
+death_particle_color = Color(0.38, 1, 0.62, 1)
+ember_shard_scene = ExtResource("5_ember_shard")
+root_spike_scene = ExtResource("3_root_spike")
+spore_orb_scene = ExtResource("4_spore_orb")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -54)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+material = ExtResource("9_sprite_outline")
+position = Vector2(0, -72)
+sprite_frames = ExtResource("8_sprite_frames")
+animation = &"idle"
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 8
+
+[node name="HurtboxShape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -54)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="ContactDamageArea" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_contact_script")
+damage = 1
+
+[node name="ContactShape" type="CollisionShape2D" parent="ContactDamageArea"]
+position = Vector2(0, -48)
+shape = SubResource("RectangleShape2D_contact")
+
+[node name="CoreLight" type="PointLight2D" parent="."]
+position = Vector2(0, -82)
+color = Color(0.32, 1, 0.58, 1)
+energy = 0.82
+blend_mode = 0
+texture = ExtResource("6_light_tex")
+texture_scale = 1.55
+script = ExtResource("7_flicker")
+base_energy = 0.82
+flicker_amplitude = 0.08
+flicker_speed = 2.4
+scale_pulse_amplitude = 0.05
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_rootmother")
+}

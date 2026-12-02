@@ -1,0 +1,49 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/boss_spore_orb.gd" id="1_orb_script"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="2_light_tex"]
+[ext_resource type="Script" path="res://scripts/systems/light_flicker.gd" id="3_flicker"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_orb"]
+radius = 6.0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded"]
+light_mode = 1
+
+[node name="BossSporeOrb" type="Area2D"]
+collision_layer = 20
+collision_mask = 3
+script = ExtResource("1_orb_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_orb")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="OuterHalo" type="ColorRect" parent="Visual"]
+material = SubResource("CanvasItemMaterial_unshaded")
+offset_left = -5.0
+offset_top = -5.0
+offset_right = 5.0
+offset_bottom = 5.0
+color = Color(0.24, 0.96, 0.56, 0.65)
+
+[node name="Core" type="ColorRect" parent="Visual"]
+material = SubResource("CanvasItemMaterial_unshaded")
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+color = Color(0.84, 1, 0.62, 1)
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+color = Color(0.32, 1, 0.6, 1)
+energy = 0.72
+blend_mode = 0
+texture = ExtResource("2_light_tex")
+texture_scale = 0.55
+script = ExtResource("3_flicker")
+base_energy = 0.72
+flicker_amplitude = 0.08
+flicker_speed = 5.0
+scale_pulse_amplitude = 0.05

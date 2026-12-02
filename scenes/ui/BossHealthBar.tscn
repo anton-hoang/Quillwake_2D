@@ -1,0 +1,93 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/boss_health_bar.gd" id="1_bar_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/boss_bar_frame.png" id="2_boss_frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/boss_bar_fill.png" id="3_boss_fill"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_transparent"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_trail"]
+bg_color = Color(0.9, 0.87, 0.78, 0.96)
+border_width_bottom = 1
+border_color = Color(0.49, 0.45, 0.39, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fill"]
+texture = ExtResource("3_boss_fill")
+axis_stretch_horizontal = 1
+
+[node name="BossHealthBar" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_bar_script")
+
+[node name="BottomMargin" type="MarginContainer" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -44.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 90
+theme_override_constants/margin_right = 90
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BottomMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="BossNameLabel" type="Label" parent="BottomMargin/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.95, 0.89, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.05, 0.06, 0.95)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
+text = "THE ROOTMOTHER"
+horizontal_alignment = 1
+
+[node name="BarFrame" type="NinePatchRect" parent="BottomMargin/VBoxContainer"]
+custom_minimum_size = Vector2(240, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_boss_frame")
+patch_margin_left = 24
+patch_margin_top = 6
+patch_margin_right = 24
+patch_margin_bottom = 6
+
+[node name="TrailBar" type="ProgressBar" parent="BottomMargin/VBoxContainer/BarFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 8.0
+offset_right = -20.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_transparent")
+theme_override_styles/fill = SubResource("StyleBoxFlat_trail")
+value = 100.0
+show_percentage = false
+
+[node name="HealthBar" type="ProgressBar" parent="BottomMargin/VBoxContainer/BarFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 8.0
+offset_right = -20.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_transparent")
+theme_override_styles/fill = SubResource("StyleBoxTexture_fill")
+value = 100.0
+show_percentage = false
