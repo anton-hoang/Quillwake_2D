@@ -1,0 +1,108 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/spore_drifter.gd" id="1_drifter_script"]
+[ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="2_contact_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemySporeProjectile.tscn" id="3_projectile"]
+[ext_resource type="Script" path="res://scripts/systems/drop_entry.gd" id="4_drop_entry"]
+[ext_resource type="PackedScene" path="res://scenes/props/MossOrbPickup.tscn" id="5_moss_orb"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="6_light_tex"]
+[ext_resource type="SpriteFrames" path="res://resources/SporeDrifterSpriteFrames.tres" id="7_sprite_frames"]
+[ext_resource type="Material" path="res://resources/SpriteOutline.tres" id="8_sprite_outline"]
+
+[sub_resource type="Resource" id="Resource_drop_orb"]
+script = ExtResource("4_drop_entry")
+pickup_scene = ExtResource("5_moss_orb")
+drop_chance = 0.8
+min_count = 1
+max_count = 2
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 8.0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_biolum"]
+light_mode = 1
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+
+[sub_resource type="Animation" id="Animation_shoot"]
+resource_name = "shoot"
+length = 0.56
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.24, 0.56),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"_fire_spore_projectile"
+}, {
+"args": [],
+"method": &"_finish_shoot"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_drifter"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"shoot": SubResource("Animation_shoot")
+}
+
+[node name="SporeDrifter" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_drifter_script")
+max_health = 2
+uses_gravity = false
+chase_range = 170.0
+attack_range = 170.0
+death_particle_color = Color(0.42, 0.98, 0.64, 1)
+drop_table = Array[ExtResource("4_drop_entry")]([SubResource("Resource_drop_orb")])
+projectile_scene = ExtResource("3_projectile")
+shoot_cooldown = 2.4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+material = ExtResource("8_sprite_outline")
+position = Vector2(0, 2)
+sprite_frames = ExtResource("7_sprite_frames")
+animation = &"float"
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(0, 6)
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 8
+
+[node name="HurtboxShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CircleShape2D_body")
+
+[node name="ContactDamageArea" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_contact_script")
+damage = 1
+
+[node name="ContactShape" type="CollisionShape2D" parent="ContactDamageArea"]
+shape = SubResource("CircleShape2D_body")
+
+[node name="GlowLight" type="PointLight2D" parent="."]
+color = Color(0.32, 0.98, 0.66, 1)
+energy = 0.7
+blend_mode = 0
+texture = ExtResource("6_light_tex")
+texture_scale = 0.7
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_drifter")
+}

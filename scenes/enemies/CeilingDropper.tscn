@@ -1,0 +1,125 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/ceiling_dropper.gd" id="1_dropper_script"]
+[ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="2_contact_script"]
+[ext_resource type="Script" path="res://scripts/systems/drop_entry.gd" id="3_drop_entry"]
+[ext_resource type="PackedScene" path="res://scenes/props/MossOrbPickup.tscn" id="4_moss_orb"]
+[ext_resource type="Material" path="res://resources/SpriteOutline.tres" id="5_sprite_outline"]
+
+[sub_resource type="Resource" id="Resource_drop_orb"]
+script = ExtResource("3_drop_entry")
+pickup_scene = ExtResource("4_moss_orb")
+drop_chance = 0.75
+min_count = 1
+max_count = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(12, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(10, 10)
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_drop_telegraph"]
+resource_name = "drop_telegraph"
+length = 0.26
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.12, 0.18, 0.24),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(-2, 0), Vector2(2, 0), Vector2(-2, 1), Vector2(0, 2)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_dropper"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"drop_telegraph": SubResource("Animation_drop_telegraph")
+}
+
+[node name="CeilingDropper" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_dropper_script")
+max_health = 3
+uses_gravity = false
+attack_cooldown = 1.4
+death_particle_color = Color(0.86, 0.42, 0.36, 1)
+drop_table = Array[ExtResource("3_drop_entry")]([SubResource("Resource_drop_orb")])
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="ColorRect" parent="Visual"]
+material = ExtResource("5_sprite_outline")
+offset_left = -6.0
+offset_right = 6.0
+offset_bottom = 11.0
+color = Color(0.48, 0.24, 0.28, 1)
+
+[node name="Spines" type="ColorRect" parent="Visual"]
+material = ExtResource("5_sprite_outline")
+offset_left = -4.0
+offset_top = 10.0
+offset_right = 4.0
+offset_bottom = 13.0
+color = Color(0.88, 0.38, 0.34, 1)
+
+[node name="EyeL" type="ColorRect" parent="Visual"]
+offset_left = -4.0
+offset_top = 5.0
+offset_right = -2.0
+offset_bottom = 7.0
+color = Color(1, 0.88, 0.35, 1)
+
+[node name="EyeR" type="ColorRect" parent="Visual"]
+offset_left = 2.0
+offset_top = 5.0
+offset_right = 4.0
+offset_bottom = 7.0
+color = Color(1, 0.88, 0.35, 1)
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 8
+
+[node name="HurtboxShape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="ContactDamageArea" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_contact_script")
+damage = 1
+
+[node name="ContactShape" type="CollisionShape2D" parent="ContactDamageArea"]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_contact")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_dropper")
+}
