@@ -1,0 +1,197 @@
+[gd_resource type="SpriteFrames" load_steps=25 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/vfx/rootsnare_sheet.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_tele_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_tele_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 0, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_tele_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 0, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_tele_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 0, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_erupt_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 64, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_erupt_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 64, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_erupt_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 64, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_erupt_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 64, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_erupt_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 64, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_erupt_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(240, 64, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_hold_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 128, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_hold_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 128, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_hold_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 128, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_hold_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 128, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_ret_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 192, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_ret_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 192, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_ret_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 192, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_ret_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 192, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_ret_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 192, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_pillar_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 256, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_chip_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 256, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_chip_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 256, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_chip_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 256, 48, 64)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_chip_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_chip_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_chip_2")
+}],
+"loop": false,
+"name": &"bark_chips",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_erupt_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_erupt_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_erupt_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_erupt_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_erupt_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_erupt_5")
+}],
+"loop": false,
+"name": &"eruption",
+"speed": 26.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_hold_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hold_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hold_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_hold_3")
+}],
+"loop": true,
+"name": &"hold",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_pillar_0")
+}],
+"loop": false,
+"name": &"pillar",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_ret_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_ret_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_ret_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_ret_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_ret_4")
+}],
+"loop": false,
+"name": &"retract",
+"speed": 22.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_tele_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_tele_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_tele_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_tele_3")
+}],
+"loop": false,
+"name": &"telegraph",
+"speed": 8.0
+}]

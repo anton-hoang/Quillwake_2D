@@ -1,0 +1,237 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/rootsnare.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://resources/RootsnareSpriteFrames.tres" id="2_root_frames"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vfx/bark_chip_px.png" id="3_bark_chip"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="4_soft_light"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_skill_rootsnare_erupt.mp3" id="5_erupt_sfx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eruption"]
+size = Vector2(46, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+size = Vector2(32, 6)
+
+[sub_resource type="Gradient" id="Gradient_dust"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.72, 0.64, 0.46, 0.9, 0.52, 0.44, 0.3, 0.65, 0.34, 0.28, 0.2, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_dust"]
+gradient = SubResource("Gradient_dust")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(18, 2, 1)
+direction = Vector3(0, -1, 0)
+spread = 48.0
+initial_velocity_min = 14.0
+initial_velocity_max = 42.0
+gravity = Vector3(0, 65, 0)
+scale_min = 1.0
+scale_max = 2.0
+color_ramp = SubResource("GradientTexture1D_dust")
+
+[sub_resource type="Gradient" id="Gradient_bark"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.85, 0.82, 0.72, 0.95, 0.45, 0.38, 0.28, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_bark"]
+gradient = SubResource("Gradient_bark")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bark"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(18, 4, 1)
+direction = Vector3(0, -1, 0)
+spread = 58.0
+initial_velocity_min = 42.0
+initial_velocity_max = 108.0
+gravity = Vector3(0, 260, 0)
+scale_min = 1.0
+scale_max = 1.0
+color_ramp = SubResource("GradientTexture1D_bark")
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_px"]
+size = Vector2(1, 1)
+
+[sub_resource type="Animation" id="Animation_RESET"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("RootsClip/RootsGroup:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(36, 62)]
+}
+
+[sub_resource type="Animation" id="Animation_grow"]
+resource_name = "grow"
+length = 0.16
+step = 0.02
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("RootsClip/RootsGroup:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.16),
+"transitions": PackedFloat32Array(0.5, 1.5, 1),
+"update": 0,
+"values": [Vector2(36, 94), Vector2(36, 60), Vector2(36, 62)]
+}
+
+[sub_resource type="Animation" id="Animation_hold"]
+resource_name = "hold"
+length = 0.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("RootsClip/RootsGroup:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(36, 62), Vector2(36, 62)]
+}
+
+[sub_resource type="Animation" id="Animation_retract"]
+resource_name = "retract"
+length = 0.22
+step = 0.02
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("RootsClip/RootsGroup:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.22),
+"transitions": PackedFloat32Array(2, 1),
+"update": 0,
+"values": [Vector2(36, 62), Vector2(36, 96)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rootsnare"]
+_data = {
+&"RESET": SubResource("Animation_RESET"),
+&"grow": SubResource("Animation_grow"),
+&"hold": SubResource("Animation_hold"),
+&"retract": SubResource("Animation_retract")
+}
+
+[node name="Rootsnare" type="Node2D"]
+z_index = 4
+script = ExtResource("1_script")
+sfx_rumble = ExtResource("5_erupt_sfx")
+
+[node name="DirtCracks" type="Node2D" parent="."]
+visible = false
+z_index = 1
+
+[node name="CrackSprite" type="AnimatedSprite2D" parent="DirtCracks"]
+position = Vector2(0, -28)
+sprite_frames = ExtResource("2_root_frames")
+animation = &"telegraph"
+
+[node name="RootsClip" type="Control" parent="."]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = -36.0
+offset_top = -62.0
+offset_right = 36.0
+offset_bottom = 0.0
+mouse_filter = 2
+
+[node name="RootsGroup" type="Node2D" parent="RootsClip"]
+position = Vector2(36, 62)
+
+[node name="RootLeft" type="AnimatedSprite2D" parent="RootsClip/RootsGroup"]
+visible = false
+position = Vector2(-16, -28)
+sprite_frames = ExtResource("2_root_frames")
+animation = &"eruption"
+
+[node name="RootRight" type="AnimatedSprite2D" parent="RootsClip/RootsGroup"]
+visible = false
+position = Vector2(16, -28)
+sprite_frames = ExtResource("2_root_frames")
+animation = &"eruption"
+flip_h = true
+
+[node name="RootCenter" type="AnimatedSprite2D" parent="RootsClip/RootsGroup"]
+visible = false
+z_index = 1
+position = Vector2(0, -28)
+sprite_frames = ExtResource("2_root_frames")
+animation = &"eruption"
+
+[node name="EruptionHitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 4
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EruptionHitbox"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_eruption")
+disabled = true
+
+[node name="PlatformBody" type="StaticBody2D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlatformBody"]
+position = Vector2(0, -29)
+shape = SubResource("RectangleShape2D_platform")
+disabled = true
+one_way_collision = true
+
+[node name="DustParticles" type="GPUParticles2D" parent="."]
+position = Vector2(0, -1)
+z_index = 5
+emitting = false
+amount = 14
+process_material = SubResource("ParticleProcessMaterial_dust")
+texture = SubResource("PlaceholderTexture2D_px")
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.85
+local_coords = false
+
+[node name="BarkParticles" type="GPUParticles2D" parent="."]
+position = Vector2(0, -4)
+z_index = 6
+emitting = false
+amount = 16
+process_material = SubResource("ParticleProcessMaterial_bark")
+texture = ExtResource("3_bark_chip")
+lifetime = 0.44
+one_shot = true
+explosiveness = 0.9
+local_coords = false
+
+[node name="RimLight" type="PointLight2D" parent="."]
+position = Vector2(0, -22)
+color = Color(0.46, 0.92, 0.56, 1)
+energy = 0.42
+shadow_enabled = false
+texture = ExtResource("4_soft_light")
+texture_scale = 0.72
+
+[node name="SfxPlayer" type="AudioStreamPlayer2D" parent="."]
+volume_db = -3.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_rootsnare")
+}
