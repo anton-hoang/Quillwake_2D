@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PostFXSettings" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/post_fx_settings.gd" id="1_post_fx_settings"]
+
+[resource]
+script = ExtResource("1_post_fx_settings")
+highlight_clamp = 0.92
+contrast = 1.14
+levels = 16.0
+dither_strength = 0.42
+vignette = 0.28

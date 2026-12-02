@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://ke6f85os2aih"
+path="res://.godot/imported/mosswake_pixel.fnt-42035b1ca9ee25fcceee79d1f63df0ae.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/mosswake_pixel.fnt"
+dest_files=["res://.godot/imported/mosswake_pixel.fnt-42035b1ca9ee25fcceee79d1f63df0ae.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=1
