@@ -1,0 +1,19 @@
+[gd_resource type="NoiseTexture2D" load_steps=3 format=3]
+
+[sub_resource type="Gradient" id="Gradient_fog_wisps"]
+offsets = PackedFloat32Array(0.28, 0.62, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.42, 1, 1, 1, 0.82)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_fog"]
+noise_type = 3
+seed = 17
+frequency = 0.012
+fractal_octaves = 3
+fractal_gain = 0.55
+
+[resource]
+width = 480
+height = 192
+seamless = true
+color_ramp = SubResource("Gradient_fog_wisps")
+noise = SubResource("FastNoiseLite_fog")
