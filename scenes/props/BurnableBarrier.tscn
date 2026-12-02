@@ -1,0 +1,150 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/burnable_barrier.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="2_soft_light"]
+[ext_resource type="Script" path="res://scripts/systems/lamp_flicker.gd" id="3_lamp_flicker"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_barrier"]
+size = Vector2(16, 40)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_additive"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_fire"]
+offsets = PackedFloat32Array(0, 0.4, 0.8, 1)
+colors = PackedColorArray(1, 0.94, 0.68, 1, 0.98, 0.56, 0.16, 0.95, 0.68, 0.18, 0.06, 0.65, 0.2, 0.12, 0.08, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fire"]
+gradient = SubResource("Gradient_fire")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fire"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(7, 18, 1)
+direction = Vector3(0, -1, 0)
+spread = 32.0
+initial_velocity_min = 18.0
+initial_velocity_max = 52.0
+gravity = Vector3(0, -24, 0)
+scale_min = 1.0
+scale_max = 2.0
+color_ramp = SubResource("GradientTexture1D_fire")
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_px"]
+size = Vector2(1, 1)
+
+[node name="BurnableBarrier" type="StaticBody2D" groups=["burnable"]]
+z_index = 1
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_barrier")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="Outline" type="ColorRect" parent="VisualRoot"]
+offset_left = -9.0
+offset_top = -41.0
+offset_right = 9.0
+offset_bottom = 0.0
+color = Color(0.11, 0.07, 0.05, 1)
+
+[node name="LeftPost" type="ColorRect" parent="VisualRoot"]
+offset_left = -8.0
+offset_top = -40.0
+offset_right = -2.0
+offset_bottom = -1.0
+color = Color(0.36, 0.24, 0.15, 1)
+
+[node name="RightPost" type="ColorRect" parent="VisualRoot"]
+offset_left = 2.0
+offset_top = -40.0
+offset_right = 8.0
+offset_bottom = -1.0
+color = Color(0.32, 0.21, 0.13, 1)
+
+[node name="CenterGap" type="ColorRect" parent="VisualRoot"]
+offset_left = -2.0
+offset_top = -40.0
+offset_right = 2.0
+offset_bottom = -1.0
+color = Color(0.2, 0.13, 0.09, 1)
+
+[node name="CrossPlankTop" type="ColorRect" parent="VisualRoot"]
+offset_left = -8.0
+offset_top = -34.0
+offset_right = 8.0
+offset_bottom = -28.0
+color = Color(0.47, 0.32, 0.2, 1)
+
+[node name="CrossPlankMid" type="ColorRect" parent="VisualRoot"]
+offset_left = -8.0
+offset_top = -22.0
+offset_right = 8.0
+offset_bottom = -16.0
+color = Color(0.43, 0.29, 0.18, 1)
+
+[node name="CrossPlankLow" type="ColorRect" parent="VisualRoot"]
+offset_left = -8.0
+offset_top = -10.0
+offset_right = 8.0
+offset_bottom = -4.0
+color = Color(0.39, 0.26, 0.16, 1)
+
+[node name="MossPatchTop" type="ColorRect" parent="VisualRoot"]
+offset_left = -7.0
+offset_top = -35.0
+offset_right = 1.0
+offset_bottom = -32.0
+color = Color(0.32, 0.45, 0.26, 1)
+
+[node name="MossPatchLow" type="ColorRect" parent="VisualRoot"]
+offset_left = 1.0
+offset_top = -11.0
+offset_right = 7.0
+offset_bottom = -7.0
+color = Color(0.27, 0.4, 0.23, 1)
+
+[node name="Crack1" type="ColorRect" parent="VisualRoot"]
+offset_left = -5.0
+offset_top = -27.0
+offset_right = -4.0
+offset_bottom = -18.0
+color = Color(0.14, 0.09, 0.06, 1)
+
+[node name="Crack2" type="ColorRect" parent="VisualRoot"]
+offset_left = 4.0
+offset_top = -15.0
+offset_right = 5.0
+offset_bottom = -5.0
+color = Color(0.14, 0.09, 0.06, 1)
+
+[node name="FlameParticles" type="GPUParticles2D" parent="."]
+position = Vector2(0, -20)
+z_index = 6
+material = SubResource("CanvasItemMaterial_additive")
+emitting = false
+amount = 24
+process_material = SubResource("ParticleProcessMaterial_fire")
+texture = SubResource("PlaceholderTexture2D_px")
+lifetime = 0.48
+local_coords = false
+
+[node name="BurnLight" type="PointLight2D" parent="."]
+position = Vector2(0, -20)
+enabled = false
+color = Color(1, 0.62, 0.22, 1)
+energy = 0.0
+shadow_enabled = false
+texture = ExtResource("2_soft_light")
+texture_scale = 0.85
+script = ExtResource("3_lamp_flicker")
+base_energy = 0.0
+flicker_amplitude = 0.14
+max_energy = 1.0
+flicker_speed = 9.0
+pulse_only = false

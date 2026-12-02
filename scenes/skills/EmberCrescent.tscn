@@ -1,0 +1,100 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/ember_crescent.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="2_soft_light"]
+[ext_resource type="Script" path="res://scripts/systems/lamp_flicker.gd" id="3_lamp_flicker"]
+[ext_resource type="SpriteFrames" path="res://resources/EmberCrescentSpriteFrames.tres" id="4_crescent_frames"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vfx/ember_spark_px.png" id="5_spark_px"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded"]
+light_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_additive"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_crescent"]
+size = Vector2(20, 32)
+
+[sub_resource type="Curve" id="Curve_trail_width"]
+_data = [Vector2(0, 0.15), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_trail"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.75, 0.25, 0.08, 0, 0.96, 0.56, 0.16, 0.55, 1, 0.9, 0.55, 0.92)
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.95, 0.72, 1, 0.98, 0.58, 0.18, 0.9, 0.72, 0.2, 0.06, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_sparks"]
+gradient = SubResource("Gradient_sparks")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sparks"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 6.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 35.0
+initial_velocity_max = 115.0
+gravity = Vector3(0, 140, 0)
+damping_min = 30.0
+damping_max = 60.0
+scale_min = 1.0
+scale_max = 1.0
+color_ramp = SubResource("GradientTexture1D_sparks")
+
+[node name="EmberCrescent" type="Area2D"]
+z_index = 6
+collision_layer = 8
+collision_mask = 5
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_crescent")
+
+[node name="VisualPivot" type="Node2D" parent="."]
+
+[node name="CrescentSprite" type="AnimatedSprite2D" parent="VisualPivot"]
+material = SubResource("CanvasItemMaterial_unshaded")
+sprite_frames = ExtResource("4_crescent_frames")
+animation = &"loop"
+autoplay = "loop"
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+color = Color(1, 0.68, 0.26, 1)
+energy = 0.8
+shadow_enabled = false
+texture = ExtResource("2_soft_light")
+texture_scale = 0.75
+script = ExtResource("3_lamp_flicker")
+base_energy = 0.8
+flicker_amplitude = 0.12
+max_energy = 1.0
+flicker_speed = 8.5
+scale_pulse_amplitude = 0.04
+pulse_only = false
+
+[node name="TrailLine" type="Line2D" parent="."]
+top_level = true
+z_index = 5
+material = SubResource("CanvasItemMaterial_additive")
+width = 6.0
+width_curve = SubResource("Curve_trail_width")
+gradient = SubResource("Gradient_trail")
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="EmberSparks" type="GPUParticles2D" parent="."]
+z_index = 7
+material = SubResource("CanvasItemMaterial_additive")
+emitting = false
+amount = 14
+process_material = SubResource("ParticleProcessMaterial_sparks")
+texture = ExtResource("5_spark_px")
+lifetime = 0.34
+one_shot = true
+explosiveness = 0.92
+local_coords = false

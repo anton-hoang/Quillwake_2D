@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/skills/SkillData.gd" id="1_skill_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_skill_ember_crescent.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/skills/EmberCrescent.tscn" id="3_scene"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_skill_ember_crescent.mp3" id="4_sfx"]
+
+[resource]
+script = ExtResource("1_skill_data")
+id = &"ember_crescent"
+display_name = "Ember Crescent"
+icon = ExtResource("2_icon")
+energy_cost = 20.0
+cooldown = 1.2
+cast_time = 0.12
+recovery_time = 0.15
+can_cast_in_air = true
+lock_movement = false
+unlock_flag = "skill_ember_crescent"
+scene = ExtResource("3_scene")
+sfx = ExtResource("4_sfx")

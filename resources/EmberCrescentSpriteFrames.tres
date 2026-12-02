@@ -1,0 +1,166 @@
+[gd_resource type="SpriteFrames" load_steps=22 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/vfx/ember_crescent_sheet.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_loop_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_loop_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_loop_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_loop_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_loop_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_loop_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(240, 0, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_trail_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_trail_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_trail_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_trail_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 48, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_burst_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_burst_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_burst_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_burst_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_burst_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_burst_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(240, 96, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_spark_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_spark_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_spark_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_spark_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 144, 48, 48)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_loop_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_loop_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_loop_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_loop_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_loop_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_loop_5")
+}],
+"loop": true,
+"name": &"loop",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_spark_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_spark_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_spark_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_spark_3")
+}],
+"loop": false,
+"name": &"spark_variants",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_trail_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_trail_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_trail_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_trail_3")
+}],
+"loop": false,
+"name": &"trail_fade",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_burst_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_burst_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_burst_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_burst_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_burst_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_burst_5")
+}],
+"loop": false,
+"name": &"wall_burst",
+"speed": 22.0
+}]
