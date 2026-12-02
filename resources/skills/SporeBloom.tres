@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/skills/SkillData.gd" id="1_skill_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_skill_moss_bloom.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/skills/SporeBloom.tscn" id="3_scene"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_skill_spore_bloom.mp3" id="4_sfx"]
+
+[resource]
+script = ExtResource("1_skill_data")
+id = &"spore_bloom"
+display_name = "Spore Bloom"
+icon = ExtResource("2_icon")
+energy_cost = 30.0
+cooldown = 6.0
+cast_time = 0.2
+recovery_time = 0.2
+can_cast_in_air = false
+lock_movement = true
+unlock_flag = "skill_spore_bloom"
+scene = ExtResource("3_scene")
+sfx = ExtResource("4_sfx")

@@ -1,0 +1,133 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/spore_bloom.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/shaders/dithered_cloud.gdshader" id="2_cloud_shader"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="3_soft_light"]
+[ext_resource type="Script" path="res://scripts/systems/lamp_flicker.gd" id="4_lamp_flicker"]
+[ext_resource type="SpriteFrames" path="res://resources/SporeBloomSpriteFrames.tres" id="5_spore_frames"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vfx/spore_mote_px.png" id="6_mote_px"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cloud"]
+shader = ExtResource("2_cloud_shader")
+shader_parameter/color_inner = Color(0.56, 0.98, 0.8, 1)
+shader_parameter/color_outer = Color(0.2, 0.56, 0.48, 1)
+shader_parameter/pixel_grid = Vector2(144, 144)
+shader_parameter/max_alpha = 0.34
+shader_parameter/fade = 1.0
+shader_parameter/swirl_speed = 0.75
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded"]
+light_mode = 1
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_burst"]
+radius = 56.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cloud"]
+radius = 72.0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_additive"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_spores"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(0.68, 1, 0.86, 0, 0.56, 0.98, 0.8, 0.95, 0.34, 0.84, 0.66, 0.8, 0.22, 0.6, 0.5, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_spores"]
+gradient = SubResource("Gradient_spores")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_spores"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 62.0
+direction = Vector3(0, -1, 0)
+spread = 28.0
+initial_velocity_min = 10.0
+initial_velocity_max = 26.0
+gravity = Vector3(0, -8, 0)
+scale_min = 1.0
+scale_max = 1.0
+color_ramp = SubResource("GradientTexture1D_spores")
+
+[node name="SporeBloom" type="Node2D"]
+z_index = 4
+script = ExtResource("1_script")
+
+[node name="CloudVisual" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_cloud")
+offset_left = -72.0
+offset_top = -72.0
+offset_right = 72.0
+offset_bottom = 72.0
+mouse_filter = 2
+
+[node name="CloudSprites" type="Node2D" parent="."]
+
+[node name="CloudLeft" type="AnimatedSprite2D" parent="CloudSprites"]
+modulate = Color(0.92, 1, 0.96, 0.84)
+material = SubResource("CanvasItemMaterial_unshaded")
+position = Vector2(-26, 4)
+sprite_frames = ExtResource("5_spore_frames")
+animation = &"cloud_loop"
+autoplay = "cloud_loop"
+
+[node name="CloudRight" type="AnimatedSprite2D" parent="CloudSprites"]
+modulate = Color(0.92, 1, 0.96, 0.84)
+material = SubResource("CanvasItemMaterial_unshaded")
+position = Vector2(26, 4)
+sprite_frames = ExtResource("5_spore_frames")
+animation = &"cloud_loop"
+autoplay = "cloud_loop"
+flip_h = true
+
+[node name="CloudCenter" type="AnimatedSprite2D" parent="CloudSprites"]
+modulate = Color(1, 1, 1, 0.9)
+material = SubResource("CanvasItemMaterial_unshaded")
+position = Vector2(0, -4)
+sprite_frames = ExtResource("5_spore_frames")
+animation = &"cloud_loop"
+autoplay = "cloud_loop"
+
+[node name="BurstRingSprite" type="AnimatedSprite2D" parent="."]
+z_index = 6
+material = SubResource("CanvasItemMaterial_unshaded")
+sprite_frames = ExtResource("5_spore_frames")
+animation = &"burst_ring"
+autoplay = "burst_ring"
+
+[node name="BurstArea" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 20
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BurstArea"]
+shape = SubResource("CircleShape2D_burst")
+
+[node name="CloudArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CloudArea"]
+shape = SubResource("CircleShape2D_cloud")
+
+[node name="SporeParticles" type="GPUParticles2D" parent="."]
+z_index = 5
+material = SubResource("CanvasItemMaterial_additive")
+amount = 30
+process_material = SubResource("ParticleProcessMaterial_spores")
+texture = ExtResource("6_mote_px")
+lifetime = 1.35
+local_coords = false
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+color = Color(0.45, 0.96, 0.76, 1)
+energy = 0.65
+shadow_enabled = false
+texture = ExtResource("3_soft_light")
+texture_scale = 1.15
+script = ExtResource("4_lamp_flicker")
+base_energy = 0.65
+flicker_amplitude = 0.1
+max_energy = 0.9
+flicker_speed = 2.4
+scale_pulse_amplitude = 0.04
+pulse_only = true
