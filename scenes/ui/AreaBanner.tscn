@@ -1,0 +1,72 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/area_banner.gd" id="1_banner_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/banner_frame.png" id="2_banner_frame"]
+
+[node name="AreaBanner" type="CanvasLayer"]
+layer = 90
+script = ExtResource("1_banner_script")
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BannerFrame" type="NinePatchRect" parent="CenterContainer"]
+custom_minimum_size = Vector2(224, 46)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_banner_frame")
+patch_margin_left = 22
+patch_margin_top = 10
+patch_margin_right = 22
+patch_margin_bottom = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/BannerFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 8
+
+[node name="Content" type="VBoxContainer" parent="CenterContainer/BannerFrame/MarginContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="AreaLabel" type="Label" parent="CenterContainer/BannerFrame/MarginContainer/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.81, 0.72, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.03, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
+text = "THE WAKE"
+horizontal_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="CenterContainer/BannerFrame/MarginContainer/Content"]
+custom_minimum_size = Vector2(148, 1)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.71, 0.2, 0.23, 0.85)
+
+[node name="SubareaLabel" type="Label" parent="CenterContainer/BannerFrame/MarginContainer/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.95, 0.89, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.03, 0.95)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+text = "MOSSWAKE YARDS"
+horizontal_alignment = 1

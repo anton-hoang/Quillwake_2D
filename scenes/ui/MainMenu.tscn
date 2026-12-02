@@ -1,0 +1,185 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu_script"]
+[ext_resource type="PackedScene" path="res://scenes/props/BackgroundSet.tscn" id="2_bg_set"]
+[ext_resource type="PackedScene" path="res://scenes/props/FogLayer.tscn" id="3_fog_layer"]
+[ext_resource type="PackedScene" path="res://scenes/props/particles/SporeParticles.tscn" id="4_spores"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_frame.png" id="5_panel_frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursor_arrow.png" id="6_cursor_arrow"]
+
+[node name="MainMenu" type="Node2D"]
+script = ExtResource("1_menu_script")
+
+[node name="Backdrop" type="Node2D" parent="."]
+
+[node name="DeepFill" type="ColorRect" parent="Backdrop"]
+z_index = -40
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0.03, 0.06, 0.06, 1)
+
+[node name="BackgroundSet" parent="Backdrop" instance=ExtResource("2_bg_set")]
+
+[node name="FogLayer" parent="Backdrop" instance=ExtResource("3_fog_layer")]
+
+[node name="SporeParticles" parent="Backdrop" instance=ExtResource("4_spores")]
+position = Vector2(240, 140)
+
+[node name="MenuLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Root" type="Control" parent="MenuLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleLabel" type="Label" parent="MenuLayer/Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 24.0
+offset_right = 120.0
+offset_bottom = 48.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.96, 0.98, 0.84, 1)
+theme_override_font_sizes/font_size = 16
+text = "MOSSWAKE"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="MenuLayer/Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -130.0
+offset_top = 48.0
+offset_right = 130.0
+offset_bottom = 62.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.68, 0.84, 0.66, 0.92)
+theme_override_font_sizes/font_size = 8
+text = "SELECT A SAVE SLOT"
+horizontal_alignment = 1
+
+[node name="MenuPanel" type="NinePatchRect" parent="MenuLayer/Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -146.0
+offset_top = -54.0
+offset_right = 146.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_panel_frame")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="MenuLayer/Root/MenuPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuLayer/Root/MenuPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="SlotRow1" type="HBoxContainer" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SlotButton1" type="Button" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer/SlotRow1"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SLOT 1  -  NEW GAME"
+alignment = 0
+
+[node name="DeleteButton1" type="Button" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer/SlotRow1"]
+custom_minimum_size = Vector2(40, 22)
+layout_mode = 2
+text = "DEL"
+
+[node name="SlotRow2" type="HBoxContainer" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SlotButton2" type="Button" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer/SlotRow2"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SLOT 2  -  NEW GAME"
+alignment = 0
+
+[node name="DeleteButton2" type="Button" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer/SlotRow2"]
+custom_minimum_size = Vector2(40, 22)
+layout_mode = 2
+text = "DEL"
+
+[node name="SlotRow3" type="HBoxContainer" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SlotButton3" type="Button" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer/SlotRow3"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SLOT 3  -  NEW GAME"
+alignment = 0
+
+[node name="DeleteButton3" type="Button" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer/SlotRow3"]
+custom_minimum_size = Vector2(40, 22)
+layout_mode = 2
+text = "DEL"
+
+[node name="QuitButton" type="Button" parent="MenuLayer/Root/MenuPanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(96, 20)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "QUIT"
+
+[node name="HintLabel" type="Label" parent="MenuLayer/Root"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -22.0
+offset_right = 180.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.68, 0.78, 0.68, 0.85)
+theme_override_font_sizes/font_size = 8
+text = "ARROWS / D-PAD: NAVIGATE   |   ENTER / A: SELECT"
+horizontal_alignment = 1
+
+[node name="CursorArrow" type="TextureRect" parent="MenuLayer/Root"]
+visible = false
+z_index = 5
+layout_mode = 0
+offset_right = 16.0
+offset_bottom = 16.0
+mouse_filter = 2
+texture = ExtResource("6_cursor_arrow")
+stretch_mode = 3

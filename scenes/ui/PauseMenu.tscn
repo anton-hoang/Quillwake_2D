@@ -1,0 +1,179 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_frame.png" id="2_panel_frame"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MapScreen.tscn" id="3_map_screen"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursor_arrow.png" id="4_cursor_arrow"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("1_pause_script")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DimBackdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.04, 0.68)
+
+[node name="MainPausePanel" type="NinePatchRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -82.0
+offset_top = -68.0
+offset_right = 82.0
+offset_bottom = 68.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel_frame")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="Root/MainPausePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/MainPausePanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Root/MainPausePanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.68, 1)
+theme_override_font_sizes/font_size = 8
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Root/MainPausePanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+text = "RESUME"
+
+[node name="MapButton" type="Button" parent="Root/MainPausePanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+text = "MAP"
+
+[node name="OptionsButton" type="Button" parent="Root/MainPausePanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+text = "OPTIONS"
+
+[node name="SaveQuitButton" type="Button" parent="Root/MainPausePanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+text = "SAVE AND QUIT"
+
+[node name="OptionsPanel" type="NinePatchRect" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -106.0
+offset_top = -54.0
+offset_right = 106.0
+offset_bottom = 54.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel_frame")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="Root/OptionsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/OptionsPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.68, 1)
+theme_override_font_sizes/font_size = 8
+text = "OPTIONS"
+horizontal_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="Root/OptionsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="VolumeLabel" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/VolumeRow"]
+layout_mode = 2
+text = "VOL"
+
+[node name="VolumeSlider" type="HSlider" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/VolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="VolumeValue" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/VolumeRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="FullscreenCheck" type="CheckButton" parent="Root/OptionsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "FULLSCREEN"
+
+[node name="BackButton" type="Button" parent="Root/OptionsPanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(88, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "BACK"
+
+[node name="MapScreen" parent="Root" instance=ExtResource("3_map_screen")]
+visible = false
+
+[node name="CursorArrow" type="TextureRect" parent="Root"]
+visible = false
+z_index = 5
+layout_mode = 0
+offset_right = 16.0
+offset_bottom = 16.0
+mouse_filter = 2
+texture = ExtResource("4_cursor_arrow")
+stretch_mode = 3

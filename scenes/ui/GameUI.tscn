@@ -1,0 +1,22 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_ui.gd" id="1_game_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HudOverlay.tscn" id="2_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ItemPopup.tscn" id="3_item_popup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/BossHealthBar.tscn" id="4_boss_bar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="5_pause_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SkillDebugPanel.tscn" id="6_skill_debug"]
+
+[node name="GameUI" type="CanvasLayer"]
+layer = 15
+script = ExtResource("1_game_ui")
+
+[node name="HudOverlay" parent="." instance=ExtResource("2_hud")]
+
+[node name="ItemPopup" parent="." instance=ExtResource("3_item_popup")]
+
+[node name="BossHealthBar" parent="." instance=ExtResource("4_boss_bar")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("5_pause_menu")]
+
+[node name="SkillDebugPanel" parent="." instance=ExtResource("6_skill_debug")]

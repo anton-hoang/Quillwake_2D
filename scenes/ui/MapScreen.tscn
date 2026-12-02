@@ -1,0 +1,82 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/map_screen.gd" id="1_map_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_frame.png" id="2_panel_frame"]
+
+[node name="MapScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_map_script")
+
+[node name="MapPanel" type="NinePatchRect" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -134.0
+offset_top = -86.0
+offset_right = 134.0
+offset_bottom = 86.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel_frame")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="MapPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MapPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="MapPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.68, 1)
+theme_override_font_sizes/font_size = 8
+text = "WORLD MAP"
+horizontal_alignment = 1
+
+[node name="MapViewport" type="ColorRect" parent="MapPanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(244, 96)
+layout_mode = 2
+size_flags_vertical = 3
+color = Color(0.04, 0.07, 0.07, 0.95)
+
+[node name="MapCanvas" type="Control" parent="MapPanel/MarginContainer/VBoxContainer/MapViewport"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="InfoLabel" type="Label" parent="MapPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.86, 0.74, 1)
+theme_override_font_sizes/font_size = 8
+text = "VISITED: 0   |   EMBER SHARDS: 0/4"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="MapPanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(96, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "BACK"
