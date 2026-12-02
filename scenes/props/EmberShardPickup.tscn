@@ -1,0 +1,47 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/ember_shard_pickup.gd" id="1_shard_script"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="2_light_tex"]
+[ext_resource type="Script" path="res://scripts/systems/light_flicker.gd" id="3_flicker"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment_props_sheet.png" id="4_props_sheet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shard"]
+size = Vector2(20, 26)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded"]
+light_mode = 1
+
+[node name="EmberShardPickup" type="Area2D"]
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("1_shard_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_shard")
+
+[node name="CrystalSprite" type="Sprite2D" parent="."]
+material = SubResource("CanvasItemMaterial_unshaded")
+texture = ExtResource("4_props_sheet")
+region_enabled = true
+region_rect = Rect2(240, 144, 48, 48)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -44.0
+offset_top = -30.0
+offset_right = 44.0
+offset_bottom = -16.0
+theme_override_font_sizes/font_size = 8
+text = "EMBER SHARD"
+horizontal_alignment = 1
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+color = Color(1, 0.68, 0.24, 1)
+energy = 0.82
+blend_mode = 0
+texture = ExtResource("2_light_tex")
+texture_scale = 0.95
+script = ExtResource("3_flicker")
+base_energy = 0.82
+flicker_amplitude = 0.1
+flicker_speed = 4.5
+scale_pulse_amplitude = 0.06

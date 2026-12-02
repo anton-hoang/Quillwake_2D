@@ -1,0 +1,47 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_spore"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_spore_ramp"]
+offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
+colors = PackedColorArray(0.55, 0.95, 0.58, 0, 0.62, 0.98, 0.65, 0.78, 0.45, 0.88, 0.55, 0.52, 0.35, 0.75, 0.45, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_spore_ramp"]
+gradient = SubResource("Gradient_spore_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_spore"]
+emission_shape = 3
+emission_box_extents = Vector3(280, 120, 1)
+direction = Vector3(0.22, -1, 0)
+spread = 42.0
+initial_velocity_min = 3.0
+initial_velocity_max = 9.0
+gravity = Vector3(1.5, -3.0, 0)
+scale_min = 0.5
+scale_max = 1.0
+color_ramp = SubResource("GradientTexture1D_spore_ramp")
+turbulence_enabled = true
+turbulence_noise_strength = 0.65
+turbulence_noise_scale = 4.0
+turbulence_noise_speed_random = 0.35
+
+[sub_resource type="Gradient" id="Gradient_square_px"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_square_px"]
+gradient = SubResource("Gradient_square_px")
+width = 2
+height = 2
+
+[node name="SporeParticles" type="GPUParticles2D"]
+z_index = 5
+material = SubResource("CanvasItemMaterial_spore")
+amount = 24
+process_material = SubResource("ParticleProcessMaterial_spore")
+texture = SubResource("GradientTexture2D_square_px")
+lifetime = 6.5
+preprocess = 3.0
+visibility_rect = Rect2(-340, -180, 680, 360)
+local_coords = false

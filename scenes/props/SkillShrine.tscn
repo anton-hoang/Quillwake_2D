@@ -1,0 +1,99 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_shrine.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_stone_tablet.png" id="2_tablet"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="3_soft_light"]
+[ext_resource type="Script" path="res://scripts/systems/lamp_flicker.gd" id="4_lamp_flicker"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shrine"]
+size = Vector2(36, 48)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded"]
+light_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_additive"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.98, 0.86, 0, 0.92, 0.98, 0.88, 0.92, 0.6, 0.88, 0.78, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_sparks"]
+gradient = SubResource("Gradient_sparks")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sparks"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(12, 16, 1)
+direction = Vector3(0, -1, 0)
+spread = 18.0
+initial_velocity_min = 8.0
+initial_velocity_max = 20.0
+gravity = Vector3(0, -6, 0)
+scale_min = 1.0
+scale_max = 2.0
+color_ramp = SubResource("GradientTexture1D_sparks")
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_px"]
+size = Vector2(1, 1)
+
+[node name="SkillShrine" type="Area2D"]
+z_index = 1
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_shrine")
+
+[node name="TabletSprite" type="Sprite2D" parent="."]
+position = Vector2(0, -24)
+texture = ExtResource("2_tablet")
+hframes = 2
+frame = 1
+
+[node name="SkillIcon" type="Sprite2D" parent="."]
+z_index = 2
+material = SubResource("CanvasItemMaterial_unshaded")
+position = Vector2(0, -42)
+
+[node name="PulseLight" type="PointLight2D" parent="."]
+position = Vector2(0, -32)
+color = Color(1, 0.72, 0.3, 1)
+energy = 0.62
+shadow_enabled = false
+texture = ExtResource("3_soft_light")
+texture_scale = 0.85
+script = ExtResource("4_lamp_flicker")
+base_energy = 0.62
+flicker_amplitude = 0.1
+max_energy = 0.88
+flicker_speed = 2.6
+scale_pulse_amplitude = 0.04
+pulse_only = true
+
+[node name="Sparkles" type="GPUParticles2D" parent="."]
+position = Vector2(0, -28)
+z_index = 2
+material = SubResource("CanvasItemMaterial_additive")
+amount = 14
+process_material = SubResource("ParticleProcessMaterial_sparks")
+texture = SubResource("PlaceholderTexture2D_px")
+lifetime = 1.3
+local_coords = false
+
+[node name="PromptLabel" type="Label" parent="."]
+visible = false
+z_index = 10
+offset_left = -46.0
+offset_top = -64.0
+offset_right = 46.0
+offset_bottom = -52.0
+theme_override_colors/font_color = Color(0.95, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.06, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 8
+text = "[E] Commune"
+horizontal_alignment = 1

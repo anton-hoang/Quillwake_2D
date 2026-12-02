@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/moss_orb_pickup.gd" id="1_orb_script"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="2_light_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_orb"]
+size = Vector2(10, 10)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded"]
+light_mode = 1
+
+[node name="MossOrbPickup" type="Area2D"]
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("1_orb_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_orb")
+
+[node name="Visual" type="ColorRect" parent="."]
+material = SubResource("CanvasItemMaterial_unshaded")
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+color = Color(0.42, 0.96, 0.72, 1)
+
+[node name="PointLight2D" type="PointLight2D" parent="."]
+color = Color(0.35, 0.96, 0.68, 1)
+energy = 0.55
+blend_mode = 0
+texture = ExtResource("2_light_tex")
+texture_scale = 0.4

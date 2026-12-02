@@ -1,0 +1,77 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/background_set.gd" id="1_bg_script"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/parallax_layer1_far.png" id="2_layer1_far"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/parallax_layer2_midfar.png" id="3_layer2_midfar"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/parallax_layer3_mid.png" id="4_layer3_mid"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/parallax_layer4_near.png" id="5_layer4_near"]
+[ext_resource type="Script" path="res://scripts/systems/wind_sway.gd" id="6_wind_sway"]
+
+[node name="BackgroundSet" type="Node2D"]
+script = ExtResource("1_bg_script")
+far_sky_texture = ExtResource("2_layer1_far")
+distant_ruins_texture = ExtResource("3_layer2_midfar")
+mid_trees_texture = ExtResource("4_layer3_mid")
+foreground_canopy_texture = ExtResource("5_layer4_near")
+
+[node name="FarSkyLayer" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.1, 0.05)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="FarSkyLayer"]
+modulate = Color(0.95, 1, 0.98, 1)
+texture = ExtResource("2_layer1_far")
+centered = false
+
+[node name="DistantRuinsLayer" type="Parallax2D" parent="."]
+z_index = -26
+scroll_scale = Vector2(0.25, 0.12)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="DistantRuinsLayer"]
+modulate = Color(0.82, 0.9, 0.86, 1)
+texture = ExtResource("3_layer2_midfar")
+centered = false
+
+[node name="MidTreesLayer" type="Parallax2D" parent="."]
+z_index = -22
+scroll_scale = Vector2(0.45, 0.22)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="MidTreesLayer"]
+modulate = Color(0.7, 0.75, 0.62, 1)
+texture = ExtResource("4_layer3_mid")
+centered = false
+
+[node name="NearRuinsLayer" type="Parallax2D" parent="."]
+visible = false
+z_index = -18
+scroll_scale = Vector2(0.62, 0.32)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="NearRuinsLayer"]
+modulate = Color(0.56, 0.58, 0.45, 1)
+centered = false
+
+[node name="ForegroundCanopyLayer" type="Parallax2D" parent="."]
+z_index = 15
+scroll_scale = Vector2(1.15, 0.55)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="ForegroundCanopyLayer"]
+modulate = Color(0.38, 0.4, 0.3, 1)
+texture = ExtResource("5_layer4_near")
+centered = false
+script = ExtResource("6_wind_sway")
+anchor_top = true
+amplitude_min = 1.0
+amplitude_max = 1.6
+speed_min = 0.8
+speed_max = 1.4
+wave_frequency = 2.0

@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/gate_block.gd" id="1_gate_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(16, 48)
+
+[node name="GateBlock" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_gate_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="Visual" type="ColorRect" parent="."]
+offset_left = -8.0
+offset_top = -24.0
+offset_right = 8.0
+offset_bottom = 24.0
+color = Color(0.28, 0.76, 0.72, 0.9)
+
+[node name="Trim" type="ColorRect" parent="."]
+offset_left = -6.0
+offset_top = -22.0
+offset_right = 6.0
+offset_bottom = 22.0
+color = Color(0.12, 0.3, 0.32, 0.85)
+
+[node name="Label" type="Label" parent="."]
+offset_left = -26.0
+offset_top = -38.0
+offset_right = 26.0
+offset_bottom = -24.0
+theme_override_font_sizes/font_size = 8
+text = "DASH"
+horizontal_alignment = 1

@@ -1,0 +1,56 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/wall_rune_sign.gd" id="1_rune_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_stone_tablet.png" id="2_tablet_tex"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="3_light_tex"]
+[ext_resource type="Script" path="res://scripts/systems/lamp_flicker.gd" id="4_lamp_flicker"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(40, 44)
+
+[node name="WallRuneSign" type="Area2D"]
+z_index = -1
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("1_rune_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_interact")
+
+[node name="RuneSprite" type="Sprite2D" parent="."]
+position = Vector2(0, -22)
+texture = ExtResource("2_tablet_tex")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 48)
+
+[node name="RuneGlow" type="PointLight2D" parent="."]
+position = Vector2(0, -24)
+color = Color(0.32, 0.96, 0.72, 1)
+energy = 0.22
+blend_mode = 0
+shadow_enabled = false
+texture = ExtResource("3_light_tex")
+texture_scale = 0.55
+script = ExtResource("4_lamp_flicker")
+base_energy = 0.22
+flicker_amplitude = 0.05
+flicker_speed = 1.8
+scale_pulse_amplitude = 0.04
+pulse_only = true
+
+[node name="HintLabel" type="Label" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0)
+texture_filter = 1
+z_index = 8
+offset_left = -80.0
+offset_top = -62.0
+offset_right = 80.0
+offset_bottom = -42.0
+theme_override_colors/font_color = Color(0.92, 0.98, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.05, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 8
+text = "[E] Inspect"
+horizontal_alignment = 1

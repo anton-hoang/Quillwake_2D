@@ -1,0 +1,58 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/fog_layer.gd" id="1_fog_script"]
+[ext_resource type="Texture2D" path="res://resources/FogNoiseTexture.tres" id="2_fog_tex"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_mix"]
+blend_mode = 0
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[node name="FogLayer" type="Node2D"]
+script = ExtResource("1_fog_script")
+far_fog_speed = 6.0
+mid_fog_speed = -11.0
+low_fog_speed = 14.0
+
+[node name="FarHaze" type="Parallax2D" parent="."]
+z_index = -28
+scroll_scale = Vector2(0.18, 0.08)
+repeat_size = Vector2(480, 0)
+autoscroll = Vector2(6, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="FarHaze"]
+modulate = Color(0.78, 0.82, 0.56, 0.16)
+material = SubResource("CanvasItemMaterial_mix")
+position = Vector2(0, 32)
+texture = ExtResource("2_fog_tex")
+centered = false
+
+[node name="MidMist" type="Parallax2D" parent="."]
+z_index = -24
+scroll_scale = Vector2(0.35, 0.17)
+repeat_size = Vector2(480, 0)
+autoscroll = Vector2(-11, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="MidMist"]
+modulate = Color(0.86, 0.9, 0.64, 0.13)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(0, 72)
+texture = ExtResource("2_fog_tex")
+centered = false
+
+[node name="LowGroundFog" type="Parallax2D" parent="."]
+z_index = -16
+scroll_scale = Vector2(0.6, 0.3)
+repeat_size = Vector2(480, 0)
+autoscroll = Vector2(14, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="LowGroundFog"]
+modulate = Color(0.7, 0.76, 0.52, 0.09)
+material = SubResource("CanvasItemMaterial_mix")
+position = Vector2(0, 128)
+texture = ExtResource("2_fog_tex")
+centered = false

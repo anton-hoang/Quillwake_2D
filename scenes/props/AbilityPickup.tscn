@@ -1,0 +1,82 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/ability_pickup.gd" id="1_pickup_script"]
+[ext_resource type="SpriteFrames" path="res://resources/AbilityPickupSpriteFrames.tres" id="2_pickup_frames"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="3_light_tex"]
+[ext_resource type="Script" path="res://scripts/systems/lamp_flicker.gd" id="4_lamp_flicker"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]
+size = Vector2(18, 22)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded"]
+light_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_sparkle"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_sparkle_ramp"]
+offsets = PackedFloat32Array(0, 0.25, 0.8, 1)
+colors = PackedColorArray(0.95, 1, 0.85, 0, 0.95, 1, 0.85, 0.95, 0.55, 0.98, 0.78, 0.6, 0.45, 0.9, 0.7, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_sparkle_ramp"]
+gradient = SubResource("Gradient_sparkle_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sparkles"]
+emission_shape = 1
+emission_sphere_radius = 10.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 4.0
+initial_velocity_max = 12.0
+gravity = Vector3(0, -8, 0)
+scale_min = 0.5
+scale_max = 1.0
+color_ramp = SubResource("GradientTexture1D_sparkle_ramp")
+
+[sub_resource type="Gradient" id="Gradient_px"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_px"]
+gradient = SubResource("Gradient_px")
+width = 2
+height = 2
+
+[node name="AbilityPickup" type="Area2D"]
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("1_pickup_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_pickup")
+
+[node name="CrystalSprite" type="AnimatedSprite2D" parent="."]
+z_index = 2
+material = SubResource("CanvasItemMaterial_unshaded")
+sprite_frames = ExtResource("2_pickup_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="PulseLight" type="PointLight2D" parent="."]
+color = Color(0.55, 0.98, 0.78, 1)
+energy = 0.62
+blend_mode = 0
+shadow_enabled = false
+texture = ExtResource("3_light_tex")
+texture_scale = 0.65
+script = ExtResource("4_lamp_flicker")
+base_energy = 0.62
+flicker_amplitude = 0.1
+flicker_speed = 2.2
+scale_pulse_amplitude = 0.06
+pulse_only = true
+
+[node name="Sparkles" type="GPUParticles2D" parent="."]
+z_index = 3
+material = SubResource("CanvasItemMaterial_sparkle")
+amount = 10
+process_material = SubResource("ParticleProcessMaterial_sparkles")
+texture = SubResource("GradientTexture2D_px")
+lifetime = 1.4
+preprocess = 0.8
+local_coords = false

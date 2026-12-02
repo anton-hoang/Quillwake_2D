@@ -1,0 +1,65 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/atmosphere_rig.gd" id="1_atmo_script"]
+[ext_resource type="PackedScene" path="res://scenes/props/BackgroundSet.tscn" id="2_bg_set"]
+[ext_resource type="PackedScene" path="res://scenes/props/FogLayer.tscn" id="3_fog_layer"]
+[ext_resource type="Shader" path="res://resources/vignette.gdshader" id="4_vignette_shader"]
+[ext_resource type="PackedScene" path="res://scenes/props/particles/DustMotesParticles.tscn" id="5_dust"]
+[ext_resource type="PackedScene" path="res://scenes/props/particles/SporeParticles.tscn" id="6_spores"]
+[ext_resource type="PackedScene" path="res://scenes/props/particles/FireflyParticles.tscn" id="7_fireflies"]
+
+[sub_resource type="Environment" id="Environment_atmo"]
+resource_local_to_scene = true
+background_mode = 3
+glow_enabled = true
+glow_levels/1 = 0.4
+glow_levels/2 = 0.8
+glow_levels/3 = 0.45
+glow_intensity = 0.4
+glow_strength = 0.9
+glow_bloom = 0.1
+glow_blend_mode = 1
+glow_hdr_threshold = 0.95
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+resource_local_to_scene = true
+shader = ExtResource("4_vignette_shader")
+shader_parameter/intensity = 0.34
+shader_parameter/softness = 0.55
+shader_parameter/vignette_color = Color(0.04, 0.05, 0.04, 1)
+
+[node name="AtmosphereRig" type="Node2D"]
+script = ExtResource("1_atmo_script")
+
+[node name="BackgroundSet" parent="." instance=ExtResource("2_bg_set")]
+
+[node name="FogLayer" parent="." instance=ExtResource("3_fog_layer")]
+
+[node name="AmbientModulate" type="CanvasModulate" parent="."]
+color = Color(0.84, 0.86, 0.68, 1)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_atmo")
+
+[node name="VignetteLayer" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="VignetteRect" type="ColorRect" parent="VignetteLayer"]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Particles" type="Node2D" parent="."]
+position = Vector2(240, 135)
+
+[node name="DustMotesParticles" parent="Particles" instance=ExtResource("5_dust")]
+
+[node name="SporeParticles" parent="Particles" instance=ExtResource("6_spores")]
+
+[node name="FireflyParticles" parent="Particles" instance=ExtResource("7_fireflies")]
+visible = false
+emitting = false

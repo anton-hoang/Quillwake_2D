@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/arena_door.gd" id="1_arena_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(16, 48)
+
+[node name="ArenaDoor" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_arena_door")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="Frame" type="ColorRect" parent="."]
+offset_left = -8.0
+offset_top = -24.0
+offset_right = 8.0
+offset_bottom = 24.0
+color = Color(0.28, 0.16, 0.14, 1)
+
+[node name="Roots" type="ColorRect" parent="."]
+offset_left = -5.0
+offset_top = -22.0
+offset_right = 5.0
+offset_bottom = 22.0
+color = Color(0.46, 0.24, 0.2, 1)
+
+[node name="Accent" type="ColorRect" parent="."]
+offset_left = -2.0
+offset_top = -18.0
+offset_right = 2.0
+offset_bottom = 18.0
+color = Color(0.32, 0.78, 0.48, 0.85)

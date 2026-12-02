@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/light_shaft.gd" id="1_shaft_script"]
+[ext_resource type="Shader" path="res://assets/shaders/light_shaft.gdshader" id="2_shaft_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shaft"]
+resource_local_to_scene = true
+shader = ExtResource("2_shaft_shader")
+shader_parameter/shaft_color = Color(0.96, 0.94, 0.64, 1)
+shader_parameter/angle_deg = 18.0
+shader_parameter/density = 0.22
+shader_parameter/ray_count = 3.0
+shader_parameter/sway_speed = 0.45
+shader_parameter/phase = 0.0
+
+[node name="LightShaft" type="Node2D"]
+z_index = 1
+script = ExtResource("1_shaft_script")
+
+[node name="ShaftRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_shaft")
+offset_left = -72.0
+offset_top = -135.0
+offset_right = 72.0
+offset_bottom = 135.0
+mouse_filter = 2

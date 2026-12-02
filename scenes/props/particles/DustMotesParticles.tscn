@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_dust"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_dust_ramp"]
+offsets = PackedFloat32Array(0, 0.25, 0.78, 1)
+colors = PackedColorArray(0.96, 0.94, 0.72, 0, 0.96, 0.94, 0.72, 0.55, 0.88, 0.88, 0.66, 0.35, 0.88, 0.88, 0.66, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_dust_ramp"]
+gradient = SubResource("Gradient_dust_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
+emission_shape = 3
+emission_box_extents = Vector3(280, 120, 1)
+direction = Vector3(1, 0.18, 0)
+spread = 32.0
+initial_velocity_min = 2.0
+initial_velocity_max = 6.0
+gravity = Vector3(0, 1.2, 0)
+scale_min = 0.5
+scale_max = 1.0
+color_ramp = SubResource("GradientTexture1D_dust_ramp")
+turbulence_enabled = true
+turbulence_noise_strength = 0.4
+turbulence_noise_scale = 5.0
+
+[sub_resource type="Gradient" id="Gradient_square_px"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_square_px"]
+gradient = SubResource("Gradient_square_px")
+width = 2
+height = 2
+
+[node name="DustMotesParticles" type="GPUParticles2D"]
+z_index = 4
+material = SubResource("CanvasItemMaterial_dust")
+amount = 28
+process_material = SubResource("ParticleProcessMaterial_dust")
+texture = SubResource("GradientTexture2D_square_px")
+lifetime = 8.0
+preprocess = 4.0
+visibility_rect = Rect2(-340, -180, 680, 360)
+local_coords = false
