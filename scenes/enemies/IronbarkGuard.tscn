@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="2_contact"]
 [ext_resource type="Script" path="res://scripts/systems/drop_entry.gd" id="3_drop_entry"]
 [ext_resource type="PackedScene" path="res://scenes/props/MossOrbPickup.tscn" id="4_moss_orb"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/ironbark_guard.png" id="5_tex"]
+[ext_resource type="SpriteFrames" path="res://resources/IronbarkGuardSpriteFrames.tres" id="5_frames"]
 [ext_resource type="Material" path="res://resources/SpriteOutline.tres" id="6_outline"]
 
 [sub_resource type="Resource" id="Resource_drop_orb"]
@@ -38,10 +38,11 @@ shape = SubResource("RectangleShape2D_body")
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="Sprite" type="Sprite2D" parent="Visual"]
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
 material = ExtResource("6_outline")
 position = Vector2(0, -16)
-texture = ExtResource("5_tex")
+sprite_frames = ExtResource("5_frames")
+animation = &"idle"
 
 [node name="ShieldGlow" type="ColorRect" parent="Visual"]
 offset_left = 7.0

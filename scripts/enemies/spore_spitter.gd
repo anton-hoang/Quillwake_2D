@@ -15,20 +15,43 @@ var _phase_timer: float = 0.0
 var _sway_time: float = 0.0
 
 @onready var _muzzle: Marker2D = $Muzzle
+@onready var _sprite: AnimatedSprite2D = get_node_or_null("Visual/Sprite") as AnimatedSprite2D
 
 
 func _on_enemy_ready() -> void:
 	knockback_resistance = 1.0
 	telegraph_marker_offset = Vector2(0.0, -30.0)
+	_play_anim(&"idle")
+
+
+func _play_anim(anim_name: StringName, speed: float = 1.0) -> void:
+	if _sprite != null and _sprite.sprite_frames != null and _sprite.sprite_frames.has_animation(anim_name):
+		_sprite.speed_scale = speed
+		if _sprite.animation != anim_name or not _sprite.is_playing():
+			_sprite.play(anim_name)
+
+
+func _on_death_started() -> bool:
+	if _sprite == null or _sprite.sprite_frames == null or not _sprite.sprite_frames.has_animation(&"death"):
+		return false
+	_sprite.speed_scale = 1.0
+	_sprite.play(&"death")
+	_sprite.animation_finished.connect(_finalize_death, CONNECT_ONE_SHOT)
+	return true
 
 
 func _enter_state(state: State, _previous_state: State) -> void:
 	match state:
+		State.PATROL, State.CHASE:
+			_play_anim(&"idle", 1.2 if state == State.CHASE else 0.9)
 		State.ATTACK:
 			_fired = false
 			_phase_timer = windup_duration
 			_attack_cooldown_timer = attack_cooldown
+			_play_anim(&"attack", 1.0)
 			play_telegraph(windup_duration, Color(0.68, 1.0, 0.42, 1.0))
+		State.HURT:
+			_play_anim(&"hurt", 1.0)
 
 
 func _state_patrol(delta: float) -> void:

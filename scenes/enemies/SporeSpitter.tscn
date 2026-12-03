@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/systems/drop_entry.gd" id="3_drop_entry"]
 [ext_resource type="PackedScene" path="res://scenes/props/MossOrbPickup.tscn" id="4_moss_orb"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/EnemySporeProjectile.tscn" id="5_proj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/spore_spitter.png" id="6_tex"]
+[ext_resource type="SpriteFrames" path="res://resources/SporeSpitterSpriteFrames.tres" id="6_frames"]
 [ext_resource type="Material" path="res://resources/SpriteOutline.tres" id="7_outline"]
 
 [sub_resource type="Resource" id="Resource_drop_orb"]
@@ -40,10 +40,11 @@ shape = SubResource("RectangleShape2D_body")
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="Sprite" type="Sprite2D" parent="Visual"]
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
 material = ExtResource("7_outline")
 position = Vector2(0, -14)
-texture = ExtResource("6_tex")
+sprite_frames = ExtResource("6_frames")
+animation = &"idle"
 
 [node name="Muzzle" type="Marker2D" parent="."]
 position = Vector2(0, -16)

@@ -27,6 +27,8 @@ var _engaged: bool = false
 var _hp_bar_bg: ColorRect = null
 var _hp_bar_fill: ColorRect = null
 
+@onready var _sprite: AnimatedSprite2D = get_node_or_null("Visual/Sprite") as AnimatedSprite2D
+
 
 func _on_enemy_ready() -> void:
 	boss_immune = true
@@ -41,6 +43,23 @@ func _on_enemy_ready() -> void:
 		slam_sfx = load(DEFAULT_SLAM_SFX) as AudioStream
 
 	_build_overhead_hp_bar()
+	_play_anim(&"idle")
+
+
+func _play_anim(anim_name: StringName, speed: float = 1.0) -> void:
+	if _sprite != null and _sprite.sprite_frames != null and _sprite.sprite_frames.has_animation(anim_name):
+		_sprite.speed_scale = speed
+		if _sprite.animation != anim_name or not _sprite.is_playing():
+			_sprite.play(anim_name)
+
+
+func _on_death_started() -> bool:
+	if _sprite == null or _sprite.sprite_frames == null or not _sprite.sprite_frames.has_animation(&"death"):
+		return false
+	_sprite.speed_scale = 1.0
+	_sprite.play(&"death")
+	_sprite.animation_finished.connect(_finalize_death, CONNECT_ONE_SHOT)
+	return true
 
 
 func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, source_position: Vector2 = Vector2.ZERO) -> void:
@@ -51,13 +70,20 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, source_position
 
 func _enter_state(state: State, _previous_state: State) -> void:
 	match state:
+		State.PATROL:
+			_play_anim(&"idle", 1.0)
+		State.CHASE:
+			_play_anim(&"walk", 1.15)
 		State.ATTACK:
 			_attack_step = 0
 			_attack_cooldown_timer = attack_cooldown
 			velocity.x = 0.0
 			var windup: float = dash_windup if _attack_pattern == 0 else leap_windup
 			_step_timer = windup
+			_play_anim(&"attack", 1.0)
 			play_telegraph(windup, Color(1.0, 0.56, 0.24, 1.0))
+		State.HURT:
+			_play_anim(&"hurt", 1.0)
 
 
 func _state_patrol(_delta: float) -> void:

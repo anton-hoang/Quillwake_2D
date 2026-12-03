@@ -28,6 +28,7 @@ var _phase_timer: float = 0.0
 @onready var _ledge_ray: RayCast2D = $Probes/LedgeRay
 @onready var _wall_ray: RayCast2D = $Probes/WallRay
 @onready var _shield_badge: ColorRect = get_node_or_null("Visual/ShieldGlow") as ColorRect
+@onready var _sprite: AnimatedSprite2D = get_node_or_null("Visual/Sprite") as AnimatedSprite2D
 
 
 func _on_enemy_ready() -> void:
@@ -38,6 +39,23 @@ func _on_enemy_ready() -> void:
 	if shield_break_sfx == null and ResourceLoader.exists(DEFAULT_SHIELD_BREAK_SFX):
 		shield_break_sfx = load(DEFAULT_SHIELD_BREAK_SFX) as AudioStream
 	_on_facing_changed(facing_direction)
+	_play_anim(&"walk")
+
+
+func _play_anim(anim_name: StringName, speed: float = 1.0) -> void:
+	if _sprite != null and _sprite.sprite_frames != null and _sprite.sprite_frames.has_animation(anim_name):
+		_sprite.speed_scale = speed
+		if _sprite.animation != anim_name or not _sprite.is_playing():
+			_sprite.play(anim_name)
+
+
+func _on_death_started() -> bool:
+	if _sprite == null or _sprite.sprite_frames == null or not _sprite.sprite_frames.has_animation(&"death"):
+		return false
+	_sprite.speed_scale = 1.0
+	_sprite.play(&"death")
+	_sprite.animation_finished.connect(_finalize_death, CONNECT_ONE_SHOT)
+	return true
 
 
 func _on_facing_changed(new_facing: int) -> void:
@@ -56,6 +74,8 @@ func break_shield() -> void:
 		_shield_badge.visible = false
 	play_one_shot_sfx(shield_break_sfx, 0.0, 0.05)
 	_spawn_shield_shatter_particles()
+	Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -14.0), Color(1.0, 0.78, 0.36, 0.95), 5.0, 24.0, 0.85, 0.26)
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -32.0), "BREAK!", Color(1.0, 0.76, 0.28, 1.0))
 	Juice.hit_stop(0.06)
 	Juice.screen_shake(2.6, 0.16)
 	_trigger_hit_flash(Color(1.0, 0.72, 0.28, 1.0), 0.22)
@@ -84,6 +104,7 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, source_position
 		if from_front:
 			play_one_shot_sfx(shield_block_sfx, -1.0, 0.06)
 			_trigger_hit_flash(Color(0.86, 0.92, 1.0, 1.0), 0.10)
+			Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -28.0), "BLOCKED", Color(0.76, 0.84, 0.94, 1.0))
 			velocity.x = -float(facing_direction) * 32.0
 			Juice.screen_shake(1.2, 0.08)
 			return
@@ -93,12 +114,19 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, source_position
 
 func _enter_state(state: State, _previous_state: State) -> void:
 	match state:
+		State.PATROL:
+			_play_anim(&"walk", 0.9)
+		State.CHASE:
+			_play_anim(&"walk", 1.3)
 		State.ATTACK:
 			_bash_phase = 0
 			_phase_timer = bash_windup
 			_attack_cooldown_timer = attack_cooldown
 			velocity.x = 0.0
+			_play_anim(&"attack", 1.0)
 			play_telegraph(bash_windup, Color(1.0, 0.82, 0.30, 1.0))
+		State.HURT:
+			_play_anim(&"hurt", 1.0)
 
 
 func _state_patrol(delta: float) -> void:
