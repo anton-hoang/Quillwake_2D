@@ -49,7 +49,7 @@ position = Vector2(0, -24)
 shape = SubResource("RectangleShape2D_shrine")
 
 [node name="TabletSprite" type="Sprite2D" parent="."]
-position = Vector2(0, -24)
+position = Vector2(0, -23)
 texture = ExtResource("2_tablet")
 hframes = 2
 frame = 1

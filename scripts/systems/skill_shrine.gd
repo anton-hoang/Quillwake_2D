@@ -114,15 +114,11 @@ func _refresh_claimed_state() -> void:
 
 
 func _apply_claimed_visuals() -> void:
-	if _tablet_sprite != null:
-		_tablet_sprite.frame = 0 # dim stone state
-	if _skill_icon != null:
-		_skill_icon.visible = false
-	if _pulse_light != null:
-		_pulse_light.enabled = false
-		_pulse_light.visible = false
-	if _sparkles != null:
-		_sparkles.emitting = false
+	# Once unlocked, remove the shrine so only the room's single Checkpoint stone tablet remains.
+	visible = false
+	set_deferred(&"monitoring", false)
+	set_deferred(&"monitorable", false)
+	queue_free()
 
 
 func _on_skill_unlocked(unlocked_id: StringName) -> void:

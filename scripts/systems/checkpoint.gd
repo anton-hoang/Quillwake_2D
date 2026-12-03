@@ -16,8 +16,8 @@ extends Area2D
 ## Duration of the soft fade-in / fade-out when the player approaches or leaves.
 @export_range(0.05, 1.0, 0.01) var prompt_fade_duration: float = 0.22
 
-const REGION_DORMANT: Rect2 = Rect2(0.0, 144.0, 48.0, 48.0)
-const REGION_LIT: Rect2 = Rect2(48.0, 144.0, 48.0, 48.0)
+const REGION_DORMANT: Rect2 = Rect2(0.0, 0.0, 32.0, 48.0)
+const REGION_LIT: Rect2 = Rect2(32.0, 0.0, 32.0, 48.0)
 
 var _player_in_range: Player = null
 var _feedback_timer: float = 0.0
@@ -67,8 +67,9 @@ func _activate_checkpoint() -> void:
 	if _player_in_range == null or RoomManager.is_transitioning:
 		return
 
-	# 1. Heal player to full masks.
-	_player_in_range.heal(_player_in_range.stats.max_health)
+	# 1. Heal player to full masks and refill energy.
+	_player_in_range.heal(maxi(GameState.max_hp, _player_in_range.stats.max_health))
+	GameState.refill_energy()
 
 	# 2. Set active checkpoint in GameState.
 	var current_scene: Node = get_tree().current_scene
@@ -82,10 +83,42 @@ func _activate_checkpoint() -> void:
 	var saved_ok: bool = SaveManager.save_game(target_slot)
 
 	_refresh_lit_state()
+	_spawn_save_vfx()
 	if _prompt_label != null:
 		_prompt_label.text = "Rested & Saved! (Slot %d)" % target_slot if saved_ok else "Rested (Save Failed)"
 		_fade_prompt(true)
 		_feedback_timer = 1.6
+
+
+func _spawn_save_vfx() -> void:
+	var host: Node = get_parent()
+	if host == null:
+		return
+	Juice.spawn_ring_burst(host, global_position + Vector2(0.0, -2.0), Color(0.56, 0.98, 0.80, 0.92), 6.0, 28.0, 0.35, 0.38)
+	Juice.flash_screen(Color(0.56, 0.98, 0.80, 1.0), 0.14, 0.24)
+	Juice.screen_shake(1.2, 0.12)
+
+	var burst: CPUParticles2D = CPUParticles2D.new()
+	burst.global_position = global_position + Vector2(0.0, -16.0)
+	burst.z_index = 20
+	burst.emitting = false
+	burst.one_shot = true
+	burst.explosiveness = 0.72
+	burst.amount = 18
+	burst.lifetime = 0.75
+	burst.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	burst.emission_rect_extents = Vector2(12.0, 16.0)
+	burst.direction = Vector2(0.0, -1.0)
+	burst.spread = 18.0
+	burst.gravity = Vector2(0.0, -22.0)
+	burst.initial_velocity_min = 24.0
+	burst.initial_velocity_max = 58.0
+	burst.scale_amount_min = 1.5
+	burst.scale_amount_max = 3.0
+	burst.color = Color(0.58, 1.0, 0.82, 0.92)
+	host.add_child(burst)
+	burst.emitting = true
+	burst.finished.connect(burst.queue_free)
 
 
 func _refresh_lit_state() -> void:
