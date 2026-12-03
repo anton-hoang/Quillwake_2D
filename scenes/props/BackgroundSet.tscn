@@ -16,7 +16,7 @@ foreground_canopy_texture = ExtResource("5_layer4_near")
 
 [node name="FarSkyLayer" type="Parallax2D" parent="."]
 z_index = -30
-scroll_scale = Vector2(0.1, 0.05)
+scroll_scale = Vector2(0.1, 0)
 repeat_size = Vector2(960, 0)
 repeat_times = 3
 
@@ -27,7 +27,7 @@ centered = false
 
 [node name="DistantRuinsLayer" type="Parallax2D" parent="."]
 z_index = -26
-scroll_scale = Vector2(0.25, 0.12)
+scroll_scale = Vector2(0.25, 0)
 repeat_size = Vector2(960, 0)
 repeat_times = 3
 
@@ -38,7 +38,7 @@ centered = false
 
 [node name="MidTreesLayer" type="Parallax2D" parent="."]
 z_index = -22
-scroll_scale = Vector2(0.45, 0.22)
+scroll_scale = Vector2(0.45, 0)
 repeat_size = Vector2(960, 0)
 repeat_times = 3
 
@@ -50,7 +50,7 @@ centered = false
 [node name="NearRuinsLayer" type="Parallax2D" parent="."]
 visible = false
 z_index = -18
-scroll_scale = Vector2(0.62, 0.32)
+scroll_scale = Vector2(0.62, 0)
 repeat_size = Vector2(960, 0)
 repeat_times = 3
 
@@ -60,7 +60,7 @@ centered = false
 
 [node name="ForegroundCanopyLayer" type="Parallax2D" parent="."]
 z_index = 15
-scroll_scale = Vector2(1.15, 0.55)
+scroll_scale = Vector2(1.15, 0)
 repeat_size = Vector2(960, 0)
 repeat_times = 3
 
