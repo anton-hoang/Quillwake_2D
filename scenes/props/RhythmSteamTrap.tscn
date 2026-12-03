@@ -1,0 +1,59 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/rhythm_steam_trap.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="2_contact"]
+
+[sub_resource type="RectangleShape2D" id="Rect_jet"]
+size = Vector2(12, 42)
+
+[node name="RhythmSteamTrap" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="VentBase" type="ColorRect" parent="."]
+offset_left = -8.0
+offset_top = -5.0
+offset_right = 8.0
+offset_bottom = 0.0
+color = Color(0.28, 0.22, 0.19, 1)
+
+[node name="VentGlow" type="ColorRect" parent="VentBase"]
+offset_left = 2.0
+offset_top = 0.0
+offset_right = 14.0
+offset_bottom = 2.0
+color = Color(0.55, 0.24, 0.12, 0.35)
+
+[node name="JetVisual" type="ColorRect" parent="."]
+visible = false
+offset_left = -6.0
+offset_top = -46.0
+offset_right = 6.0
+offset_bottom = -5.0
+color = Color(1, 0.54, 0.22, 0.78)
+
+[node name="SteamParticles" type="CPUParticles2D" parent="."]
+position = Vector2(0, -5)
+emitting = false
+amount = 14
+lifetime = 0.45
+emission_shape = 3
+emission_rect_extents = Vector2(5, 1)
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, -30)
+initial_velocity_min = 65.0
+initial_velocity_max = 110.0
+scale_amount_min = 2.0
+scale_amount_max = 3.0
+color = Color(1, 0.78, 0.46, 0.85)
+
+[node name="HazardArea" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_contact")
+damage = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HazardArea"]
+position = Vector2(0, -26)
+shape = SubResource("Rect_jet")
+disabled = true
