@@ -81,7 +81,7 @@ target_spawn_id = &"from_north_shortcut"
 direction = 1
 
 [node name="SporeBloomShrine" parent="Props" instance=ExtResource("17_skill_shrine")]
-position = Vector2(328, 160)
+position = Vector2(328, 165)
 skill_data = ExtResource("18_spore_bloom")
 skill_id = &"spore_bloom"
 shrine_color = Color(0.42, 0.96, 0.74, 1)
@@ -150,11 +150,6 @@ display_name = "Dash"
 crystal_tint = Color(0.75, 1, 0.96, 1)
 glow_color = Color(0.32, 0.98, 0.88, 1)
 
-[node name="DashRune" parent="Props" instance=ExtResource("15_wall_rune")]
-position = Vector2(292, 160)
-hint_text = "SHIFT OR RB TO SURGE FORWARD
-BREAK PAST THE SEALED ARCH"
-
 [node name="DashGate" parent="Props" instance=ExtResource("3_gate_block")]
 position = Vector2(504, 232)
 required_ability = &"dash"
@@ -208,9 +203,6 @@ position = Vector2(126, 236)
 
 [node name="Fern2" parent="Props" instance=ExtResource("13_fern")]
 position = Vector2(300, 236)
-
-[node name="ShrineCandles" parent="Props" instance=ExtResource("14_candle")]
-position = Vector2(342, 160)
 
 [node name="WallDecal1" parent="Props" instance=ExtResource("16_wall_decal")]
 position = Vector2(84, 152)

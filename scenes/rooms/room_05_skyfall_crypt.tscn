@@ -300,12 +300,6 @@ skill_id = &"skyfall_talon"
 shrine_color = Color(0.45, 0.82, 1, 1)
 prompt_text = "[E] Skyfall Talon"
 
-[node name="SkyfallHintRune" parent="Props" instance=ExtResource("7_wall_rune")]
-position = Vector2(82, 144)
-hint_text = "SKYFALL TALON [P] (AIR ONLY, >24PX)
-DIVE TO POGO ENEMIES OR SMASH
-THE CRACKED FLOOR FOR HIDDEN LOOT"
-
 [node name="VaultMushroomLeft" parent="Props" instance=ExtResource("8_glow_mushroom")]
 position = Vector2(162, 240)
 

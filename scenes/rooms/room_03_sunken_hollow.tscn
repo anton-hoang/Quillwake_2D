@@ -126,6 +126,3 @@ region_rect = Rect2(240, 96, 48, 48)
 [node name="CaveFern2" parent="Props" instance=ExtResource("12_fern")]
 position = Vector2(432, 204)
 region_rect = Rect2(240, 96, 48, 48)
-
-[node name="HollowCandles" parent="Props" instance=ExtResource("13_candle")]
-position = Vector2(164, 224)
