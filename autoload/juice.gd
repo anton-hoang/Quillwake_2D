@@ -157,3 +157,60 @@ func _build_flash_overlay() -> void:
 func _hide_flash_rect() -> void:
 	if _flash_rect != null:
 		_flash_rect.visible = false
+
+
+## Spawns a crisp 8px pixel-art floating damage/status number that rises and fades out.
+func spawn_floating_text(
+	parent: Node,
+	world_pos: Vector2,
+	text: String,
+	color: Color = Color(0.98, 0.96, 0.90, 1.0)
+) -> void:
+	if parent == null or text.is_empty():
+		return
+	var anchor: Node2D = Node2D.new()
+	anchor.global_position = (world_pos + Vector2(randf_range(-5.0, 5.0), 0.0)).round()
+	anchor.z_index = 40
+
+	var lbl: Label = Label.new()
+	lbl.text = text
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.position = Vector2(-24.0, -8.0)
+	lbl.size = Vector2(48.0, 12.0)
+	lbl.add_theme_font_size_override(&"font_size", 8)
+	lbl.add_theme_color_override(&"font_color", color)
+	lbl.add_theme_color_override(&"font_outline_color", Color(0.06, 0.04, 0.04, 1.0))
+	lbl.add_theme_constant_override(&"outline_size", 2)
+	anchor.add_child(lbl)
+	parent.add_child(anchor)
+
+	var t: Tween = anchor.create_tween()
+	t.set_parallel(true)
+	t.tween_property(anchor, "position:y", anchor.position.y - 18.0, 0.52) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(lbl, "modulate:a", 0.0, 0.24).set_delay(0.28)
+	t.set_parallel(false)
+	t.tween_callback(anchor.queue_free)
+
+
+## Spawns an expanding pixel-art ring burst (squash_y < 1.0 gives a grounded perspective ellipse).
+func spawn_ring_burst(
+	parent: Node,
+	world_pos: Vector2,
+	color: Color = Color(0.68, 1.0, 0.88, 0.9),
+	start_radius: float = 4.0,
+	end_radius: float = 20.0,
+	squash_y: float = 0.45,
+	duration: float = 0.28
+) -> void:
+	if parent == null:
+		return
+	var ring: PixelRingBurst = PixelRingBurst.new()
+	ring.global_position = world_pos.round()
+	ring.z_index = 18
+	ring.ring_color = color
+	ring.start_radius = start_radius
+	ring.end_radius = end_radius
+	ring.squash_y = squash_y
+	ring.duration = duration
+	parent.add_child(ring)

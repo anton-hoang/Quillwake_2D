@@ -213,6 +213,8 @@ func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, _source_positio
 	health = maxi(health - amount, 0)
 	health_changed.emit(health, max_health)
 	_trigger_hit_flash()
+	var dmg_color: Color = Color(1.0, 0.86, 0.34, 1.0) if amount >= 2 else Color(0.98, 0.96, 0.92, 1.0)
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -20.0), str(amount), dmg_color)
 	if health > 0:
 		play_one_shot_sfx(hurt_sfx, -3.0, 0.08)
 

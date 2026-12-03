@@ -184,6 +184,13 @@ var fall_damage_immune: bool = false
 var _focus_healing: bool = false
 var _focus_heal_timer: float = 0.0
 var _focus_pulse_time: float = 0.0
+var _focus_bar_bg: ColorRect = null
+var _focus_bar_fill: ColorRect = null
+var _focus_particles: CPUParticles2D = null
+
+# Movement polish VFX timers.
+var _dash_ghost_timer: float = 0.0
+var _run_dust_timer: float = 0.0
 
 const VFX_BURST_SCENE: PackedScene = preload("res://scenes/props/VfxBurst.tscn")
 
@@ -295,14 +302,18 @@ func _physics_process(delta: float) -> void:
 	# Refresh grounded movement resources immediately after landing.
 	var on_floor_now: bool = is_on_floor()
 	if on_floor_now and not _was_on_floor and current_state != State.CLIMB_LADDER and current_state != State.DEAD:
+		var is_hard_land: bool = fall_speed_before_slide >= hard_land_speed_threshold
 		_spawn_vfx(&"dust_puff", global_position + Vector2(0.0, -14.0))
-		_play_land_sfx(fall_speed_before_slide >= hard_land_speed_threshold)
+		_play_land_sfx(is_hard_land)
+		if is_hard_land:
+			_spawn_hard_land_vfx()
 	_was_on_floor = on_floor_now
 	if on_floor_now and current_state != State.CLIMB_LADDER and current_state != State.DEAD:
 		_coyote_timer = stats.coyote_time
 		_can_double_jump = true
 		_air_dash_available = true
 
+	_update_run_dust_vfx(delta, on_floor_now)
 	_update_footstep_sfx(on_floor_now)
 	_update_ladder_sfx()
 
@@ -339,13 +350,16 @@ func _enter_state(state: State, previous_state: State) -> void:
 			_jump_buffer_timer = 0.0
 			_play_jump_sfx(true)
 			_spawn_vfx(&"dust_puff", global_position + Vector2(0.0, -10.0))
+			Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -2.0), Color(0.82, 0.96, 0.90, 0.88), 4.0, 18.0, 0.38, 0.24)
 		State.DASH:
 			_dash_timer = stats.dash_duration
 			_dash_cooldown_timer = stats.dash_cooldown
+			_dash_ghost_timer = 0.0
 			if not is_on_floor():
 				_air_dash_available = false
 			velocity = Vector2(float(facing_direction) * stats.dash_speed, 0.0)
 			_play_dash_sfx()
+			_spawn_dash_afterimage()
 			_spawn_vfx(
 				&"dash_trail",
 				global_position + Vector2(-float(facing_direction) * 8.0, -9.0),
@@ -518,6 +532,10 @@ func _state_fall(delta: float) -> void:
 func _state_dash(delta: float) -> void:
 	# Dash ignores gravity and holds a crisp horizontal burst.
 	velocity = Vector2(float(facing_direction) * stats.dash_speed, 0.0)
+	_dash_ghost_timer += delta
+	if _dash_ghost_timer >= 0.032:
+		_dash_ghost_timer = 0.0
+		_spawn_dash_afterimage()
 	_dash_timer -= delta
 	if _dash_timer <= 0.0:
 		if is_on_floor():
@@ -946,12 +964,21 @@ func _update_focus_heal(delta: float) -> bool:
 		_focus_heal_timer = 0.0
 		_focus_pulse_time = 0.0
 		_set_skill_crouch_pose(true)
+		_ensure_focus_heal_vfx()
+		if _focus_bar_bg != null:
+			_focus_bar_bg.visible = true
+		if _focus_particles != null:
+			_focus_particles.emitting = true
 		if current_state == State.RUN:
 			_change_state(State.IDLE)
 
 	velocity.x = move_toward(velocity.x, 0.0, stats.ground_deceleration * delta)
 	_focus_heal_timer += delta
 	_focus_pulse_time += delta
+
+	if _focus_bar_fill != null:
+		var prog: float = clampf(_focus_heal_timer / maxf(focus_heal_duration, 0.05), 0.0, 1.0)
+		_focus_bar_fill.size.x = roundf(22.0 * prog)
 
 	if _sprite != null:
 		var pulse: float = 0.5 + 0.5 * sin(_focus_pulse_time * 18.0)
@@ -961,6 +988,8 @@ func _update_focus_heal(delta: float) -> bool:
 		if GameState.consume_energy(focus_heal_energy_cost):
 			heal(focus_heal_amount)
 			_spawn_vfx(&"spore_burst", global_position + Vector2(0.0, -12.0))
+			Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -10.0), Color(0.45, 1.0, 0.78, 0.95), 4.0, 22.0, 0.65, 0.30)
+			Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -28.0), "+%d" % focus_heal_amount, Color(0.48, 1.0, 0.78, 1.0))
 			Juice.flash_screen(Color(0.48, 0.98, 0.78, 1.0), 0.16, 0.18)
 			Juice.screen_shake(1.2, 0.10)
 		_cancel_focus_heal()
@@ -973,9 +1002,124 @@ func _cancel_focus_heal() -> void:
 	_focus_healing = false
 	_focus_heal_timer = 0.0
 	_focus_pulse_time = 0.0
+	if _focus_bar_bg != null:
+		_focus_bar_bg.visible = false
+	if _focus_particles != null:
+		_focus_particles.emitting = false
 	if _sprite != null:
 		_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	_set_skill_crouch_pose(false)
+
+
+func _ensure_focus_heal_vfx() -> void:
+	if _focus_bar_bg == null:
+		_focus_bar_bg = ColorRect.new()
+		_focus_bar_bg.name = "FocusHealBarBg"
+		_focus_bar_bg.color = Color(0.05, 0.09, 0.08, 0.88)
+		_focus_bar_bg.size = Vector2(24.0, 4.0)
+		_focus_bar_bg.position = Vector2(-12.0, -34.0)
+		_focus_bar_bg.z_index = 25
+		_focus_bar_bg.visible = false
+		add_child(_focus_bar_bg)
+
+		_focus_bar_fill = ColorRect.new()
+		_focus_bar_fill.name = "FocusHealBarFill"
+		_focus_bar_fill.color = Color(0.46, 0.98, 0.76, 1.0)
+		_focus_bar_fill.size = Vector2(0.0, 2.0)
+		_focus_bar_fill.position = Vector2(1.0, 1.0)
+		_focus_bar_bg.add_child(_focus_bar_fill)
+
+	if _focus_particles == null:
+		_focus_particles = CPUParticles2D.new()
+		_focus_particles.name = "FocusHealParticles"
+		_focus_particles.position = Vector2(0.0, -4.0)
+		_focus_particles.z_index = 15
+		_focus_particles.emitting = false
+		_focus_particles.amount = 12
+		_focus_particles.lifetime = 0.55
+		_focus_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		_focus_particles.emission_rect_extents = Vector2(10.0, 2.0)
+		_focus_particles.direction = Vector2(0.0, -1.0)
+		_focus_particles.spread = 15.0
+		_focus_particles.gravity = Vector2(0.0, -24.0)
+		_focus_particles.initial_velocity_min = 24.0
+		_focus_particles.initial_velocity_max = 46.0
+		_focus_particles.scale_amount_min = 1.5
+		_focus_particles.scale_amount_max = 2.5
+		_focus_particles.color = Color(0.52, 1.0, 0.80, 0.9)
+		add_child(_focus_particles)
+
+
+func _spawn_dash_afterimage() -> void:
+	if _sprite == null or _sprite.sprite_frames == null:
+		return
+	var host: Node = get_parent()
+	if host == null:
+		return
+	var tex: Texture2D = _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
+	if tex == null:
+		return
+	var ghost: Sprite2D = Sprite2D.new()
+	ghost.texture = tex
+	ghost.flip_h = _sprite.flip_h
+	ghost.global_position = _sprite.global_position.round()
+	ghost.z_index = _sprite.z_index - 1
+	ghost.modulate = Color(0.54, 0.96, 0.88, 0.62)
+	host.add_child(ghost)
+	var t: Tween = ghost.create_tween()
+	t.tween_property(ghost, "modulate:a", 0.0, 0.20).set_trans(Tween.TRANS_SINE)
+	t.tween_callback(ghost.queue_free)
+
+
+func _spawn_hard_land_vfx() -> void:
+	var host: Node = get_parent()
+	if host == null:
+		return
+	Juice.screen_shake(1.6, 0.12)
+	Juice.spawn_ring_burst(host, global_position + Vector2(0.0, -1.0), Color(0.76, 0.78, 0.68, 0.82), 5.0, 22.0, 0.30, 0.24)
+	var burst: CPUParticles2D = CPUParticles2D.new()
+	burst.global_position = global_position + Vector2(0.0, -2.0)
+	burst.emitting = false
+	burst.one_shot = true
+	burst.explosiveness = 0.95
+	burst.amount = 8
+	burst.lifetime = 0.32
+	burst.direction = Vector2(0.0, -1.0)
+	burst.spread = 80.0
+	burst.initial_velocity_min = 28.0
+	burst.initial_velocity_max = 64.0
+	burst.gravity = Vector2(0.0, 180.0)
+	burst.scale_amount_min = 1.5
+	burst.scale_amount_max = 2.5
+	burst.color = Color(0.62, 0.68, 0.50, 0.85)
+	host.add_child(burst)
+	burst.emitting = true
+	burst.finished.connect(burst.queue_free)
+
+
+func _update_run_dust_vfx(delta: float, on_floor_now: bool) -> void:
+	if not _input_enabled or not on_floor_now or current_state != State.RUN or absf(velocity.x) < 42.0:
+		_run_dust_timer = 0.0
+		return
+	_run_dust_timer += delta
+	if _run_dust_timer < 0.18:
+		return
+	_run_dust_timer = 0.0
+	var host: Node = get_parent()
+	if host == null:
+		return
+	var fleck: ColorRect = ColorRect.new()
+	fleck.size = Vector2(2.0, 2.0)
+	fleck.color = Color(0.56, 0.70, 0.44, 0.75)
+	fleck.global_position = (global_position + Vector2(-float(facing_direction) * 6.0, -2.0)).round()
+	fleck.z_index = 5
+	host.add_child(fleck)
+	var t: Tween = fleck.create_tween()
+	t.set_parallel(true)
+	t.tween_property(fleck, "position:y", fleck.position.y - 6.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(fleck, "modulate:a", 0.0, 0.24)
+	t.set_parallel(false)
+	t.tween_callback(fleck.queue_free)
 
 
 ## Returns a readable lowercase name for any State enum value (useful for debug HUD).

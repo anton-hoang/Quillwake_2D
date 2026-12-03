@@ -26,6 +26,9 @@ const SKILL_SLOT_COUNT: int = 4
 var _mask_nodes: Array[TextureRect] = []
 var _shake_tween: Tween = null
 var _base_masks_x: float = 0.0
+var _low_hp_active: bool = false
+var _low_hp_pulse_time: float = 0.0
+var _low_hp_edges: Array[ColorRect] = []
 
 var _slot_roots: Array[Control] = []
 var _slot_icons: Array[TextureRect] = []
@@ -49,6 +52,7 @@ const SLOT_KEY_LABELS: Array[String] = ["U", "I", "O", "P"]
 func _ready() -> void:
 	_base_masks_x = _masks_row.position.x
 	_cache_skill_slot_nodes()
+	_build_low_hp_vignette()
 
 	EventBus.player_health_changed.connect(_on_player_health_changed)
 	EventBus.player_damaged.connect(_on_player_damaged)
@@ -242,6 +246,54 @@ func _update_masks(current_hp: int, max_hp: int) -> void:
 		var is_full: bool = i < current_hp
 		_mask_nodes[i].texture = mask_full_texture if is_full else mask_empty_texture
 		_mask_nodes[i].modulate = Color.WHITE if is_full else Color(0.85, 0.88, 0.86, 0.92)
+
+	_set_low_hp_active(current_hp == 1)
+
+
+func _process(delta: float) -> void:
+	if not _low_hp_active or _low_hp_edges.is_empty():
+		return
+	_low_hp_pulse_time += delta * 5.2
+	var beat: float = pow(0.5 + 0.5 * sin(_low_hp_pulse_time), 2.0)
+	var alpha: float = lerpf(0.06, 0.28, beat)
+	for edge: ColorRect in _low_hp_edges:
+		edge.color.a = alpha
+
+
+func _build_low_hp_vignette() -> void:
+	var thickness: float = 6.0
+	var defs: Array[Dictionary] = [
+		{"name": "LowHpTop", "al": 0.0, "at": 0.0, "ar": 1.0, "ab": 0.0, "ol": 0.0, "ot": 0.0, "or": 0.0, "ob": thickness},
+		{"name": "LowHpBottom", "al": 0.0, "at": 1.0, "ar": 1.0, "ab": 1.0, "ol": 0.0, "ot": -thickness, "or": 0.0, "ob": 0.0},
+		{"name": "LowHpLeft", "al": 0.0, "at": 0.0, "ar": 0.0, "ab": 1.0, "ol": 0.0, "ot": thickness, "or": thickness, "ob": -thickness},
+		{"name": "LowHpRight", "al": 1.0, "at": 0.0, "ar": 1.0, "ab": 1.0, "ol": -thickness, "ot": thickness, "or": 0.0, "ob": -thickness},
+	]
+	for d: Dictionary in defs:
+		var edge: ColorRect = ColorRect.new()
+		edge.name = String(d["name"])
+		edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		edge.anchor_left = float(d["al"])
+		edge.anchor_top = float(d["at"])
+		edge.anchor_right = float(d["ar"])
+		edge.anchor_bottom = float(d["ab"])
+		edge.offset_left = float(d["ol"])
+		edge.offset_top = float(d["ot"])
+		edge.offset_right = float(d["or"])
+		edge.offset_bottom = float(d["ob"])
+		edge.color = Color(0.86, 0.14, 0.16, 0.0)
+		edge.visible = false
+		add_child(edge)
+		_low_hp_edges.append(edge)
+
+
+func _set_low_hp_active(active: bool) -> void:
+	_low_hp_active = active
+	if not active:
+		_low_hp_pulse_time = 0.0
+	for edge: ColorRect in _low_hp_edges:
+		edge.visible = active
+		if not active:
+			edge.color.a = 0.0
 
 
 func _refresh_skill_frame() -> void:
