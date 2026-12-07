@@ -47,6 +47,7 @@ const SLOT_KEY_LABELS: Array[String] = ["U", "I", "O", "P"]
 @onready var _energy_bar: ProgressBar = $TopLeftMargin/RootRow/VitalsColumn/EnergyBarFrame/EnergyBar
 @onready var _skill_slots_row: HBoxContainer = $TopLeftMargin/RootRow/VitalsColumn/SkillSlotsRow
 @onready var _shard_label: Label = $TopLeftMargin/RootRow/VitalsColumn/ShardRow/ShardCountLabel
+@onready var _orb_label: Label = $TopLeftMargin/RootRow/VitalsColumn/ShardRow/MossOrbCountLabel
 
 
 func _ready() -> void:
@@ -59,6 +60,7 @@ func _ready() -> void:
 	EventBus.player_energy_changed.connect(_on_player_energy_changed)
 	EventBus.ability_unlocked.connect(_on_ability_unlocked)
 	EventBus.item_collected.connect(_on_item_collected)
+	EventBus.moss_orbs_changed.connect(_on_moss_orbs_changed)
 	EventBus.room_entered.connect(_on_room_entered)
 	EventBus.skill_slots_changed.connect(_on_skill_slots_changed)
 	EventBus.skill_unlocked.connect(_on_skill_unlocked)
@@ -67,7 +69,7 @@ func _ready() -> void:
 	refresh_all()
 
 
-## Refreshes masks, energy bar, ability frame, special skill slots, and shard readout from GameState.
+## Refreshes masks, energy bar, ability frame, special skill slots, shards, and Moss Orbs from GameState.
 func refresh_all() -> void:
 	_update_masks(GameState.current_hp, GameState.max_hp)
 	_on_player_energy_changed(GameState.energy, GameState.max_energy)
@@ -75,6 +77,7 @@ func refresh_all() -> void:
 	_sync_slots_from_active_player()
 	_refresh_all_skill_slots()
 	_refresh_shards()
+	_refresh_orbs()
 
 
 func _cache_skill_slot_nodes() -> void:
@@ -132,6 +135,11 @@ func _on_ability_unlocked(_ability_name: StringName) -> void:
 
 func _on_item_collected(_item_id: StringName, _item_type: StringName, _amount: int) -> void:
 	_refresh_shards()
+
+
+func _on_moss_orbs_changed(total_orbs: int) -> void:
+	if _orb_label != null:
+		_orb_label.text = str(total_orbs)
 
 
 func _on_room_entered(_room_path: String, _spawn_id: StringName) -> void:
@@ -317,6 +325,11 @@ func _refresh_skill_frame() -> void:
 
 func _refresh_shards() -> void:
 	_shard_label.text = "%d/%d" % [GameState.ember_shards, GameState.MAX_EMBER_SHARDS]
+
+
+func _refresh_orbs() -> void:
+	if _orb_label != null:
+		_orb_label.text = str(GameState.moss_orbs)
 
 
 func _shake_masks() -> void:

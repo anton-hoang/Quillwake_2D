@@ -379,6 +379,7 @@ func play_one_shot_sfx(stream: AudioStream, volume_db: float = -2.0, pitch_jitte
 		return
 	var host: Node = get_parent() if get_parent() != null else self
 	var player: AudioStreamPlayer2D = AudioStreamPlayer2D.new()
+	player.bus = "SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else "Master"
 	player.stream = stream
 	player.volume_db = volume_db
 	player.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
