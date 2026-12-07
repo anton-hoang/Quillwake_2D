@@ -126,7 +126,6 @@ var _can_double_jump: bool = false
 # Dash timers and flags.
 var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
-var _dash_buffer_timer: float = 0.0
 var _air_dash_available: bool = true
 
 # Ladder tracking.
@@ -142,10 +141,6 @@ var _attack_hitbox_active: bool = false
 var _hit_targets_this_swing: Array[Node] = []
 var _attack_combo_step: int = 0
 var _attack_combo_timer: float = 0.0
-var _is_down_attack: bool = false
-var _pogo_triggered_this_swing: bool = false
-var _attack_pivot_base_pos: Vector2 = Vector2(0.0, -8.0)
-var _melee_base_mask: int = 4
 
 const DEFAULT_ATTACK_COMBO_SFX_PATHS: Array[String] = [
 	"res://assets/audio/sfx/sfx_attack_combo_3.mp3",
@@ -238,10 +233,6 @@ func _ready() -> void:
 	EventBus.player_energy_changed.connect(_on_game_state_energy_changed)
 
 	_set_melee_hitbox_active(false)
-	if _attack_pivot != null:
-		_attack_pivot_base_pos = _attack_pivot.position
-	if _melee_hitbox != null:
-		_melee_base_mask = _melee_hitbox.collision_mask
 	if _sprite != null:
 		_sprite_base_pos = _sprite.position
 	_setup_attack_combo_audio()
@@ -277,12 +268,9 @@ func _physics_process(delta: float) -> void:
 	if current_state != State.DEAD and _invincibility_timer <= 0.0 and not _skill_invulnerable:
 		_check_overlapping_hazards()
 
-	# Record buffered jump and dash inputs globally so early presses feel snappy.
-	if current_state != State.DEAD:
-		if Input.is_action_just_pressed(&"jump"):
-			_jump_buffer_timer = stats.jump_buffer_time
-		if Input.is_action_just_pressed(&"dash"):
-			_dash_buffer_timer = stats.dash_buffer_time
+	# Record buffered jump input globally so pre-landing presses feel snappy.
+	if current_state != State.DEAD and Input.is_action_just_pressed(&"jump"):
+		_jump_buffer_timer = stats.jump_buffer_time
 
 	match current_state:
 		State.IDLE:
@@ -366,11 +354,9 @@ func _enter_state(state: State, previous_state: State) -> void:
 		State.DASH:
 			_dash_timer = stats.dash_duration
 			_dash_cooldown_timer = stats.dash_cooldown
-			_dash_buffer_timer = 0.0
 			_dash_ghost_timer = 0.0
-			if not is_on_floor() and _coyote_timer <= 0.0:
+			if not is_on_floor():
 				_air_dash_available = false
-			_coyote_timer = 0.0
 			velocity = Vector2(float(facing_direction) * stats.dash_speed, 0.0)
 			_play_dash_sfx()
 			_spawn_dash_afterimage()
@@ -389,9 +375,6 @@ func _enter_state(state: State, previous_state: State) -> void:
 			_attack_timer = stats.attack_duration
 			_attack_frame_counter = 0
 			_hit_targets_this_swing.clear()
-			_pogo_triggered_this_swing = false
-			_is_down_attack = (not is_on_floor() and Input.is_action_pressed(&"move_down"))
-			_configure_attack_pivot_orientation(_is_down_attack)
 			_set_melee_hitbox_active(false)
 			_advance_and_play_attack_combo_sfx()
 		State.CAST_SKILL:
@@ -406,6 +389,7 @@ func _enter_state(state: State, previous_state: State) -> void:
 			_set_melee_hitbox_active(false)
 			_invincibility_timer = 0.0
 			_sprite.visible = true
+			GameState.register_player_death()
 			_spawn_death_mask_shatter()
 			Juice.hit_stop(0.08)
 			Juice.screen_shake(4.5, 0.24)
@@ -423,9 +407,6 @@ func _exit_state(state: State) -> void:
 	match state:
 		State.ATTACK:
 			_set_melee_hitbox_active(false)
-			_is_down_attack = false
-			_pogo_triggered_this_swing = false
-			_configure_attack_pivot_orientation(false)
 			_attack_cooldown_timer = stats.attack_cooldown
 			_attack_combo_timer = 0.0 if _attack_combo_step >= 2 else attack_combo_window
 		State.CAST_SKILL:
@@ -717,14 +698,13 @@ func _try_double_jump() -> bool:
 
 
 func _try_start_dash(move_x: float) -> bool:
-	if _dash_buffer_timer <= 0.0:
+	if not Input.is_action_just_pressed(&"dash"):
 		return false
 	if not GameState.has_ability(&"dash"):
 		return false
 	if _dash_cooldown_timer > 0.0:
 		return false
-	var has_ground_or_coyote: bool = is_on_floor() or _coyote_timer > 0.0
-	if not has_ground_or_coyote and not _air_dash_available and current_state != State.CLIMB_LADDER:
+	if not is_on_floor() and not _air_dash_available and current_state != State.CLIMB_LADDER:
 		return false
 
 	if not is_zero_approx(move_x):
@@ -760,8 +740,6 @@ func _tick_timers(delta: float) -> void:
 		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
 	if _jump_buffer_timer > 0.0:
 		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
-	if _dash_buffer_timer > 0.0:
-		_dash_buffer_timer = maxf(_dash_buffer_timer - delta, 0.0)
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer = maxf(_dash_cooldown_timer - delta, 0.0)
 	if _attack_cooldown_timer > 0.0:
@@ -974,9 +952,21 @@ func _get_effective_max_hp() -> int:
 	return maxi(GameState.max_hp, stats.max_health)
 
 
+func _get_effective_attack_damage() -> int:
+	var bonus: int = 1 if GameState.has_upgrade(GameState.UPGRADE_BLADE_FORGING) else 0
+	return stats.attack_damage + bonus
+
+
+func _get_effective_focus_heal_cost() -> float:
+	if GameState.has_upgrade(GameState.UPGRADE_STILL_MIND):
+		return 25.0
+	return focus_heal_energy_cost
+
+
 func _update_focus_heal(delta: float) -> bool:
+	var heal_cost: float = _get_effective_focus_heal_cost()
 	var holding: bool = Input.is_action_pressed(&"focus_heal")
-	var can_heal: bool = is_on_floor() and health < _get_effective_max_hp() and GameState.energy >= focus_heal_energy_cost
+	var can_heal: bool = is_on_floor() and health < _get_effective_max_hp() and GameState.energy >= heal_cost
 	if not holding or not can_heal:
 		if _focus_healing:
 			_cancel_focus_heal()
@@ -1008,7 +998,7 @@ func _update_focus_heal(delta: float) -> bool:
 		_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0).lerp(Color(0.68, 1.0, 0.84, 1.0), pulse * 0.75)
 
 	if _focus_heal_timer >= focus_heal_duration:
-		if GameState.consume_energy(focus_heal_energy_cost):
+		if GameState.consume_energy(heal_cost):
 			heal(focus_heal_amount)
 			_spawn_vfx(&"spore_burst", global_position + Vector2(0.0, -12.0))
 			Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -10.0), Color(0.45, 1.0, 0.78, 0.95), 4.0, 22.0, 0.65, 0.30)
@@ -1199,12 +1189,10 @@ func _set_melee_hitbox_active(active: bool) -> void:
 
 
 func _setup_attack_combo_audio() -> void:
-	var sfx_bus: String = "SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else "Master"
 	if _attack_sfx_player == null:
 		_attack_sfx_player = AudioStreamPlayer2D.new()
 		_attack_sfx_player.name = "AttackSfxPlayer"
 		add_child(_attack_sfx_player)
-	_attack_sfx_player.bus = sfx_bus
 	_attack_sfx_player.volume_db = attack_sfx_volume_db
 
 	if attack_combo_sfx.is_empty():
@@ -1219,7 +1207,6 @@ func _setup_attack_combo_audio() -> void:
 	# Separate player for hit-impact so it never cuts off the swing whoosh.
 	_hit_sfx_player = AudioStreamPlayer2D.new()
 	_hit_sfx_player.name = "HitSfxPlayer"
-	_hit_sfx_player.bus = sfx_bus
 	add_child(_hit_sfx_player)
 	if attack_hit_sfx == null and ResourceLoader.exists(DEFAULT_ATTACK_HIT_SFX_PATH):
 		attack_hit_sfx = load(DEFAULT_ATTACK_HIT_SFX_PATH) as AudioStream
@@ -1229,7 +1216,6 @@ func _setup_attack_combo_audio() -> void:
 	# Separate player for movement SFX (jump, double jump, etc.).
 	_movement_sfx_player = AudioStreamPlayer2D.new()
 	_movement_sfx_player.name = "MovementSfxPlayer"
-	_movement_sfx_player.bus = sfx_bus
 	add_child(_movement_sfx_player)
 	if jump_sfx == null and ResourceLoader.exists(DEFAULT_JUMP_SFX_PATH):
 		jump_sfx = load(DEFAULT_JUMP_SFX_PATH) as AudioStream
@@ -1255,7 +1241,6 @@ func _setup_attack_combo_audio() -> void:
 	# Dedicated looping player for footsteps while running on the ground.
 	_footstep_sfx_player = AudioStreamPlayer2D.new()
 	_footstep_sfx_player.name = "FootstepSfxPlayer"
-	_footstep_sfx_player.bus = sfx_bus
 	add_child(_footstep_sfx_player)
 	if footstep_sfx == null and ResourceLoader.exists(DEFAULT_FOOTSTEP_SFX_PATH):
 		footstep_sfx = load(DEFAULT_FOOTSTEP_SFX_PATH) as AudioStream
@@ -1268,7 +1253,6 @@ func _setup_attack_combo_audio() -> void:
 	# Dedicated looping player for rusty metal ladder climbing.
 	_ladder_sfx_player = AudioStreamPlayer2D.new()
 	_ladder_sfx_player.name = "LadderSfxPlayer"
-	_ladder_sfx_player.bus = sfx_bus
 	add_child(_ladder_sfx_player)
 	if ladder_climb_sfx == null and ResourceLoader.exists(DEFAULT_LADDER_CLIMB_SFX_PATH):
 		ladder_climb_sfx = load(DEFAULT_LADDER_CLIMB_SFX_PATH) as AudioStream
@@ -1592,46 +1576,13 @@ func _on_melee_target_entered(target: Node) -> void:
 			float(facing_direction) * stats.attack_knockback_x,
 			stats.attack_knockback_y
 		)
-		receiver.call("take_damage", stats.attack_damage, knockback, global_position)
+		receiver.call("take_damage", _get_effective_attack_damage(), knockback, global_position)
 		GameState.register_enemy_hit(stats.attack_energy_gain)
 		_play_attack_hit_sfx()
-		var spark_pos: Vector2 = _melee_hitbox.global_position + (
-			Vector2(0.0, 12.0) if _is_down_attack else Vector2(float(facing_direction) * 14.0, 0.0)
-		)
+		var spark_pos: Vector2 = _melee_hitbox.global_position + Vector2(float(facing_direction) * 14.0, 0.0)
 		if receiver is Node2D:
 			spark_pos = spark_pos.lerp((receiver as Node2D).global_position + Vector2(0.0, -8.0), 0.5)
 		_spawn_vfx(&"hit_spark", spark_pos)
-		if _is_down_attack and not _pogo_triggered_this_swing:
-			_apply_melee_pogo_bounce(spark_pos)
-	elif _is_down_attack and not _pogo_triggered_this_swing and target is Area2D:
-		var hazard_area: Area2D = target as Area2D
-		if (hazard_area.collision_layer & 32) != 0:
-			_hit_targets_this_swing.append(target)
-			_play_attack_hit_sfx()
-			var pogo_pos: Vector2 = global_position + Vector2(0.0, 4.0)
-			_spawn_vfx(&"hit_spark", pogo_pos)
-			_apply_melee_pogo_bounce(pogo_pos)
-
-
-func _configure_attack_pivot_orientation(downward: bool) -> void:
-	if _attack_pivot != null:
-		if downward:
-			_attack_pivot.position = _attack_pivot_base_pos + Vector2(0.0, 5.0)
-			_attack_pivot.rotation = PI * 0.5 * float(facing_direction)
-		else:
-			_attack_pivot.position = _attack_pivot_base_pos
-			_attack_pivot.rotation = 0.0
-	if _melee_hitbox != null:
-		_melee_hitbox.collision_mask = (_melee_base_mask | 32) if downward else _melee_base_mask
-
-
-func _apply_melee_pogo_bounce(fx_pos: Vector2) -> void:
-	_pogo_triggered_this_swing = true
-	velocity.y = stats.pogo_bounce_velocity
-	_can_double_jump = true
-	_air_dash_available = true
-	Juice.hit_stop(0.035)
-	Juice.spawn_ring_burst(get_parent(), fx_pos, Color(0.98, 0.94, 0.68, 0.92), 3.0, 14.0, 0.45, 0.18)
 
 
 func _on_hurtbox_area_entered(area: Area2D) -> void:

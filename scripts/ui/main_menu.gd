@@ -184,7 +184,6 @@ func _on_cursor_target_focused(target: Control) -> void:
 func _setup_ui_audio() -> void:
 	_ui_sfx_player = AudioStreamPlayer.new()
 	_ui_sfx_player.name = "UiSfxPlayer"
-	_ui_sfx_player.bus = "SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else "Master"
 	add_child(_ui_sfx_player)
 	if ResourceLoader.exists(DEFAULT_UI_CLICK_SFX_PATH):
 		_ui_click_sfx = load(DEFAULT_UI_CLICK_SFX_PATH) as AudioStream

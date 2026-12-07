@@ -88,6 +88,17 @@ signal skill_cooldown_changed(slot_index: int, skill_id: StringName, remaining: 
 @warning_ignore("unused_signal")
 signal skill_slots_changed(slots: Array)
 
-## Emitted whenever the player's collected Moss Orbs count changes.
+## Emitted whenever the player's collected Moss Orbs currency changes.
 @warning_ignore("unused_signal")
-signal moss_orbs_changed(total_orbs: int)
+signal moss_orbs_changed(current_orbs: int)
+
+## Emitted when a permanent shop upgrade is purchased.
+@warning_ignore("unused_signal")
+signal upgrade_purchased(upgrade_id: StringName)
+
+## Emitted when a DialogueBox conversation opens or closes.
+@warning_ignore("unused_signal")
+signal dialogue_started()
+
+@warning_ignore("unused_signal")
+signal dialogue_finished()

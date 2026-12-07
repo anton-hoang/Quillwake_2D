@@ -1,0 +1,228 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shop_menu.gd" id="1_shop_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_frame.png" id="2_panel_frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_moss_orb.png" id="3_orb_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_upgrade_blade.png" id="4_blade_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_upgrade_vein.png" id="5_vein_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_upgrade_mind.png" id="6_mind_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursor_arrow.png" id="7_cursor_arrow"]
+
+[node name="ShopMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 26
+script = ExtResource("1_shop_script")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DimBackdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.04, 0.65)
+
+[node name="ShopPanel" type="NinePatchRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -164.0
+offset_top = -96.0
+offset_right = 164.0
+offset_bottom = 96.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel_frame")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="Root/ShopPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/ShopPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="HeaderRow" type="HBoxContainer" parent="Root/ShopPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Root/ShopPanel/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.94, 0.64, 1)
+theme_override_font_sizes/font_size = 8
+text = "MOSS PEDDLER'S PACK"
+
+[node name="OrbBadge" type="HBoxContainer" parent="Root/ShopPanel/MarginContainer/VBoxContainer/HeaderRow"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="OrbIcon" type="TextureRect" parent="Root/ShopPanel/MarginContainer/VBoxContainer/HeaderRow/OrbBadge"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+texture = ExtResource("3_orb_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OrbCountLabel" type="Label" parent="Root/ShopPanel/MarginContainer/VBoxContainer/HeaderRow/OrbBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.98, 0.76, 1)
+theme_override_font_sizes/font_size = 8
+text = "ORBS: 0"
+
+[node name="UpgradeRow0" type="HBoxContainer" parent="Root/ShopPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow0"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_blade_icon")
+stretch_mode = 3
+
+[node name="InfoCol" type="VBoxContainer" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow0"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="Name" type="Label" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow0/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
+theme_override_font_sizes/font_size = 8
+text = "BLADE FORGING"
+
+[node name="Desc" type="Label" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow0/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 0.7, 1)
+theme_override_font_sizes/font_size = 8
+text = "+1 Melee Slash Damage"
+
+[node name="BuyButton0" type="Button" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow0"]
+custom_minimum_size = Vector2(72, 20)
+layout_mode = 2
+size_flags_vertical = 4
+text = "10 ORBS"
+
+[node name="UpgradeRow1" type="HBoxContainer" parent="Root/ShopPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow1"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_vein_icon")
+stretch_mode = 3
+
+[node name="InfoCol" type="VBoxContainer" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="Name" type="Label" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow1/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
+theme_override_font_sizes/font_size = 8
+text = "MOSS VEIN"
+
+[node name="Desc" type="Label" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow1/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 0.7, 1)
+theme_override_font_sizes/font_size = 8
+text = "+50% Out-of-Combat Energy Regen"
+
+[node name="BuyButton1" type="Button" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow1"]
+custom_minimum_size = Vector2(72, 20)
+layout_mode = 2
+size_flags_vertical = 4
+text = "8 ORBS"
+
+[node name="UpgradeRow2" type="HBoxContainer" parent="Root/ShopPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow2"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("6_mind_icon")
+stretch_mode = 3
+
+[node name="InfoCol" type="VBoxContainer" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="Name" type="Label" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow2/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
+theme_override_font_sizes/font_size = 8
+text = "STILL MIND"
+
+[node name="Desc" type="Label" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow2/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 0.7, 1)
+theme_override_font_sizes/font_size = 8
+text = "Focus Heal Cost: 33 -> 25 Energy"
+
+[node name="BuyButton2" type="Button" parent="Root/ShopPanel/MarginContainer/VBoxContainer/UpgradeRow2"]
+custom_minimum_size = Vector2(72, 20)
+layout_mode = 2
+size_flags_vertical = 4
+text = "12 ORBS"
+
+[node name="StatusLabel" type="Label" parent="Root/ShopPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.76, 1)
+theme_override_font_sizes/font_size = 8
+text = "Spend Moss Orbs to temper blade and spirit."
+horizontal_alignment = 1
+
+[node name="FooterRow" type="HBoxContainer" parent="Root/ShopPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="TalkButton" type="Button" parent="Root/ShopPanel/MarginContainer/VBoxContainer/FooterRow"]
+custom_minimum_size = Vector2(76, 18)
+layout_mode = 2
+text = "TALK"
+
+[node name="CloseButton" type="Button" parent="Root/ShopPanel/MarginContainer/VBoxContainer/FooterRow"]
+custom_minimum_size = Vector2(76, 18)
+layout_mode = 2
+text = "CLOSE"
+
+[node name="CursorArrow" type="TextureRect" parent="Root"]
+visible = false
+z_index = 5
+layout_mode = 0
+offset_right = 16.0
+offset_bottom = 16.0
+mouse_filter = 2
+texture = ExtResource("7_cursor_arrow")
+stretch_mode = 3

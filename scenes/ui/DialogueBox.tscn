@@ -1,0 +1,114 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/dialogue_box.gd" id="1_dialogue_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel_frame.png" id="2_panel_frame"]
+[ext_resource type="Texture2D" path="res://assets/ui/ability_frame.png" id="3_portrait_frame"]
+
+[node name="DialogueBox" type="CanvasLayer"]
+process_mode = 3
+layer = 25
+script = ExtResource("1_dialogue_script")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DialoguePanel" type="NinePatchRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 34.0
+offset_top = -82.0
+offset_right = -34.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = ExtResource("2_panel_frame")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="Root/DialoguePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 9
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Root/DialoguePanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PortraitFrame" type="NinePatchRect" parent="Root/DialoguePanel/MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_portrait_frame")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="PortraitRect" type="TextureRect" parent="Root/DialoguePanel/MarginContainer/HBoxContainer/PortraitFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch_mode = 5
+
+[node name="TextColumn" type="VBoxContainer" parent="Root/DialoguePanel/MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="SpeakerLabel" type="Label" parent="Root/DialoguePanel/MarginContainer/HBoxContainer/TextColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.58, 1)
+theme_override_font_sizes/font_size = 8
+text = "BRYNN, MOSS PEDDLER"
+
+[node name="BodyLabel" type="Label" parent="Root/DialoguePanel/MarginContainer/HBoxContainer/TextColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.92, 0.9, 0.82, 1)
+theme_override_font_sizes/font_size = 8
+text = "Dialogue text goes here."
+autowrap_mode = 3
+
+[node name="ContinueLabel" type="Label" parent="Root/DialoguePanel"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -14.0
+offset_right = -10.0
+offset_bottom = -4.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.56, 0.96, 0.78, 1)
+theme_override_font_sizes/font_size = 8
+text = "[E] NEXT"
+horizontal_alignment = 2

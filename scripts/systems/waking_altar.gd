@@ -1,0 +1,185 @@
+class_name WakingAltar
+extends Area2D
+## Sacred altar that appears in Rootmother's Sanctum after The Rootmother is defeated.
+## Interacting triggers the ending dialogue and opens VictoryScreen.
+
+const PORTRAIT_PATH: String = "res://assets/ui/portrait_altar.png"
+const SPEAKER_NAME: String = "THE WAKING ALTAR"
+
+@export var boss_flag: StringName = &"boss_rootmother_defeated"
+@export var boss_id: StringName = &"rootmother"
+@export var prompt_text: String = "[E] Awaken the Flame"
+
+var _active: bool = false
+var _player_in_range: Player = null
+var _prompt_tween: Tween = null
+var _anim_timer: float = 0.0
+var _portrait_tex: Texture2D = null
+
+@onready var _sprite: Sprite2D = $AltarSprite
+@onready var _light: LampFlicker = $AltarLight
+@onready var _particles: GPUParticles2D = $EmberParticles
+@onready var _prompt_label: Label = $PromptLabel
+
+
+func _ready() -> void:
+	collision_layer = 64 # Layer 7: interactable
+	collision_mask = 2   # Layer 2: player
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+	EventBus.boss_defeated.connect(_on_boss_defeated)
+
+	if ResourceLoader.exists(PORTRAIT_PATH):
+		_portrait_tex = load(PORTRAIT_PATH) as Texture2D
+
+	if _prompt_label != null:
+		_prompt_label.text = prompt_text
+		_prompt_label.modulate.a = 0.0
+		_prompt_label.visible = false
+
+	if GameState.get_flag(boss_flag):
+		_set_altar_active(true, false)
+	else:
+		_set_altar_active(false, false)
+
+
+func _process(delta: float) -> void:
+	if not _active:
+		return
+
+	_anim_timer += delta
+	if _sprite != null and _sprite.hframes > 1:
+		_sprite.frame = 1 if fmod(_anim_timer, 0.7) > 0.35 else 0
+
+	if _player_in_range != null and Input.is_action_just_pressed(&"interact"):
+		_activate_ending()
+
+
+func _on_boss_defeated(defeated_id: StringName) -> void:
+	if defeated_id != boss_id or _active:
+		return
+	await get_tree().create_timer(1.0).timeout
+	if is_inside_tree():
+		_set_altar_active(true, true)
+
+
+func _set_altar_active(enabled: bool, with_fx: bool) -> void:
+	_active = enabled
+	visible = enabled
+	set_deferred(&"monitoring", enabled)
+	set_deferred(&"monitorable", enabled)
+	if _particles != null:
+		_particles.emitting = enabled
+	if _light != null:
+		_light.enabled = enabled
+
+	if enabled and with_fx:
+		modulate.a = 0.0
+		var t: Tween = create_tween()
+		t.tween_property(self, "modulate:a", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
+		Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -8.0), Color(0.98, 0.88, 0.46, 0.95), 6.0, 32.0, 0.45, 0.45)
+
+
+func _activate_ending() -> void:
+	var game_ui: GameUI = get_tree().get_first_node_in_group(GameUI.GROUP_NAME) as GameUI
+	if game_ui == null or game_ui.is_modal_ui_open() or RoomManager.is_transitioning:
+		return
+
+	GameState.set_flag(&"ending_reached", true)
+	SaveManager.save_game(SaveManager.active_slot)
+
+	var lines: Array[Dictionary] = _get_ending_lines()
+	if game_ui.dialogue_box != null:
+		game_ui.dialogue_box.start_dialogue(lines, _open_victory.bind(game_ui))
+	else:
+		_open_victory(game_ui)
+
+
+func _open_victory(game_ui: GameUI) -> void:
+	if game_ui != null and game_ui.victory_screen != null:
+		game_ui.victory_screen.open_victory()
+
+
+func _get_ending_lines() -> Array[Dictionary]:
+	if GameState.ember_shards >= GameState.MAX_EMBER_SHARDS:
+		return [
+			{
+				"speaker": SPEAKER_NAME,
+				"text": "The Rootmother's blight recedes. All four Ember Shards answer the call.",
+				"portrait": _portrait_tex,
+				"voice_pitch": 1.08,
+			},
+			{
+				"speaker": SPEAKER_NAME,
+				"text": "Light returns to Mosswake's fractured boughs, and the long slumber ends.",
+				"portrait": _portrait_tex,
+				"voice_pitch": 1.08,
+			},
+			{
+				"speaker": SPEAKER_NAME,
+				"text": "Your vigil is complete, little vessel. Dawn breaks above the Wake.",
+				"portrait": _portrait_tex,
+				"voice_pitch": 1.08,
+			},
+		]
+
+	var missing: int = GameState.MAX_EMBER_SHARDS - GameState.ember_shards
+	return [
+		{
+			"speaker": SPEAKER_NAME,
+			"text": "The Rootmother's grip is broken, and the Heartroot breathes anew.",
+			"portrait": _portrait_tex,
+			"voice_pitch": 1.08,
+		},
+		{
+			"speaker": SPEAKER_NAME,
+			"text": "Though %d of %d Ember Shards remain scattered in the dark, the Flame remembers you." % [missing, GameState.MAX_EMBER_SHARDS],
+			"portrait": _portrait_tex,
+			"voice_pitch": 1.08,
+		},
+		{
+			"speaker": SPEAKER_NAME,
+			"text": "Rest in this awakening, or return to gather what still sleeps below.",
+			"portrait": _portrait_tex,
+			"voice_pitch": 1.08,
+		},
+	]
+
+
+func _on_body_entered(body: Node2D) -> void:
+	if not _active:
+		return
+	if body is Player:
+		_player_in_range = body as Player
+		if _prompt_label != null:
+			_prompt_label.text = prompt_text
+			_fade_prompt(true)
+
+
+func _on_body_exited(body: Node2D) -> void:
+	if body == _player_in_range:
+		_player_in_range = null
+		_fade_prompt(false)
+
+
+func _fade_prompt(show_prompt: bool) -> void:
+	if _prompt_label == null:
+		return
+	if _prompt_tween != null and _prompt_tween.is_valid():
+		_prompt_tween.kill()
+	if show_prompt:
+		_prompt_label.visible = true
+	_prompt_tween = create_tween()
+	_prompt_tween.tween_property(
+		_prompt_label,
+		"modulate:a",
+		1.0 if show_prompt else 0.0,
+		0.2
+	).set_trans(Tween.TRANS_SINE)
+	if not show_prompt:
+		_prompt_tween.tween_callback(_hide_prompt_label)
+
+
+func _hide_prompt_label() -> void:
+	if _prompt_label != null and _player_in_range == null:
+		_prompt_label.visible = false

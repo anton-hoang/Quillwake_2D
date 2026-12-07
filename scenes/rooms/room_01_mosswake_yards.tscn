@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/Room.tscn" id="1_base_room"]
 [ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_room_door"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/SkillShrine.tscn" id="14_skill_shrine"]
 [ext_resource type="Resource" path="res://resources/skills/EmberCrescent.tres" id="15_ember_crescent"]
 [ext_resource type="Script" path="res://scripts/systems/hazard_zone.gd" id="16_hazard"]
+[ext_resource type="PackedScene" path="res://scenes/props/ShopNpc.tscn" id="17_shop_npc"]
 
 [sub_resource type="RectangleShape2D" id="Rect_ladder"]
 size = Vector2(14, 112)
@@ -87,6 +88,9 @@ direction = -1
 position = Vector2(148, 304)
 spawn_id = &"yards_lantern"
 
+[node name="ShopNpc" parent="Props" instance=ExtResource("17_shop_npc")]
+position = Vector2(196, 304)
+
 [node name="WestLadderLeft" type="Area2D" parent="Props" groups=["ladders"]]
 position = Vector2(72, 248)
 collision_layer = 64
@@ -152,7 +156,7 @@ position = Vector2(856, 304)
 barrier_id = &"yards_east_wooden_barrier"
 
 [node name="MossCrawlerWest" parent="Props" instance=ExtResource("9_crawler")]
-position = Vector2(216, 304)
+position = Vector2(356, 304)
 
 [node name="MossCrawlerEastUpper" parent="Props" instance=ExtResource("9_crawler")]
 position = Vector2(692, 192)

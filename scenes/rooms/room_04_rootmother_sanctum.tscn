@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/Room.tscn" id="1_base_room"]
 [ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_room_door"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/LightShaft.tscn" id="9_light_shaft"]
 [ext_resource type="PackedScene" path="res://scenes/props/HangingCable.tscn" id="10_cable"]
 [ext_resource type="PackedScene" path="res://scenes/props/FoliageFern.tscn" id="11_fern"]
+[ext_resource type="PackedScene" path="res://scenes/props/WakingAltar.tscn" id="12_waking_altar"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
 size = Vector2(36, 96)
@@ -68,6 +69,9 @@ position = Vector2(476, 224)
 arena_floor_y = 224.0
 arena_left_x = 112.0
 arena_right_x = 420.0
+
+[node name="WakingAltar" parent="Props" instance=ExtResource("12_waking_altar")]
+position = Vector2(472, 224)
 
 [node name="GlowMushroom1" parent="Props" instance=ExtResource("8_glow_mushroom")]
 position = Vector2(120, 224)
