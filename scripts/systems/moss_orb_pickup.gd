@@ -4,6 +4,7 @@ extends Area2D
 
 @export var energy_amount: float = 20.0
 @export var heal_amount: int = 0
+@export var orb_value: int = 1
 @export var bob_amplitude: float = 2.5
 @export var bob_speed: float = 4.0
 
@@ -30,4 +31,7 @@ func _on_body_entered(body: Node2D) -> void:
 			player.add_energy(energy_amount)
 		if heal_amount > 0:
 			player.heal(heal_amount)
+		if orb_value > 0:
+			GameState.add_moss_orbs(orb_value)
+			Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -8.0), "+%d" % orb_value, Color(0.56, 0.98, 0.78, 1.0))
 		queue_free()

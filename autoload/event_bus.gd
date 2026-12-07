@@ -87,3 +87,7 @@ signal skill_cooldown_changed(slot_index: int, skill_id: StringName, remaining: 
 ## Emitted when the player's equipped skill slots are bound or updated for HUD display.
 @warning_ignore("unused_signal")
 signal skill_slots_changed(slots: Array)
+
+## Emitted whenever the player's collected Moss Orbs count changes.
+@warning_ignore("unused_signal")
+signal moss_orbs_changed(total_orbs: int)

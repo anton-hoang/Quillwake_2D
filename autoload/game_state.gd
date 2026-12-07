@@ -39,6 +39,9 @@ var unlocked_skills: Array[String] = []
 ## Count of collected Ember Shards (0..MAX_EMBER_SHARDS).
 var ember_shards: int = 0
 
+## Total Moss Orbs collected from defeated enemies and secret caches.
+var moss_orbs: int = 0
+
 ## Unique world pickup IDs already collected so items do not respawn.
 var collected_items: Array[String] = []
 
@@ -97,6 +100,7 @@ func reset_new_game() -> void:
 	}
 	unlocked_skills.clear()
 	ember_shards = 0
+	moss_orbs = 0
 	collected_items.clear()
 	max_hp = DEFAULT_MAX_HP
 	current_hp = DEFAULT_MAX_HP
@@ -172,6 +176,14 @@ func collect_item(pickup_id: StringName, item_type: StringName, amount: int = 1)
 	collected_items.append(id_str)
 	EventBus.item_collected.emit(pickup_id, item_type, amount)
 	return true
+
+
+## Adds Moss Orbs to the persistent counter and notifies the HUD.
+func add_moss_orbs(amount: int) -> void:
+	if amount <= 0:
+		return
+	moss_orbs += amount
+	EventBus.moss_orbs_changed.emit(moss_orbs)
 
 
 ## Updates the active checkpoint and restores player HP.
@@ -349,6 +361,7 @@ func to_dict() -> Dictionary:
 		"abilities": abilities.duplicate(true),
 		"unlocked_skills": unlocked_skills.duplicate(),
 		"ember_shards": ember_shards,
+		"moss_orbs": moss_orbs,
 		"collected_items": collected_items.duplicate(),
 		"max_hp": max_hp,
 		"current_hp": current_hp,
@@ -384,6 +397,8 @@ func from_dict(data: Dictionary) -> void:
 				unlocked_skills.append(sid)
 
 	ember_shards = clampi(int(data.get("ember_shards", 0)), 0, MAX_EMBER_SHARDS)
+	moss_orbs = maxi(int(data.get("moss_orbs", 0)), 0)
+	EventBus.moss_orbs_changed.emit(moss_orbs)
 
 	var loaded_items: Variant = data.get("collected_items", [])
 	if loaded_items is Array:
