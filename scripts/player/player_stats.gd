@@ -42,6 +42,8 @@ extends Resource
 @export var dash_duration: float = 0.18
 ## Minimum cooldown in seconds before another dash can be triggered.
 @export var dash_cooldown: float = 0.6
+## Input buffer window (seconds) for early dash presses before cooldown/state recovery ends.
+@export var dash_buffer_time: float = 0.12
 
 @export_group("Ladder")
 ## Vertical speed while climbing up or down a ladder (px/s).
@@ -68,6 +70,8 @@ extends Resource
 @export var attack_knockback_y: float = -65.0
 ## Energy gained whenever a melee attack connects with an enemy.
 @export var attack_energy_gain: float = 15.0
+## Upward bounce velocity (negative = up) when an aerial down-slash pogos off an enemy or spike hazard.
+@export var pogo_bounce_velocity: float = -260.0
 
 @export_group("Health, Energy & Hurt")
 ## Maximum health masks.
