@@ -36,7 +36,6 @@ func _ready() -> void:
 
 	_sfx_player = AudioStreamPlayer.new()
 	_sfx_player.name = "PopupSfxPlayer"
-	_sfx_player.bus = "SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else "Master"
 	_sfx_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_sfx_player)
 	if ResourceLoader.exists(DEFAULT_PICKUP_SFX_PATH):

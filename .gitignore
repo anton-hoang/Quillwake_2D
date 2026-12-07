@@ -1,3 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Claude Code local settings (contains API key)
+.claude/settings.local.json
+

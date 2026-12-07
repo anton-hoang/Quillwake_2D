@@ -1,0 +1,52 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/shop_npc.gd" id="1_npc_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npc_merchant.png" id="2_npc_tex"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="3_light_tex"]
+[ext_resource type="Script" path="res://scripts/systems/lamp_flicker.gd" id="4_flicker"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
+size = Vector2(40, 44)
+
+[node name="ShopNpc" type="Area2D"]
+collision_layer = 64
+collision_mask = 2
+script = ExtResource("1_npc_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="NpcSprite" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("2_npc_tex")
+hframes = 2
+
+[node name="LanternLight" type="PointLight2D" parent="."]
+position = Vector2(10, -18)
+color = Color(1, 0.82, 0.42, 1)
+energy = 0.68
+shadow_enabled = false
+texture = ExtResource("3_light_tex")
+texture_scale = 0.9
+script = ExtResource("4_flicker")
+base_energy = 0.68
+flicker_amplitude = 0.08
+flicker_speed = 3.0
+scale_pulse_amplitude = 0.03
+
+[node name="PromptLabel" type="Label" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0)
+texture_filter = 1
+z_index = 8
+offset_left = -48.0
+offset_top = -46.0
+offset_right = 48.0
+offset_bottom = -34.0
+theme_override_colors/font_color = Color(0.98, 0.94, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.05, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 8
+text = "[E] Speak"
+horizontal_alignment = 1

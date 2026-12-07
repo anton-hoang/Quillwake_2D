@@ -6,6 +6,17 @@ extends Node
 ## active checkpoint, and arbitrary world progression flags.
 
 const MAX_EMBER_SHARDS: int = 4
+const TOTAL_WORLD_ROOMS: int = 8
+const WORLD_ROOM_IDS: Array[String] = [
+	"mosswake_yards_01",
+	"mosswake_yards_02",
+	"sunken_hollow_01",
+	"rootmother_sanctum_01",
+	"skyfall_crypt_05",
+	"rust_foundry_01",
+	"mycelium_cistern_01",
+	"ember_belfry_01",
+]
 const DEFAULT_MAX_HP: int = 5
 const DEFAULT_MAX_ENERGY: float = 100.0
 const DEFAULT_STARTING_ENERGY: float = 50.0
@@ -15,6 +26,10 @@ const DEFAULT_SPAWN_ID: StringName = &"default"
 const ABILITY_DOUBLE_JUMP: StringName = &"double_jump"
 const ABILITY_DASH: StringName = &"dash"
 const ABILITY_WALL_CLING: StringName = &"wall_cling"
+
+const UPGRADE_BLADE_FORGING: StringName = &"blade_forging"
+const UPGRADE_MOSS_VEIN: StringName = &"moss_vein"
+const UPGRADE_STILL_MIND: StringName = &"still_mind"
 
 @export_group("Energy & Regen")
 ## Maximum special-skill energy pool.
@@ -39,8 +54,14 @@ var unlocked_skills: Array[String] = []
 ## Count of collected Ember Shards (0..MAX_EMBER_SHARDS).
 var ember_shards: int = 0
 
-## Total Moss Orbs collected from defeated enemies and secret caches.
+## Spendable Moss Orbs currency dropped by enemies and found in caches.
 var moss_orbs: int = 0
+
+## Total player deaths recorded in this save slot.
+var death_count: int = 0
+
+## Permanent shop upgrades purchased by the player.
+var purchased_upgrades: Array[String] = []
 
 ## Unique world pickup IDs already collected so items do not respawn.
 var collected_items: Array[String] = []
@@ -85,10 +106,12 @@ func _process(delta: float) -> void:
 
 	if _combat_timer > 0.0:
 		_combat_timer = maxf(_combat_timer - delta, 0.0)
-	elif passive_energy_regen_rate > 0.0 and energy < max_energy:
-		# Passive regen only while out of combat inside a gameplay room.
-		if get_tree().current_scene is Room:
-			add_energy(passive_energy_regen_rate * delta)
+	else:
+		var regen_rate: float = get_effective_passive_energy_regen_rate()
+		if regen_rate > 0.0 and energy < max_energy:
+			# Passive regen only while out of combat inside a gameplay room.
+			if get_tree().current_scene is Room:
+				add_energy(regen_rate * delta)
 
 
 ## Resets all progression state to a fresh new-game baseline.
@@ -101,6 +124,8 @@ func reset_new_game() -> void:
 	unlocked_skills.clear()
 	ember_shards = 0
 	moss_orbs = 0
+	death_count = 0
+	purchased_upgrades.clear()
 	collected_items.clear()
 	max_hp = DEFAULT_MAX_HP
 	current_hp = DEFAULT_MAX_HP
@@ -115,6 +140,7 @@ func reset_new_game() -> void:
 	visited_rooms.clear()
 	play_time_seconds = 0.0
 	EventBus.player_energy_changed.emit(energy, max_energy)
+	EventBus.moss_orbs_changed.emit(moss_orbs)
 
 
 ## Returns true if the specified ability is unlocked.
@@ -176,14 +202,6 @@ func collect_item(pickup_id: StringName, item_type: StringName, amount: int = 1)
 	collected_items.append(id_str)
 	EventBus.item_collected.emit(pickup_id, item_type, amount)
 	return true
-
-
-## Adds Moss Orbs to the persistent counter and notifies the HUD.
-func add_moss_orbs(amount: int) -> void:
-	if amount <= 0:
-		return
-	moss_orbs += amount
-	EventBus.moss_orbs_changed.emit(moss_orbs)
 
 
 ## Updates the active checkpoint and restores player HP.
@@ -248,6 +266,68 @@ func get_visited_rooms() -> Dictionary:
 ## Returns the total number of distinct rooms discovered so far.
 func get_visited_room_count() -> int:
 	return visited_rooms.size()
+
+
+## Returns how many of the 8 canonical world rooms have been visited.
+func get_world_visited_room_count() -> int:
+	var count: int = 0
+	for id_str: String in WORLD_ROOM_IDS:
+		if visited_rooms.has(id_str):
+			count += 1
+	if count == 0 and not visited_rooms.is_empty():
+		return mini(visited_rooms.size(), TOTAL_WORLD_ROOMS)
+	return mini(count, TOTAL_WORLD_ROOMS)
+
+
+## Adds spendable Moss Orbs and notifies HUD/shop listeners.
+func add_moss_orbs(amount: int) -> void:
+	if amount <= 0:
+		return
+	moss_orbs += amount
+	EventBus.moss_orbs_changed.emit(moss_orbs)
+
+
+## Spends `amount` Moss Orbs if available; returns true on success.
+func spend_moss_orbs(amount: int) -> bool:
+	if amount < 0 or moss_orbs < amount:
+		return false
+	if amount == 0:
+		return true
+	moss_orbs -= amount
+	EventBus.moss_orbs_changed.emit(moss_orbs)
+	return true
+
+
+## Returns true if the permanent shop upgrade `upgrade_id` has been purchased.
+func has_upgrade(upgrade_id: StringName) -> bool:
+	var key: String = String(upgrade_id)
+	return purchased_upgrades.has(key) or get_flag(StringName("upgrade_" + key))
+
+
+## Purchases a permanent upgrade for `cost` Moss Orbs; returns true on success.
+func purchase_upgrade(upgrade_id: StringName, cost: int) -> bool:
+	var key: String = String(upgrade_id).strip_edges()
+	if key.is_empty() or has_upgrade(upgrade_id):
+		return false
+	if not spend_moss_orbs(cost):
+		return false
+	purchased_upgrades.append(key)
+	set_flag(StringName("upgrade_" + key), true)
+	EventBus.upgrade_purchased.emit(upgrade_id)
+	if SaveManager != null:
+		SaveManager.save_game(SaveManager.active_slot)
+	return true
+
+
+## Increments the persistent player death counter.
+func register_player_death() -> void:
+	death_count += 1
+
+
+## Returns passive out-of-combat energy regeneration rate including Moss Vein upgrade.
+func get_effective_passive_energy_regen_rate() -> float:
+	var mult: float = 1.5 if has_upgrade(UPGRADE_MOSS_VEIN) else 1.0
+	return passive_energy_regen_rate * mult
 
 
 ## Applies damage to the player, clamps HP, and emits EventBus.player_damaged.
@@ -362,6 +442,8 @@ func to_dict() -> Dictionary:
 		"unlocked_skills": unlocked_skills.duplicate(),
 		"ember_shards": ember_shards,
 		"moss_orbs": moss_orbs,
+		"death_count": death_count,
+		"purchased_upgrades": purchased_upgrades.duplicate(),
 		"collected_items": collected_items.duplicate(),
 		"max_hp": max_hp,
 		"current_hp": current_hp,
@@ -398,6 +480,15 @@ func from_dict(data: Dictionary) -> void:
 
 	ember_shards = clampi(int(data.get("ember_shards", 0)), 0, MAX_EMBER_SHARDS)
 	moss_orbs = maxi(int(data.get("moss_orbs", 0)), 0)
+	death_count = maxi(int(data.get("death_count", 0)), 0)
+
+	var loaded_upgrades: Variant = data.get("purchased_upgrades", [])
+	if loaded_upgrades is Array:
+		for upg: Variant in (loaded_upgrades as Array):
+			var upg_str: String = String(upg).strip_edges()
+			if not upg_str.is_empty() and not purchased_upgrades.has(upg_str):
+				purchased_upgrades.append(upg_str)
+
 	EventBus.moss_orbs_changed.emit(moss_orbs)
 
 	var loaded_items: Variant = data.get("collected_items", [])

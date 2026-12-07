@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/game_ui.gd" id="1_game_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/HudOverlay.tscn" id="2_hud"]
@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/BossHealthBar.tscn" id="4_boss_bar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="5_pause_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SkillDebugPanel.tscn" id="6_skill_debug"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DialogueBox.tscn" id="7_dialogue_box"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ShopMenu.tscn" id="8_shop_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/VictoryScreen.tscn" id="9_victory_screen"]
 
 [node name="GameUI" type="CanvasLayer"]
 layer = 15
@@ -20,3 +23,9 @@ script = ExtResource("1_game_ui")
 [node name="PauseMenu" parent="." instance=ExtResource("5_pause_menu")]
 
 [node name="SkillDebugPanel" parent="." instance=ExtResource("6_skill_debug")]
+
+[node name="DialogueBox" parent="." instance=ExtResource("7_dialogue_box")]
+
+[node name="ShopMenu" parent="." instance=ExtResource("8_shop_menu")]
+
+[node name="VictoryScreen" parent="." instance=ExtResource("9_victory_screen")]
