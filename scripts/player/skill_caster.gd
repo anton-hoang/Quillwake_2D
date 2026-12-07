@@ -57,6 +57,7 @@ func _ready() -> void:
 
 	_sfx_player = AudioStreamPlayer2D.new()
 	_sfx_player.name = "SkillSfxPlayer"
+	_sfx_player.bus = "SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else "Master"
 	_sfx_player.volume_db = sfx_volume_db
 	add_child(_sfx_player)
 

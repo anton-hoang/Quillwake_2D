@@ -6,6 +6,7 @@ extends Node
 ## gently while paused, and routes through the `Master` bus controlled by Options.
 
 const DEFAULT_BGM_PATH: String = "res://assets/audio/bgm_mosswake_main.mp3"
+const SETTINGS_PATH: String = "user://settings.cfg"
 const SILENT_DB: float = -40.0
 
 ## Optional override for the default BGM (loads `DEFAULT_BGM_PATH` automatically if unset).
@@ -16,8 +17,8 @@ const SILENT_DB: float = -40.0
 @export_range(-24.0, 0.0, 0.5) var pause_duck_db: float = -6.0
 ## Fade-in duration in seconds when starting BGM on launch.
 @export_range(0.0, 5.0, 0.1) var fade_in_duration: float = 1.5
-## Audio bus name used for playback (`Master` respects PauseMenu Options volume slider).
-@export var audio_bus: StringName = &"Master"
+## Audio bus name used for playback (`Music` bus routes into `Master`).
+@export var audio_bus: StringName = &"Music"
 
 var _player: AudioStreamPlayer = null
 var _fade_tween: Tween = null
@@ -28,10 +29,11 @@ var _is_muted: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	load_user_settings()
 
 	_player = AudioStreamPlayer.new()
 	_player.name = "BgmPlayer"
-	_player.bus = String(audio_bus)
+	_player.bus = String(audio_bus) if AudioServer.get_bus_index(audio_bus) >= 0 else "Master"
 	_player.volume_db = SILENT_DB
 	_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	_player.finished.connect(_on_stream_finished)
@@ -162,3 +164,50 @@ func _enable_looping(stream: AudioStream) -> void:
 func play_default_music(fade_time: float = 1.2) -> void:
 	if default_bgm != null:
 		play_music(default_bgm, fade_time)
+
+
+## Applies a 0..100 percentage volume to the specified AudioServer bus (`Master`, `Music`, `SFX`).
+func set_bus_volume_percent(bus_name: StringName, pct: float) -> void:
+	var bus_idx: int = AudioServer.get_bus_index(bus_name)
+	if bus_idx < 0:
+		return
+	var linear: float = clampf(pct / 100.0, 0.0, 1.0)
+	AudioServer.set_bus_mute(bus_idx, linear <= 0.001)
+	AudioServer.set_bus_volume_db(bus_idx, linear_to_db(maxf(linear, 0.001)))
+
+
+## Reads a 0..100 percentage volume from the specified AudioServer bus.
+func get_bus_volume_percent(bus_name: StringName) -> float:
+	var bus_idx: int = AudioServer.get_bus_index(bus_name)
+	if bus_idx < 0:
+		return 100.0
+	if AudioServer.is_bus_mute(bus_idx):
+		return 0.0
+	return clampf(db_to_linear(AudioServer.get_bus_volume_db(bus_idx)) * 100.0, 0.0, 100.0)
+
+
+## Persists Master/Music/SFX volume and fullscreen preference to `user://settings.cfg`.
+func save_user_settings() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	cfg.set_value("audio", "master", roundi(get_bus_volume_percent(&"Master")))
+	cfg.set_value("audio", "music", roundi(get_bus_volume_percent(&"Music")))
+	cfg.set_value("audio", "sfx", roundi(get_bus_volume_percent(&"SFX")))
+	var is_fs: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	cfg.set_value("display", "fullscreen", is_fs)
+	cfg.save(SETTINGS_PATH)
+
+
+## Loads persisted audio and display preferences from `user://settings.cfg` if present.
+func load_user_settings() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) != OK:
+		return
+	set_bus_volume_percent(&"Master", float(cfg.get_value("audio", "master", 100)))
+	set_bus_volume_percent(&"Music", float(cfg.get_value("audio", "music", 100)))
+	set_bus_volume_percent(&"SFX", float(cfg.get_value("audio", "sfx", 100)))
+	var want_fs: bool = bool(cfg.get_value("display", "fullscreen", false))
+	var current_fs: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if want_fs != current_fs:
+		DisplayServer.window_set_mode(
+			DisplayServer.WINDOW_MODE_FULLSCREEN if want_fs else DisplayServer.WINDOW_MODE_WINDOWED
+		)
