@@ -20,6 +20,10 @@ signal player_energy_changed(current_energy: float, max_energy: float)
 @warning_ignore("unused_signal")
 signal boss_started(boss_id: StringName, boss_name: String, max_hp: int)
 
+## Emitted to configure phase tick mark ratios (e.g., [0.65, 0.30]) on the boss HP bar.
+@warning_ignore("unused_signal")
+signal boss_phase_ticks_changed(boss_id: StringName, tick_ratios: Array[float])
+
 ## Emitted whenever an active boss's health changes.
 @warning_ignore("unused_signal")
 signal boss_health_changed(boss_id: StringName, current_hp: int, max_hp: int)

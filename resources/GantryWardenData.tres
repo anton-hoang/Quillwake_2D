@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="GantryWardenData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/gantry_warden_data.gd" id="1_data_script"]
+
+[resource]
+script = ExtResource("1_data_script")
+max_health = 60
+phase2_hp_ratio = 0.65
+phase3_hp_ratio = 0.3
+phase_speed_multipliers = Array[float]([1.0, 1.25, 1.5])
+phase_idle_gaps = Array[float]([1.2, 0.85, 0.55])
+phase_stagger_damage_thresholds = Array[int]([15, 14, 12])
+intro_duration = 1.5
+stagger_duration = 3.0
+phase_transition_duration = 1.2
+death_slowmo_duration = 1.0
+death_slowmo_scale = 0.25
+core_hit_stop_duration = 0.06
+rootsnare_micro_stagger = 0.4
+body_damage_multiplier = 0.2
+core_damage_multiplier = 1.0
+claw_slam_damage = 2
+hook_swing_damage = 1
+magnet_pull_damage = 1
+steam_vent_damage = 1
+weight_claw_slam = 1.2
+weight_hook_swing = 1.1
+weight_magnet_pull = 0.9
+weight_steam_vent = 1.0
+claw_slam_windup = 0.65
+claw_slam_stuck_duration = 0.75
+hook_swing_duration = 1.15
+hook_swing_reach = 165.0
+magnet_pull_duration = 1.35
+magnet_pull_force = 210.0
+steam_vent_duration = 1.25
+arena_hazard_interval_p2 = 4.2
+arena_hazard_interval_p3 = 2.6

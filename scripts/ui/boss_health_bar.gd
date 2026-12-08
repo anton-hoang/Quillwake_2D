@@ -5,9 +5,11 @@ extends CanvasLayer
 var _active_boss_id: StringName = &""
 var _fade_tween: Tween = null
 var _trail_tween: Tween = null
+var _tick_marks: Array[ColorRect] = []
 
 @onready var _container: Control = $BottomMargin
 @onready var _name_label: Label = $BottomMargin/VBoxContainer/BossNameLabel
+@onready var _bar_frame: Control = $BottomMargin/VBoxContainer/BarFrame
 @onready var _trail_bar: ProgressBar = $BottomMargin/VBoxContainer/BarFrame/TrailBar
 @onready var _hp_bar: ProgressBar = $BottomMargin/VBoxContainer/BarFrame/HealthBar
 
@@ -20,6 +22,7 @@ func _ready() -> void:
 	EventBus.boss_started.connect(_on_boss_started)
 	EventBus.boss_health_changed.connect(_on_boss_health_changed)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
+	EventBus.boss_phase_ticks_changed.connect(_on_boss_phase_ticks_changed)
 	EventBus.room_entered.connect(_on_room_entered)
 
 
@@ -64,6 +67,7 @@ func _on_room_entered(_room_path: String, _spawn_id: StringName) -> void:
 	if _trail_tween != null and _trail_tween.is_valid():
 		_trail_tween.kill()
 	_active_boss_id = &""
+	_clear_tick_marks()
 	_container.modulate.a = 0.0
 	_container.visible = false
 
@@ -80,3 +84,33 @@ func _fade_to(target_alpha: float, duration: float) -> void:
 
 func _hide_container() -> void:
 	_container.visible = false
+
+
+func _on_boss_phase_ticks_changed(boss_id: StringName, tick_ratios: Array[float]) -> void:
+	if boss_id != _active_boss_id:
+		return
+	_clear_tick_marks()
+	if _bar_frame == null:
+		return
+	# Wait a frame so BarFrame/HealthBar layout width is resolved.
+	await get_tree().process_frame
+	if not is_instance_valid(_hp_bar):
+		return
+	var bar_w: float = maxf(_hp_bar.size.x, 200.0)
+	var bar_h: float = maxf(_hp_bar.size.y, 6.0)
+	for ratio: float in tick_ratios:
+		var clamped_r: float = clampf(ratio, 0.02, 0.98)
+		var tick := ColorRect.new()
+		tick.color = Color(0.98, 0.88, 0.42, 0.95)
+		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tick.size = Vector2(2.0, bar_h + 2.0)
+		tick.position = Vector2(roundf(_hp_bar.position.x + bar_w * clamped_r - 1.0), _hp_bar.position.y - 1.0)
+		_bar_frame.add_child(tick)
+		_tick_marks.append(tick)
+
+
+func _clear_tick_marks() -> void:
+	for tick: ColorRect in _tick_marks:
+		if is_instance_valid(tick):
+			tick.queue_free()
+	_tick_marks.clear()

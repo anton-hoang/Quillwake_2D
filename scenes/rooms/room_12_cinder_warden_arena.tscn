@@ -1,11 +1,14 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/Room.tscn" id="1_base_room"]
 [ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_door"]
 [ext_resource type="Script" path="res://scripts/systems/spawn_point.gd" id="3_spawn_point"]
-[ext_resource type="PackedScene" path="res://scenes/bosses/TheCinderWarden.tscn" id="4_warden"]
-[ext_resource type="PackedScene" path="res://scenes/props/LanternLight.tscn" id="5_lantern"]
-[ext_resource type="PackedScene" path="res://scenes/props/LightShaft.tscn" id="6_shaft"]
+[ext_resource type="PackedScene" path="res://scenes/props/ArenaDoor.tscn" id="4_arena_door"]
+[ext_resource type="Script" path="res://scripts/bosses/boss_arena.gd" id="5_boss_arena"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/GantryWarden.tscn" id="6_gantry"]
+[ext_resource type="Script" path="res://scripts/bosses/gantry_arena_hazards.gd" id="7_hazards"]
+[ext_resource type="PackedScene" path="res://scenes/props/LanternLight.tscn" id="8_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/props/LightShaft.tscn" id="9_shaft"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_arena_floor"]
 size = Vector2(608, 48)
@@ -13,27 +16,30 @@ size = Vector2(608, 48)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_arena_wall"]
 size = Vector2(24, 272)
 
-[node name="Room12CinderWardenArena" instance=ExtResource("1_base_room")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(36, 120)
+
+[node name="Room12GantryWardenArena" instance=ExtResource("1_base_room")]
 room_id = &"ashen_canopy_04"
 area_name = "ASHEN CANOPY"
-subarea_name = "WARDEN'S ROOST"
+subarea_name = "GANTRY ROOST"
 minimap_coords = Vector2i(5, -2)
 camera_limits = Rect2i(0, 0, 608, 272)
 mood = "warm_fog"
 use_custom_ambient = true
-ambient_color = Color(0.95, 0.88, 0.8, 1)
+ambient_color = Color(0.94, 0.88, 0.8, 1)
 
 [node name="Background" parent="." index="0"]
 offset_right = 608.0
 offset_bottom = 272.0
-color = Color(0.09, 0.05, 0.04, 1)
+color = Color(0.08, 0.06, 0.05, 1)
 
 [node name="SpawnDefault" parent="Spawns" index="0"]
-position = Vector2(64, 216)
+position = Vector2(52, 216)
 spawn_id = &"default"
 
 [node name="SpawnFromHollow" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
-position = Vector2(64, 216)
+position = Vector2(52, 216)
 script = ExtResource("3_spawn_point")
 spawn_id = &"from_hollow"
 
@@ -69,19 +75,42 @@ offset_right = 608.0
 offset_bottom = 224.0
 color = Color(0.16, 0.1, 0.08, 1)
 
-[node name="TheCinderWarden" parent="Props" instance=ExtResource("4_warden")]
-position = Vector2(460, 224)
+[node name="BossArena" type="Node2D" parent="Props"]
+script = ExtResource("5_boss_arena")
+boss_flag = &"boss_gantry_defeated"
+boss_path = NodePath("GantryWarden")
+trigger_zone_path = NodePath("TriggerZone")
+arena_door_paths = Array[NodePath]([NodePath("WestArenaDoor")])
+arena_camera_limits = Rect2i(0, 0, 608, 272)
 
-[node name="Lantern1" parent="Props" instance=ExtResource("5_lantern")]
+[node name="WestArenaDoor" parent="Props/BossArena" instance=ExtResource("4_arena_door")]
+position = Vector2(88, 200)
+
+[node name="TriggerZone" type="Area2D" parent="Props/BossArena"]
+position = Vector2(138, 176)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/BossArena/TriggerZone"]
+shape = SubResource("RectangleShape2D_trigger")
+
+[node name="GantryWarden" parent="Props/BossArena" instance=ExtResource("6_gantry")]
+position = Vector2(468, 224)
+
+[node name="GantryArenaHazards" type="Node2D" parent="Props/BossArena"]
+script = ExtResource("7_hazards")
+boss_path = NodePath("../GantryWarden")
+
+[node name="Lantern1" parent="Props" instance=ExtResource("8_lantern")]
 position = Vector2(120, 184)
 
-[node name="Lantern2" parent="Props" instance=ExtResource("5_lantern")]
+[node name="Lantern2" parent="Props" instance=ExtResource("8_lantern")]
 position = Vector2(304, 184)
 
-[node name="Lantern3" parent="Props" instance=ExtResource("5_lantern")]
+[node name="Lantern3" parent="Props" instance=ExtResource("8_lantern")]
 position = Vector2(488, 184)
 
-[node name="Shaft1" parent="Props" instance=ExtResource("6_shaft")]
+[node name="Shaft1" parent="Props" instance=ExtResource("9_shaft")]
 position = Vector2(304, 120)
 shaft_color = Color(1, 0.72, 0.38, 1)
 base_alpha = 0.16
