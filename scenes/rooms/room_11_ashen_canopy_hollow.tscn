@@ -54,8 +54,8 @@ direction = 0
 
 [node name="ToWarden" parent="Doors" instance=ExtResource("2_door")]
 position = Vector2(828, 200)
-target_room_path = "res://scenes/rooms/room_12_cinder_warden_arena.tscn"
-target_spawn_id = &"from_hollow"
+target_room_path = "res://scenes/rooms/CraneYardArena.tscn"
+target_spawn_id = &"from_west"
 
 [node name="Geometry" type="StaticBody2D" parent="Props"]
 collision_layer = 1

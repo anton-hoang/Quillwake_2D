@@ -8,6 +8,7 @@ extends RefCounted
 
 const PRESET_WARM_FOG: String = "warm_fog"
 const PRESET_GLOW_DARK: String = "glow_dark"
+const PRESET_DIM_AMBER_RED: String = "dim_amber_red"
 const PRESET_CUSTOM: String = "custom"
 
 var mood_name: String = PRESET_WARM_FOG
@@ -80,6 +81,36 @@ static func get_preset(preset_name: String) -> RoomMood:
 			preset.vignette_color = Color(0.01, 0.04, 0.05, 1.0)
 
 			preset.post_fx_settings = _build_post_fx(0.96, 1.18, 18.0, 0.46, 0.32)
+
+		PRESET_DIM_AMBER_RED:
+			preset.mood_name = PRESET_DIM_AMBER_RED
+			preset.ambient_color = Color(0.62, 0.32, 0.24, 1.0)
+
+			preset.far_sky_tint = Color(0.58, 0.34, 0.28, 1.0)
+			preset.distant_ruins_tint = Color(0.46, 0.26, 0.22, 1.0)
+			preset.mid_trees_tint = Color(0.36, 0.20, 0.16, 1.0)
+			preset.near_ruins_tint = Color(0.28, 0.14, 0.12, 1.0)
+			preset.foreground_silhouette_tint = Color(0.18, 0.08, 0.08, 1.0)
+
+			preset.decoration_layer_modulate = Color(0.72, 0.44, 0.38, 1.0)
+			preset.ground_layer_modulate = Color(1.0, 0.86, 0.80, 1.0)
+
+			preset.far_fog_color = Color(0.56, 0.24, 0.18, 0.24)
+			preset.mid_fog_color = Color(0.68, 0.28, 0.16, 0.20)
+			preset.low_fog_color = Color(0.42, 0.14, 0.10, 0.16)
+
+			preset.dust_enabled = false
+			preset.spore_enabled = true
+			preset.spore_color = Color(1.0, 0.46, 0.22, 0.92)
+			preset.firefly_enabled = true
+
+			preset.glow_intensity = 0.56
+			preset.glow_bloom = 0.14
+			preset.glow_hdr_threshold = 0.88
+			preset.vignette_intensity = 0.46
+			preset.vignette_color = Color(0.10, 0.02, 0.02, 1.0)
+
+			preset.post_fx_settings = _build_post_fx(0.94, 1.16, 16.0, 0.44, 0.34)
 
 		_:
 			# Default: "warm_fog" — cool hazy pale far distance warming and darkening toward foreground.

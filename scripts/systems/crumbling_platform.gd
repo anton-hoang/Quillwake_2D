@@ -8,6 +8,8 @@ enum State {
 	COLLAPSED,
 }
 
+## Whether stepping on the platform triggers crumbling (can be toggled per boss phase).
+@export var crumbling_enabled: bool = true
 ## Time in seconds the platform shakes before collapsing.
 @export_range(0.15, 2.5, 0.05) var shake_duration: float = 0.55
 ## Time in seconds before the collapsed platform reforms.
@@ -48,11 +50,19 @@ func _process(delta: float) -> void:
 
 
 func _on_step_detector_body_entered(body: Node2D) -> void:
-	if _state != State.INTACT:
+	if not crumbling_enabled or _state != State.INTACT:
 		return
 	if body is Player:
 		_state = State.SHAKING
 		_timer = shake_duration
+
+
+## Toggles crumbling behavior and restores platform if disabled.
+func set_crumbling_enabled(enabled: bool) -> void:
+	crumbling_enabled = enabled
+	if not enabled and _state != State.INTACT:
+		_timer = 0.0
+		_respawn()
 
 
 func _collapse() -> void:

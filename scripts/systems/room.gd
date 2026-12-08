@@ -22,7 +22,7 @@ extends Node2D
 
 @export_group("Atmosphere")
 ## Mood preset controlling parallax grading, fog, particles, ambient tint, and glow.
-@export_enum("warm_fog", "glow_dark", "custom") var mood: String = "warm_fog"
+@export_enum("warm_fog", "glow_dark", "dim_amber_red", "custom") var mood: String = "warm_fog"
 ## When true (or when mood == "custom"), `ambient_color` overrides the mood's default CanvasModulate tint.
 @export var use_custom_ambient: bool = false
 ## Per-room ambient color applied to CanvasModulate.

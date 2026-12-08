@@ -29,7 +29,8 @@ const TELEPORT_MAPS: Array[Dictionary] = [
 	{"label": "09 - Ashen Canopy: Entry", "path": "res://scenes/rooms/room_09_ashen_canopy_entry.tscn"},
 	{"label": "10 - Ashen Canopy: Bridge", "path": "res://scenes/rooms/room_10_ashen_canopy_bridge.tscn"},
 	{"label": "11 - Ashen Canopy: Hollow", "path": "res://scenes/rooms/room_11_ashen_canopy_hollow.tscn"},
-	{"label": "12 - Gantry Warden (Boss 2)", "path": "res://scenes/rooms/room_12_cinder_warden_arena.tscn"},
+	{"label": "12 - Crane Yard Test Room", "path": "res://scenes/rooms/room_test_crane_yard.tscn"},
+	{"label": "13 - CraneYardArena (Boss 2)", "path": "res://scenes/rooms/CraneYardArena.tscn"},
 ]
 
 var _god_mode_btn: Button
