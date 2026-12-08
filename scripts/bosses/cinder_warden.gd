@@ -47,13 +47,24 @@ func _ready() -> void:
 	current_hp = max_hp
 
 	if _hitbox != null:
-		_hitbox.collision_layer = 0
+		_hitbox.collision_layer = 16
 		_hitbox.collision_mask = 2
 		_hitbox.body_entered.connect(_on_hitbox_body_entered)
 
 	_setup_animations()
 	_play_anim(&"idle")
-	call_deferred("_start_encounter")
+	EventBus.room_entered.connect(_on_room_entered, CONNECT_ONE_SHOT)
+	call_deferred("_check_player_ready")
+
+
+func _on_room_entered(_room_path: String, _spawn_id: StringName) -> void:
+	_start_encounter()
+
+
+func _check_player_ready() -> void:
+	await get_tree().process_frame
+	if not _started and get_tree().get_first_node_in_group(RoomManager.PLAYER_GROUP) != null:
+		_start_encounter()
 
 
 func _start_encounter() -> void:
@@ -142,7 +153,7 @@ func _face_player() -> void:
 		_visual.scale.x = _facing
 
 
-func take_damage(amount: int, _source_pos: Vector2 = Vector2.ZERO) -> void:
+func take_damage(amount: int, _knockback: Vector2 = Vector2.ZERO, _source_pos: Vector2 = Vector2.ZERO) -> void:
 	if _state == State.DEFEATED:
 		return
 

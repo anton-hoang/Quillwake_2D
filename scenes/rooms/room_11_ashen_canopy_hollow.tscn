@@ -1,114 +1,118 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://scripts/systems/room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/Room.tscn" id="1_base_room"]
 [ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_door"]
-[ext_resource type="PackedScene" path="res://scenes/props/CrumblingPlatform.tscn" id="3_crumble"]
-[ext_resource type="PackedScene" path="res://scenes/props/VineSwing.tscn" id="4_vine"]
-[ext_resource type="PackedScene" path="res://scenes/props/CharmPickup.tscn" id="5_charm"]
+[ext_resource type="Script" path="res://scripts/systems/spawn_point.gd" id="3_spawn_point"]
+[ext_resource type="PackedScene" path="res://scenes/props/CrumblingPlatform.tscn" id="4_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/props/VineSwing.tscn" id="5_vine"]
+[ext_resource type="PackedScene" path="res://scenes/props/CharmPickup.tscn" id="6_charm"]
+[ext_resource type="PackedScene" path="res://scenes/props/LanternLight.tscn" id="7_lantern"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor_left"]
-size = Vector2(360, 48)
+size = Vector2(220, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor_right"]
-size = Vector2(360, 48)
+size = Vector2(220, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_secret_nook"]
-size = Vector2(180, 24)
+size = Vector2(120, 16)
 
-[node name="Room11AshenCanopyHollow" type="Node2D"]
-script = ExtResource("1_room")
+[node name="Room11AshenCanopyHollow" instance=ExtResource("1_base_room")]
 room_id = &"ashen_canopy_03"
 area_name = "ASHEN CANOPY"
 subarea_name = "CHARRED HOLLOW"
-map_coords = Vector2i(4, -2)
-camera_limit_left = 0
-camera_limit_top = -240
-camera_limit_right = 1440
-camera_limit_bottom = 540
+minimap_coords = Vector2i(4, -2)
+camera_limits = Rect2i(0, 0, 840, 272)
+mood = "warm_fog"
+use_custom_ambient = true
+ambient_color = Color(0.92, 0.88, 0.82, 1)
 
-[node name="Background" type="ColorRect" parent="."]
-z_index = -10
-offset_left = -200.0
-offset_top = -400.0
-offset_right = 1640.0
-offset_bottom = 700.0
+[node name="Background" parent="." index="0"]
+offset_right = 840.0
+offset_bottom = 272.0
 color = Color(0.06, 0.05, 0.05, 1)
 
-[node name="SpawnPoints" type="Node2D" parent="."]
+[node name="SpawnDefault" parent="Spawns" index="0"]
+position = Vector2(64, 208)
+spawn_id = &"default"
 
-[node name="default" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
-position = Vector2(120, 320)
+[node name="SpawnFromBridge" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
+position = Vector2(64, 208)
+script = ExtResource("3_spawn_point")
+spawn_id = &"from_bridge"
 
-[node name="from_bridge" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
-position = Vector2(120, 320)
+[node name="SpawnFromWarden" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
+position = Vector2(776, 208)
+script = ExtResource("3_spawn_point")
+spawn_id = &"from_warden"
 
-[node name="from_warden" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
-position = Vector2(1320, 320)
+[node name="ToBridge" parent="Doors" instance=ExtResource("2_door")]
+position = Vector2(16, 192)
+target_room_path = "res://scenes/rooms/room_10_ashen_canopy_bridge.tscn"
+target_spawn_id = &"from_hollow"
+direction = 0
 
-[node name="Geometry" type="StaticBody2D" parent="."]
+[node name="ToWarden" parent="Doors" instance=ExtResource("2_door")]
+position = Vector2(824, 192)
+target_room_path = "res://scenes/rooms/room_12_cinder_warden_arena.tscn"
+target_spawn_id = &"from_hollow"
+
+[node name="Geometry" type="StaticBody2D" parent="Props"]
 collision_layer = 1
 collision_mask = 0
 
-[node name="FloorLeft" type="CollisionShape2D" parent="Geometry"]
-position = Vector2(180, 384)
+[node name="FloorLeft" type="CollisionShape2D" parent="Props/Geometry"]
+position = Vector2(110, 248)
 shape = SubResource("RectangleShape2D_floor_left")
 
-[node name="FloorLeftVisual" type="ColorRect" parent="Geometry"]
+[node name="FloorLeftVisual" type="ColorRect" parent="Props/Geometry"]
 offset_left = 0.0
-offset_top = 360.0
-offset_right = 360.0
-offset_bottom = 408.0
-color = Color(0.18, 0.14, 0.12, 1)
+offset_top = 224.0
+offset_right = 220.0
+offset_bottom = 272.0
+color = Color(0.2, 0.15, 0.13, 1)
 
-[node name="FloorRight" type="CollisionShape2D" parent="Geometry"]
-position = Vector2(1260, 384)
+[node name="FloorRight" type="CollisionShape2D" parent="Props/Geometry"]
+position = Vector2(730, 248)
 shape = SubResource("RectangleShape2D_floor_right")
 
-[node name="FloorRightVisual" type="ColorRect" parent="Geometry"]
-offset_left = 1080.0
-offset_top = 360.0
-offset_right = 1440.0
-offset_bottom = 408.0
-color = Color(0.18, 0.14, 0.12, 1)
+[node name="FloorRightVisual" type="ColorRect" parent="Props/Geometry"]
+offset_left = 620.0
+offset_top = 224.0
+offset_right = 840.0
+offset_bottom = 272.0
+color = Color(0.2, 0.15, 0.13, 1)
 
-[node name="SecretNook" type="CollisionShape2D" parent="Geometry"]
-position = Vector2(220, 140)
+[node name="SecretNook" type="CollisionShape2D" parent="Props/Geometry"]
+position = Vector2(130, 92)
 shape = SubResource("RectangleShape2D_secret_nook")
 
-[node name="SecretNookVisual" type="ColorRect" parent="Geometry"]
-offset_left = 130.0
-offset_top = 128.0
-offset_right = 310.0
-offset_bottom = 152.0
-color = Color(0.22, 0.17, 0.14, 1)
+[node name="SecretNookVisual" type="ColorRect" parent="Props/Geometry"]
+offset_left = 70.0
+offset_top = 84.0
+offset_right = 190.0
+offset_bottom = 100.0
+color = Color(0.25, 0.19, 0.15, 1)
 
-[node name="Props" type="Node2D" parent="."]
+[node name="Crumble1" parent="Props" instance=ExtResource("4_crumble")]
+position = Vector2(280, 206)
 
-[node name="Crumble1" parent="Props" instance=ExtResource("3_crumble")]
-position = Vector2(470, 320)
+[node name="Crumble2" parent="Props" instance=ExtResource("4_crumble")]
+position = Vector2(410, 178)
 
-[node name="Crumble2" parent="Props" instance=ExtResource("3_crumble")]
-position = Vector2(680, 260)
+[node name="Vine1" parent="Props" instance=ExtResource("5_vine")]
+position = Vector2(540, 88)
+vine_length = 96.0
 
-[node name="Vine1" parent="Props" instance=ExtResource("4_vine")]
-position = Vector2(920, 120)
-vine_length = 144.0
-
-[node name="IronShellCharm" parent="Props" instance=ExtResource("5_charm")]
-position = Vector2(220, 96)
+[node name="IronShellCharm" parent="Props" instance=ExtResource("6_charm")]
+position = Vector2(130, 64)
 charm_id = &"iron_shell"
 pickup_id = "charm_iron_shell"
 display_name = "Ironbark Shell"
 description = "Grants +1 Max Health while equipped."
 
-[node name="Doors" type="Node2D" parent="."]
+[node name="Lantern1" parent="Props" instance=ExtResource("7_lantern")]
+position = Vector2(100, 184)
 
-[node name="ToBridge" parent="Doors" instance=ExtResource("2_door")]
-position = Vector2(40, 312)
-target_room = "res://scenes/rooms/room_10_ashen_canopy_bridge.tscn"
-target_spawn_id = &"from_hollow"
-
-[node name="ToWarden" parent="Doors" instance=ExtResource("2_door")]
-position = Vector2(1400, 312)
-target_room = "res://scenes/rooms/room_12_cinder_warden_arena.tscn"
-target_spawn_id = &"from_hollow"
+[node name="Lantern2" parent="Props" instance=ExtResource("7_lantern")]
+position = Vector2(720, 184)

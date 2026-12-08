@@ -1619,4 +1619,4 @@ func _trigger_ember_dash_burn() -> void:
 		if enemy is Node2D and is_instance_valid(enemy):
 			if (enemy as Node2D).global_position.distance_to(global_position) <= 56.0:
 				if enemy.has_method("take_damage"):
-					enemy.take_damage(1, global_position)
+					enemy.take_damage(1, Vector2.ZERO, global_position)

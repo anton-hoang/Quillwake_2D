@@ -113,5 +113,5 @@ spawn_id = &"from_canopy"
 
 [node name="DoorToCanopy" parent="Doors" instance=ExtResource("2_room_door")]
 position = Vector2(744, 248)
-target_room = "res://scenes/rooms/room_09_ashen_canopy_entry.tscn"
+target_room_path = "res://scenes/rooms/room_09_ashen_canopy_entry.tscn"
 target_spawn_id = &"from_belfry"
