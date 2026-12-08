@@ -20,10 +20,14 @@ const SILENT_DB: float = -40.0
 @export var audio_bus: StringName = &"Master"
 
 var _player: AudioStreamPlayer = null
+var _layer_player: AudioStreamPlayer = null
+var _stinger_player: AudioStreamPlayer = null
 var _fade_tween: Tween = null
+var _layer_tween: Tween = null
 var _current_stream: AudioStream = null
 var _is_paused_ducked: bool = false
 var _is_muted: bool = false
+var _boss_phase_boost_db: float = 0.0
 
 
 func _ready() -> void:
@@ -36,6 +40,19 @@ func _ready() -> void:
 	_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	_player.finished.connect(_on_stream_finished)
 	add_child(_player)
+
+	_layer_player = AudioStreamPlayer.new()
+	_layer_player.name = "BgmLayerPlayer"
+	_layer_player.bus = String(audio_bus)
+	_layer_player.volume_db = SILENT_DB
+	_layer_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_layer_player)
+
+	_stinger_player = AudioStreamPlayer.new()
+	_stinger_player.name = "StingerPlayer"
+	_stinger_player.bus = String(audio_bus)
+	_stinger_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_stinger_player)
 
 	EventBus.game_paused_changed.connect(_on_game_paused_changed)
 
@@ -129,7 +146,7 @@ func _on_game_paused_changed(is_paused: bool) -> void:
 func _get_target_volume_db() -> float:
 	if _is_muted:
 		return SILENT_DB
-	return base_volume_db + (pause_duck_db if _is_paused_ducked else 0.0)
+	return clampf(base_volume_db + _boss_phase_boost_db + (pause_duck_db if _is_paused_ducked else 0.0), SILENT_DB, 4.0)
 
 
 func _tween_to_target_volume(duration: float) -> void:
@@ -160,5 +177,58 @@ func _enable_looping(stream: AudioStream) -> void:
 
 ## Crossfades back to the default exploration BGM if currently playing another track.
 func play_default_music(fade_time: float = 1.2) -> void:
+	_boss_phase_boost_db = 0.0
+	if _layer_player != null and _layer_player.playing:
+		_layer_player.stop()
+	if _player != null:
+		_player.pitch_scale = 1.0
 	if default_bgm != null:
 		play_music(default_bgm, fade_time)
+
+
+## Starts boss music with an optional secondary stem layer for higher phases.
+func play_boss_music(stream: AudioStream, layer_stream: AudioStream = null, fade_time: float = 0.9) -> void:
+	_boss_phase_boost_db = 0.0
+	if _player != null:
+		_player.pitch_scale = 1.0
+	play_music(stream, fade_time)
+	if _layer_player != null:
+		_layer_player.stop()
+		if layer_stream != null:
+			_enable_looping(layer_stream)
+			_layer_player.stream = layer_stream
+			_layer_player.volume_db = SILENT_DB
+			_layer_player.play()
+
+
+## Adjusts boss music intensity at Phase 2 and Phase 3.
+func set_boss_intensity(phase: int) -> void:
+	if phase >= 3:
+		_boss_phase_boost_db = 3.5
+		if _player != null:
+			_player.pitch_scale = 1.04
+	elif phase == 2:
+		_boss_phase_boost_db = 2.0
+		if _player != null:
+			_player.pitch_scale = 1.02
+	else:
+		_boss_phase_boost_db = 0.0
+		if _player != null:
+			_player.pitch_scale = 1.0
+	_tween_to_target_volume(0.6)
+	if _layer_player != null and _layer_player.playing:
+		if _layer_tween != null and _layer_tween.is_valid():
+			_layer_tween.kill()
+		var target_layer_db: float = base_volume_db - 2.0 if phase >= 2 else SILENT_DB
+		_layer_tween = create_tween()
+		_layer_tween.set_ignore_time_scale(true)
+		_layer_tween.tween_property(_layer_player, "volume_db", target_layer_db, 0.7)
+
+
+## Plays a one-shot audio stinger (death, victory, phase transition).
+func play_stinger(stream: AudioStream, volume_db: float = -1.0) -> void:
+	if _stinger_player == null or stream == null:
+		return
+	_stinger_player.stream = stream
+	_stinger_player.volume_db = volume_db
+	_stinger_player.play()

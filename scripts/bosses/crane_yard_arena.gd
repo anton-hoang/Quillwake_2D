@@ -7,11 +7,16 @@ extends Room
 ## Phase 3 collapsing center pit + creeping wall roots + dim_amber_red RoomMood,
 ## and an exported debug helper `apply_arena_phase(phase)` for instant testing.
 
+const DEFAULT_BOSS_BGM: String = "res://assets/audio/bgm_boss_rootmother.wav"
+
 @export_group("Arena References")
 @export var boss_path: NodePath = NodePath("Props/BossArena/GantryWarden")
 @export var safe_tile_left: Vector2 = Vector2(272.0, 214.0)
 @export var safe_tile_right: Vector2 = Vector2(448.0, 214.0)
 @export var pit_damage: int = 1
+@export var arena_camera_zoom: Vector2 = Vector2(0.9, 0.9)
+@export var boss_bgm: AudioStream = null
+@export var boss_bgm_layer: AudioStream = null
 
 @export_group("Debug State Preview")
 @export_range(1, 3, 1) var debug_preview_phase: int = 1
@@ -19,6 +24,7 @@ extends Room
 
 var current_arena_phase: int = 1
 var _pit_cooldown: float = 0.0
+var _zoom_tween: Tween = null
 
 @onready var _boss: GantryWarden = get_node_or_null(boss_path) as GantryWarden
 @onready var _west_door: ArenaDoor = $Props/BossArena/WestArenaDoor
@@ -54,6 +60,10 @@ func _ready() -> void:
 
 	if _boss != null:
 		_boss.phase_changed.connect(_on_boss_phase_changed)
+		_boss.intro_lamp_ignited.connect(_on_intro_lamp_ignited)
+
+	if boss_bgm == null and ResourceLoader.exists(DEFAULT_BOSS_BGM):
+		boss_bgm = load(DEFAULT_BOSS_BGM) as AudioStream
 
 	EventBus.boss_started.connect(_on_boss_started)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
@@ -63,6 +73,12 @@ func _ready() -> void:
 		apply_arena_phase(debug_preview_phase)
 	else:
 		apply_arena_phase(1)
+
+	call_deferred("_tween_camera_zoom", arena_camera_zoom, 0.45)
+
+
+func _exit_tree() -> void:
+	_tween_camera_zoom(Vector2.ONE, 0.2)
 
 
 func _process(delta: float) -> void:
@@ -159,6 +175,17 @@ func _set_wall_roots_active(active: bool) -> void:
 
 func _on_boss_phase_changed(new_phase: int) -> void:
 	apply_arena_phase(new_phase)
+	if MusicManager != null:
+		MusicManager.set_boss_intensity(new_phase)
+
+
+func _on_intro_lamp_ignited() -> void:
+	_tween_camera_zoom(Vector2(1.06, 1.06), 0.22)
+	var tw := create_tween()
+	tw.tween_interval(0.45)
+	tw.tween_callback(func() -> void:
+		_tween_camera_zoom(arena_camera_zoom, 0.35)
+	)
 
 
 func _on_boss_started(boss_id: StringName, _boss_name: String, _max_hp: int) -> void:
@@ -168,6 +195,10 @@ func _on_boss_started(boss_id: StringName, _boss_name: String, _max_hp: int) -> 
 		_west_door.close_door()
 	if _east_door != null:
 		_east_door.close_door()
+	if MusicManager != null and boss_bgm != null:
+		MusicManager.play_boss_music(boss_bgm, boss_bgm_layer, 0.85)
+		MusicManager.set_boss_intensity(1)
+	_tween_camera_zoom(arena_camera_zoom, 0.35)
 
 
 func _on_boss_defeated(boss_id: StringName) -> void:
@@ -177,6 +208,9 @@ func _on_boss_defeated(boss_id: StringName) -> void:
 		_west_door.open_door()
 	if _east_door != null:
 		_east_door.open_door()
+	if MusicManager != null:
+		MusicManager.play_default_music(1.4)
+	_tween_camera_zoom(Vector2.ONE, 0.6)
 
 
 func _on_player_damaged(_amount: int, current_hp: int, _max_hp: int, _source: Vector2) -> void:
@@ -196,3 +230,22 @@ func _on_center_pit_body_entered(body: Node2D) -> void:
 	var dist_right: float = absf(player.global_position.x - safe_tile_right.x)
 	player.global_position = safe_tile_left if dist_left <= dist_right else safe_tile_right
 	player.velocity = Vector2.ZERO
+
+
+func _tween_camera_zoom(target_zoom: Vector2, duration: float) -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	var player: Player = tree.get_first_node_in_group(RoomManager.PLAYER_GROUP) as Player
+	if player == null or not is_instance_valid(player):
+		return
+	var cam: Camera2D = player.get_camera()
+	if cam == null:
+		return
+	if _zoom_tween != null and _zoom_tween.is_valid():
+		_zoom_tween.kill()
+	if duration <= 0.01:
+		cam.zoom = target_zoom
+		return
+	_zoom_tween = create_tween()
+	_zoom_tween.tween_property(cam, "zoom", target_zoom, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

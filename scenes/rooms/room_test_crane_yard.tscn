@@ -30,7 +30,7 @@ position = Vector2(88, 216)
 spawn_id = &"default"
 
 [node name="SpawnFromArena" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
-position = Vector2(416, 216)
+position = Vector2(360, 216)
 script = ExtResource("3_spawn_point")
 spawn_id = &"from_arena"
 facing_direction = -1
@@ -57,7 +57,7 @@ offset_bottom = 272.0
 color = Color(0.24, 0.16, 0.13, 1)
 
 [node name="Checkpoint" parent="Props" instance=ExtResource("4_checkpoint")]
-position = Vector2(180, 200)
+position = Vector2(416, 200)
 spawn_id = &"test_crane_bench"
 
 [node name="Orb1" parent="Props" instance=ExtResource("5_orb")]

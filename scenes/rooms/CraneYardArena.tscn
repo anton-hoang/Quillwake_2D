@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/Room.tscn" id="1_base_room"]
 [ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_door"]
@@ -33,6 +33,12 @@ size = Vector2(114, 28)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
 size = Vector2(40, 140)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit_wall"]
+size = Vector2(14, 76)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit_ledge"]
+size = Vector2(40, 14)
+
 [node name="CraneYardArena" instance=ExtResource("1_base_room")]
 script = ExtResource("11_arena_script")
 room_id = &"crane_yard_arena"
@@ -60,7 +66,7 @@ script = ExtResource("3_spawn_point")
 spawn_id = &"from_west"
 
 [node name="SpawnFromEast" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
-position = Vector2(680, 216)
+position = Vector2(686, 140)
 script = ExtResource("3_spawn_point")
 spawn_id = &"from_east"
 facing_direction = -1
@@ -72,7 +78,7 @@ target_spawn_id = &"from_arena"
 direction = 0
 
 [node name="DoorEast" parent="Doors" instance=ExtResource("2_door")]
-position = Vector2(708, 200)
+position = Vector2(708, 124)
 target_room_path = "res://scenes/rooms/room_11_ashen_canopy_hollow.tscn"
 target_spawn_id = &"from_warden"
 direction = 1
@@ -411,3 +417,34 @@ position = Vector2(560, 224)
 arena_left_x = 96.0
 arena_right_x = 620.0
 arena_floor_y = 224.0
+
+[node name="ExitClingWall" type="CollisionShape2D" parent="Props/Geometry"]
+position = Vector2(684, 186)
+shape = SubResource("RectangleShape2D_exit_wall")
+
+[node name="ExitClingWallVis" type="ColorRect" parent="Props/Geometry"]
+offset_left = 677.0
+offset_top = 148.0
+offset_right = 691.0
+offset_bottom = 224.0
+color = Color(0.32, 0.25, 0.22, 1)
+
+[node name="ExitLedge" type="CollisionShape2D" parent="Props/Geometry"]
+position = Vector2(700, 155)
+shape = SubResource("RectangleShape2D_exit_ledge")
+
+[node name="ExitLedgeVis" type="ColorRect" parent="Props/Geometry"]
+offset_left = 680.0
+offset_top = 148.0
+offset_right = 720.0
+offset_bottom = 162.0
+color = Color(0.36, 0.34, 0.35, 1)
+
+[node name="WallClingHint" type="Label" parent="Props"]
+offset_left = 640.0
+offset_top = 114.0
+offset_right = 708.0
+offset_bottom = 132.0
+theme_override_font_sizes/font_size = 7
+text = "WALL CLING ^"
+horizontal_alignment = 1

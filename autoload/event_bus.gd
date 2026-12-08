@@ -24,6 +24,10 @@ signal boss_started(boss_id: StringName, boss_name: String, max_hp: int)
 @warning_ignore("unused_signal")
 signal boss_phase_ticks_changed(boss_id: StringName, tick_ratios: Array[float])
 
+## Emitted when a boss enters or exits its stagger weak-point window.
+@warning_ignore("unused_signal")
+signal boss_stagger_changed(boss_id: StringName, is_staggered: bool, duration: float)
+
 ## Emitted whenever an active boss's health changes.
 @warning_ignore("unused_signal")
 signal boss_health_changed(boss_id: StringName, current_hp: int, max_hp: int)

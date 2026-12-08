@@ -31,6 +31,7 @@ const TELEPORT_MAPS: Array[Dictionary] = [
 	{"label": "11 - Ashen Canopy: Hollow", "path": "res://scenes/rooms/room_11_ashen_canopy_hollow.tscn"},
 	{"label": "12 - Crane Yard Test Room", "path": "res://scenes/rooms/room_test_crane_yard.tscn"},
 	{"label": "13 - CraneYardArena (Boss 2)", "path": "res://scenes/rooms/CraneYardArena.tscn"},
+	{"label": "14 - BossTestCraneYard (HUD)", "path": "res://scenes/rooms/BossTestCraneYard.tscn"},
 ]
 
 var _god_mode_btn: Button

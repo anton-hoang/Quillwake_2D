@@ -36,11 +36,19 @@ enum AttackType {
 
 signal phase_changed(new_phase: int)
 signal arena_hazard_pulse(phase: int, world_x: float)
+signal intro_lamp_ignited()
 
 const VFX_BURST_SCENE: PackedScene = preload("res://scenes/props/VfxBurst.tscn")
 const EMBER_SHARD_SCENE: PackedScene = preload("res://scenes/props/EmberShardPickup.tscn")
 const DEFAULT_DATA_PATH: String = "res://resources/GantryWardenData.tres"
 const DEFAULT_ROAR_SFX: String = "res://assets/audio/sfx/sfx_boss_roar.wav"
+const SFX_CLAW_IMPACT: String = "res://assets/audio/sfx/sfx_skill_skyfall_impact.mp3"
+const SFX_HOOK_SWEEP: String = "res://assets/audio/sfx/sfx_attack_combo_2.mp3"
+const SFX_BODY_CLANK: String = "res://assets/audio/sfx/sfx_shield_block.wav"
+const SFX_CORE_CRIT: String = "res://assets/audio/sfx/sfx_attack_hit.mp3"
+const SFX_ROOT_BURST: String = "res://assets/audio/sfx/sfx_skill_rootsnare_erupt.mp3"
+const SFX_SPARK_BOLT: String = "res://assets/audio/sfx/sfx_skill_ember_crescent.mp3"
+const SFX_VICTORY_STINGER: String = "res://assets/audio/sfx/sfx_skill_unlock.wav"
 
 @export var data: GantryWardenData = null
 @export var ember_shard_pickup_id: StringName = &"boss_gantry_ember_shard"
@@ -72,7 +80,16 @@ var _claw_target_x: float = 300.0
 var _claw_shadow_rect: ColorRect = null
 var _magnet_hit_player: bool = false
 var _attack_cooldown_remaining: float = 0.0
+var time_since_last_attack: float = 0.0
 var _active_debug_hazards: Array[Dictionary] = []
+
+var _sfx_claw_impact: AudioStream = null
+var _sfx_hook_sweep: AudioStream = null
+var _sfx_body_clank: AudioStream = null
+var _sfx_core_crit: AudioStream = null
+var _sfx_root_burst: AudioStream = null
+var _sfx_spark_bolt: AudioStream = null
+var _sfx_victory_stinger: AudioStream = null
 
 @onready var _anim_player: AnimationPlayer = $AnimationPlayer
 @onready var _visual: Node2D = $Visual
@@ -112,6 +129,13 @@ func _on_boss_ready() -> void:
 	health = max_health
 	if roar_sfx == null and ResourceLoader.exists(DEFAULT_ROAR_SFX):
 		roar_sfx = load(DEFAULT_ROAR_SFX) as AudioStream
+	_sfx_claw_impact = load(SFX_CLAW_IMPACT) as AudioStream if ResourceLoader.exists(SFX_CLAW_IMPACT) else null
+	_sfx_hook_sweep = load(SFX_HOOK_SWEEP) as AudioStream if ResourceLoader.exists(SFX_HOOK_SWEEP) else null
+	_sfx_body_clank = load(SFX_BODY_CLANK) as AudioStream if ResourceLoader.exists(SFX_BODY_CLANK) else null
+	_sfx_core_crit = load(SFX_CORE_CRIT) as AudioStream if ResourceLoader.exists(SFX_CORE_CRIT) else null
+	_sfx_root_burst = load(SFX_ROOT_BURST) as AudioStream if ResourceLoader.exists(SFX_ROOT_BURST) else null
+	_sfx_spark_bolt = load(SFX_SPARK_BOLT) as AudioStream if ResourceLoader.exists(SFX_SPARK_BOLT) else null
+	_sfx_victory_stinger = load(SFX_VICTORY_STINGER) as AudioStream if ResourceLoader.exists(SFX_VICTORY_STINGER) else null
 
 	if GameState.get_flag(boss_flag):
 		queue_free()
@@ -119,6 +143,7 @@ func _on_boss_ready() -> void:
 
 	_setup_animations()
 	_set_core_exposed(false)
+	EventBus.boss_stagger_changed.emit(boss_id, false, 0.0)
 	_set_attack_hitboxes(false, false)
 	_set_head_lamp_mode(&"off")
 	_update_hook_chain()
@@ -139,6 +164,11 @@ func _physics_process(delta: float) -> void:
 
 	if boss_state == BossState.INACTIVE or boss_state == BossState.DEAD:
 		return
+
+	if not _is_attack_state(boss_state):
+		time_since_last_attack += delta
+	else:
+		time_since_last_attack = 0.0
 
 	var speed_mult: float = data.get_phase_speed_multiplier(current_phase)
 	var tick_delta: float = delta * (speed_mult if _is_attack_state(boss_state) else 1.0)
@@ -192,6 +222,7 @@ func start_encounter() -> void:
 	_phase3_opener_done = false
 	_phase3_attack_counter = 0
 	_set_head_lamp_mode(&"amber")
+	intro_lamp_ignited.emit()
 	_play_anim(&"intro")
 	play_one_shot_sfx(roar_sfx, -2.0, 0.04)
 	Juice.screen_shake(2.5, 0.35)
@@ -212,6 +243,7 @@ func reset_boss() -> void:
 	_clear_claw_shadow()
 	_active_debug_hazards.clear()
 	_set_core_exposed(false)
+	EventBus.boss_stagger_changed.emit(boss_id, false, 0.0)
 	_set_attack_hitboxes(false, false)
 	_set_head_lamp_mode(&"off")
 	_reset_arm_positions()
@@ -279,12 +311,14 @@ func take_part_damage(
 	if valid_core_hit:
 		_spawn_vfx(&"hit_spark", spark_pos, false, Color(1.0, 0.88, 0.28, 1.0), Vector2(1.45, 1.45))
 		_trigger_particles(_spark_particles, Color(1.0, 0.86, 0.25, 1.0))
+		play_one_shot_sfx(_sfx_core_crit, -1.0, 0.04)
 		Juice.hit_stop(data.core_hit_stop_duration)
-		Juice.screen_shake(3.8, 0.14)
+		Juice.screen_shake(4.2, 0.16)
 		Juice.spawn_floating_text(get_parent(), spark_pos + Vector2(0.0, -16.0), "-%d CRIT!" % applied_damage, Color(1.0, 0.9, 0.3, 1.0))
 	else:
 		_spawn_vfx(&"hit_spark", spark_pos, false, Color(0.75, 0.82, 0.9, 1.0), Vector2(0.85, 0.85))
 		_trigger_particles(_spark_particles, Color(0.8, 0.85, 0.92, 1.0))
+		play_one_shot_sfx(_sfx_body_clank, -4.0, 0.06)
 		var label_txt: String = "-%d" % applied_damage if applied_damage > 0 else "CLANG"
 		Juice.spawn_floating_text(get_parent(), spark_pos + Vector2(0.0, -14.0), label_txt, Color(0.78, 0.82, 0.86, 1.0))
 
@@ -436,6 +470,7 @@ func _step_hook_sweep(is_combo: bool) -> bool:
 		var tw := create_tween()
 		tw.tween_property(_hook_head, "position", Vector2(reach, local_y), sweep_dur * 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(_hook_head, "position", Vector2(0.0, 26.0), sweep_dur * 0.35)
+		play_one_shot_sfx(_sfx_hook_sweep, -2.0, 0.04)
 		Juice.screen_shake(2.5, 0.14)
 	elif _attack_subphase == 1 and _state_timer <= 0.0:
 		_set_attack_hitboxes(false, false)
@@ -478,6 +513,7 @@ func _step_claw_slam(is_combo: bool) -> bool:
 		_set_attack_hitboxes(true, false)
 		var tw := create_tween()
 		tw.tween_property(_claw_arm, "position", Vector2(_claw_target_x - global_position.x + 14.0, -14.0), 0.12).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+		play_one_shot_sfx(_sfx_claw_impact, -1.0, 0.04)
 		Juice.screen_shake(5.0, 0.22)
 		_spawn_vfx(&"dust_puff", Vector2(_claw_target_x, arena_floor_y - 4.0), false, Color(0.95, 0.72, 0.42, 1.0), Vector2(1.4, 1.4))
 		_trigger_particles(_spark_particles, Color(1.0, 0.68, 0.24, 1.0))
@@ -789,6 +825,7 @@ func _process_root_burst(_delta: float) -> void:
 		_state_timer = data.root_burst_active_duration
 		_set_core_exposed(false)
 		_spawn_4way_roots()
+		play_one_shot_sfx(_sfx_root_burst, -1.5, 0.04)
 		Juice.screen_shake(4.2, 0.2)
 	elif _attack_subphase == 1 and _state_timer <= 0.0:
 		_enter_idle()
@@ -895,6 +932,7 @@ func _spawn_delayed_lightning_bolt(delay: float, telegraph: float) -> void:
 
 			holder.add_child(bolt)
 			_register_debug_hazard(bolt, Vector2(18.0, h), true, 0.18, Vector2(0.0, h * 0.5))
+			play_one_shot_sfx(_sfx_spark_bolt, -2.0, 0.05)
 			Juice.screen_shake(3.0, 0.12)
 			var clr := holder.create_tween()
 			clr.tween_interval(0.18)
@@ -949,6 +987,7 @@ func _enter_stagger(duration: float) -> void:
 	_clear_claw_shadow()
 	_set_attack_hitboxes(false, false)
 	_set_core_exposed(true)
+	EventBus.boss_stagger_changed.emit(boss_id, true, duration)
 	_play_anim(&"stagger")
 	_trigger_particles(_steam_particles, Color(0.95, 0.85, 0.55, 0.9))
 	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -76.0), "CORE EXPOSED (%.0fs)!" % duration, Color(1.0, 0.86, 0.25, 1.0))
@@ -956,6 +995,7 @@ func _enter_stagger(duration: float) -> void:
 
 func _end_stagger() -> void:
 	_set_core_exposed(false)
+	EventBus.boss_stagger_changed.emit(boss_id, false, 0.0)
 	_reset_arm_positions()
 	_enter_idle()
 
@@ -968,6 +1008,7 @@ func _enter_phase_transition(new_phase: int) -> void:
 	_phase_damage_accumulated = 0
 	_clear_claw_shadow()
 	_set_core_exposed(false)
+	EventBus.boss_stagger_changed.emit(boss_id, false, 0.0)
 	_set_attack_hitboxes(false, false)
 	_set_head_lamp_mode(&"amber")
 	_reset_arm_positions()
@@ -990,9 +1031,13 @@ func _enter_dead_state() -> void:
 	_invulnerable = true
 	_clear_claw_shadow()
 	_set_core_exposed(false)
+	EventBus.boss_stagger_changed.emit(boss_id, false, 0.0)
 	_set_attack_hitboxes(false, false)
 	_play_anim(&"dead")
-	play_one_shot_sfx(death_sfx, 0.0, 0.02)
+	if MusicManager != null:
+		MusicManager.play_stinger(death_sfx, -1.0)
+	else:
+		play_one_shot_sfx(death_sfx, 0.0, 0.02)
 	Juice.screen_shake(7.0, 0.8)
 	Juice.flash_screen(Color(1.0, 0.78, 0.38, 1.0), 0.35, 0.35)
 	_trigger_particles(_spark_particles, Color(1.0, 0.75, 0.22, 1.0))
@@ -1005,11 +1050,13 @@ func _enter_dead_state() -> void:
 	Engine.time_scale = 1.0
 	_death_slowmo_active = false
 
-	_spawn_ember_shard()
+	GameState.collect_ember_shard(ember_shard_pickup_id)
 	GameState.unlock_ability(GameState.ABILITY_WALL_CLING)
 	GameState.set_flag(boss_flag, true)
 	GameState.challenge_mode_unlocked = true
 	SaveManager.save_game(SaveManager.active_slot)
+	if MusicManager != null and _sfx_victory_stinger != null:
+		MusicManager.play_stinger(_sfx_victory_stinger, -1.5)
 	EventBus.boss_defeated.emit(boss_id)
 
 	var tween := create_tween()
@@ -1161,6 +1208,7 @@ func get_debug_info() -> Dictionary:
 		"phase_dmg": _phase_damage_accumulated,
 		"phase_dmg_cap": data.get_phase_stagger_threshold(current_phase) if data != null else 0,
 		"p3_counter": _phase3_attack_counter,
+		"time_since_attack": time_since_last_attack,
 	}
 
 
