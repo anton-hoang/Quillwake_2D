@@ -14,7 +14,7 @@ extends Node2D
 
 const DEFAULT_BOSS_BGM_PATH: String = "res://assets/audio/bgm_boss_rootmother.wav"
 
-var _boss: TheRootmother = null
+var _boss: Node = null
 var _trigger_zone: Area2D = null
 var _doors: Array[ArenaDoor] = []
 var _encounter_started: bool = false
@@ -22,7 +22,7 @@ var _boss_music_active: bool = false
 
 
 func _ready() -> void:
-	_boss = get_node_or_null(boss_path) as TheRootmother
+	_boss = get_node_or_null(boss_path)
 	_trigger_zone = get_node_or_null(trigger_zone_path) as Area2D
 	for path: NodePath in arena_door_paths:
 		var door: ArenaDoor = get_node_or_null(path) as ArenaDoor
@@ -46,6 +46,7 @@ func _ready() -> void:
 		boss_bgm = load(DEFAULT_BOSS_BGM_PATH) as AudioStream
 
 	EventBus.boss_defeated.connect(_on_boss_defeated)
+	EventBus.player_damaged.connect(_on_player_damaged_in_arena)
 
 
 func _exit_tree() -> void:
@@ -72,11 +73,12 @@ func _on_trigger_entered(body: Node2D) -> void:
 	if boss_bgm != null and MusicManager != null:
 		_boss_music_active = true
 		MusicManager.play_music(boss_bgm, 1.0)
-	_boss.start_encounter()
+	if _boss.has_method(&"start_encounter"):
+		_boss.call(&"start_encounter")
 
 
 func _on_boss_defeated(defeated_id: StringName) -> void:
-	if _boss != null and is_instance_valid(_boss) and defeated_id != _boss.boss_id:
+	if _boss != null and is_instance_valid(_boss) and "boss_id" in _boss and defeated_id != _boss.get(&"boss_id"):
 		return
 
 	GameState.set_flag(boss_flag, true)
@@ -111,3 +113,18 @@ func _restore_room_camera_limits() -> void:
 	var camera: Camera2D = (players[0] as Player).get_camera()
 	if camera != null:
 		room.apply_camera_limits(camera)
+
+
+func _on_player_damaged_in_arena(_amount: int, current_hp: int, _max_hp: int, _source: Vector2) -> void:
+	if current_hp > 0 or not _encounter_started:
+		return
+	_encounter_started = false
+	if _boss != null and is_instance_valid(_boss) and _boss.has_method(&"reset_boss"):
+		_boss.call(&"reset_boss")
+	for door: ArenaDoor in _doors:
+		door.open_door()
+	if _trigger_zone != null:
+		_trigger_zone.set_deferred(&"monitoring", true)
+	if _boss_music_active and MusicManager != null:
+		_boss_music_active = false
+		MusicManager.play_default_music(0.8)

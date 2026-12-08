@@ -12,7 +12,7 @@ extends Area2D
 ## Save slot to write (`0` uses `SaveManager.active_slot`; `1..3` forces that slot).
 @export_range(0, 3, 1) var save_slot: int = 0
 ## Prompt displayed above the lantern while the player is inside the interact area.
-@export var prompt_text: String = "[E] Rest & Save"
+@export var prompt_text: String = "[E] Rest & Save  |  [C] Charms"
 ## Duration of the soft fade-in / fade-out when the player approaches or leaves.
 @export_range(0.05, 1.0, 0.01) var prompt_fade_duration: float = 0.22
 
@@ -22,6 +22,7 @@ const REGION_LIT: Rect2 = Rect2(32.0, 0.0, 32.0, 48.0)
 var _player_in_range: Player = null
 var _feedback_timer: float = 0.0
 var _prompt_tween: Tween = null
+var _charm_menu: CharmMenu = null
 
 @onready var _sprite: Sprite2D = $CheckpointSprite
 @onready var _lantern_light: LampFlicker = $LanternLight
@@ -56,6 +57,8 @@ func _process(delta: float) -> void:
 
 	if _player_in_range != null and Input.is_action_just_pressed(&"interact"):
 		_activate_checkpoint()
+	elif _player_in_range != null and Input.is_key_pressed(KEY_C):
+		_open_charm_menu()
 
 
 ## Allows RoomManager to read spawn facing direction directly from this Checkpoint.
@@ -174,3 +177,13 @@ func _fade_prompt(show_prompt: bool) -> void:
 func _hide_prompt_label() -> void:
 	if _prompt_label != null:
 		_prompt_label.visible = false
+
+
+func _open_charm_menu() -> void:
+	if _charm_menu == null:
+		var packed: PackedScene = load("res://scenes/ui/CharmMenu.tscn") as PackedScene
+		if packed != null:
+			_charm_menu = packed.instantiate() as CharmMenu
+			add_child(_charm_menu)
+	if _charm_menu != null and not _charm_menu.visible:
+		_charm_menu.open_menu()

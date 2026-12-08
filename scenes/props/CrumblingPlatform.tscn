@@ -1,0 +1,52 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/crumbling_platform.gd" id="1_crumble"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(96, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_step"]
+size = Vector2(92, 10)
+
+[node name="CrumblingPlatform" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_crumble")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+one_way_collision = true
+
+[node name="StepDetector" type="Area2D" parent="."]
+position = Vector2(0, -11)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StepDetector"]
+shape = SubResource("RectangleShape2D_step")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="BodyRect" type="ColorRect" parent="Visual"]
+offset_left = -48.0
+offset_top = -9.0
+offset_right = 48.0
+offset_bottom = 9.0
+color = Color(0.28, 0.23, 0.2, 1)
+
+[node name="TopTrim" type="ColorRect" parent="Visual"]
+offset_left = -48.0
+offset_top = -9.0
+offset_right = 48.0
+offset_bottom = -5.0
+color = Color(0.55, 0.45, 0.36, 1)
+
+[node name="CrackLine" type="Line2D" parent="Visual"]
+points = PackedVector2Array(-18, -8, -10, 0, -14, 7)
+width = 2.0
+default_color = Color(0.12, 0.09, 0.08, 1)
+
+[node name="CrackLine2" type="Line2D" parent="Visual"]
+points = PackedVector2Array(14, -8, 20, -1, 16, 8)
+width = 2.0
+default_color = Color(0.12, 0.09, 0.08, 1)

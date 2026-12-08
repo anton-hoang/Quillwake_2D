@@ -17,6 +17,28 @@ extends Control
 	&"skyfall_talon",
 ]
 
+const TELEPORT_MAPS: Array[Dictionary] = [
+	{"label": "01 - Mosswake Yards", "path": "res://scenes/rooms/room_01_mosswake_yards.tscn"},
+	{"label": "02 - Whispering Arch", "path": "res://scenes/rooms/room_02_whispering_arch.tscn"},
+	{"label": "03 - Sunken Hollow", "path": "res://scenes/rooms/room_03_sunken_hollow.tscn"},
+	{"label": "04 - Rootmother Sanctum (Boss 1)", "path": "res://scenes/rooms/room_04_rootmother_sanctum.tscn"},
+	{"label": "05 - Skyfall Crypt", "path": "res://scenes/rooms/room_05_skyfall_crypt.tscn"},
+	{"label": "06 - Rust Foundry", "path": "res://scenes/rooms/room_06_rust_foundry.tscn"},
+	{"label": "07 - Mycelium Cistern", "path": "res://scenes/rooms/room_07_mycelium_cistern.tscn"},
+	{"label": "08 - Ember Belfry", "path": "res://scenes/rooms/room_08_ember_belfry.tscn"},
+	{"label": "09 - Ashen Canopy: Entry", "path": "res://scenes/rooms/room_09_ashen_canopy_entry.tscn"},
+	{"label": "10 - Ashen Canopy: Bridge", "path": "res://scenes/rooms/room_10_ashen_canopy_bridge.tscn"},
+	{"label": "11 - Ashen Canopy: Hollow", "path": "res://scenes/rooms/room_11_ashen_canopy_hollow.tscn"},
+	{"label": "12 - Crane Yard Test Room", "path": "res://scenes/rooms/room_test_crane_yard.tscn"},
+	{"label": "13 - CraneYardArena (Boss 2)", "path": "res://scenes/rooms/CraneYardArena.tscn"},
+	{"label": "14 - BossTestCraneYard (HUD)", "path": "res://scenes/rooms/BossTestCraneYard.tscn"},
+]
+
+var _god_mode_btn: Button
+var _map_select: OptionButton
+var _teleport_btn: Button
+
+@onready var _vbox: VBoxContainer = $Panel/Margin/VBox
 @onready var _status_label: Label = $Panel/Margin/VBox/StatusLabel
 @onready var _unlock_all_btn: Button = $Panel/Margin/VBox/UnlockAllButton
 @onready var _refill_energy_btn: Button = $Panel/Margin/VBox/RefillEnergyButton
@@ -32,6 +54,8 @@ func _ready() -> void:
 	_refill_energy_btn.pressed.connect(_on_refill_energy_pressed)
 	_reset_cd_btn.pressed.connect(_on_reset_cooldowns_pressed)
 	_close_btn.pressed.connect(_on_close_pressed)
+
+	_build_extra_debug_controls()
 
 	EventBus.player_energy_changed.connect(_on_state_updated)
 	EventBus.skill_unlocked.connect(_on_skill_event)
@@ -118,9 +142,52 @@ func _refresh_status() -> void:
 	if _status_label == null:
 		return
 	var combat_text: String = "IN COMBAT" if GameState.is_in_combat() else "REGEN OK"
-	_status_label.text = "EN %d/%d | %s\nSKILLS %d UNLOCKED" % [
+	var god_text: String = "GOD: ON" if GameState.god_mode else "GOD: OFF"
+	_status_label.text = "EN %d/%d | %s | %s\nSKILLS %d UNLOCKED" % [
 		int(roundf(GameState.energy)),
 		int(roundf(GameState.max_energy)),
 		combat_text,
+		god_text,
 		GameState.unlocked_skills.size(),
 	]
+	if _god_mode_btn != null:
+		_god_mode_btn.text = "God Mode: ON (Invincible)" if GameState.god_mode else "God Mode: OFF"
+
+
+func _build_extra_debug_controls() -> void:
+	if _vbox == null:
+		return
+
+	_god_mode_btn = Button.new()
+	_god_mode_btn.text = "God Mode: OFF"
+	_god_mode_btn.pressed.connect(_on_god_mode_pressed)
+	_vbox.add_child(_god_mode_btn)
+
+	_map_select = OptionButton.new()
+	for entry: Dictionary in TELEPORT_MAPS:
+		_map_select.add_item(String(entry["label"]))
+	_vbox.add_child(_map_select)
+
+	_teleport_btn = Button.new()
+	_teleport_btn.text = "Teleport to Map"
+	_teleport_btn.pressed.connect(_on_teleport_pressed)
+	_vbox.add_child(_teleport_btn)
+
+	if _close_btn != null:
+		_vbox.move_child(_close_btn, _vbox.get_child_count() - 1)
+
+
+func _on_god_mode_pressed() -> void:
+	GameState.god_mode = not GameState.god_mode
+	_refresh_status()
+
+
+func _on_teleport_pressed() -> void:
+	if _map_select == null:
+		return
+	var idx: int = _map_select.selected
+	if idx < 0 or idx >= TELEPORT_MAPS.size():
+		return
+	var room_path: String = String(TELEPORT_MAPS[idx]["path"])
+	visible = false
+	RoomManager.change_room(room_path, GameState.DEFAULT_SPAWN_ID)

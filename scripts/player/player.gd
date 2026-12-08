@@ -231,6 +231,8 @@ func _ready() -> void:
 	_ladder_detector.area_exited.connect(_on_ladder_area_exited)
 	EventBus.player_health_changed.connect(_on_game_state_health_changed)
 	EventBus.player_energy_changed.connect(_on_game_state_energy_changed)
+	EventBus.equipped_charms_changed.connect(_on_equipped_charms_changed)
+	_apply_charm_bonuses()
 
 	_set_melee_hitbox_active(false)
 	if _sprite != null:
@@ -537,6 +539,8 @@ func _state_dash(delta: float) -> void:
 	if _dash_ghost_timer >= 0.032:
 		_dash_ghost_timer = 0.0
 		_spawn_dash_afterimage()
+		if GameState.is_charm_equipped(GameState.CHARM_EMBER_DASH):
+			_trigger_ember_dash_burn()
 	_dash_timer -= delta
 	if _dash_timer <= 0.0:
 		if is_on_floor():
@@ -758,7 +762,7 @@ func _tick_timers(delta: float) -> void:
 
 ## Applies damage to the player with knockback, hit-stop, and 1s i-frames.
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
-	if amount <= 0 or current_state == State.DEAD or _invincibility_timer > 0.0 or _skill_invulnerable:
+	if GameState.god_mode or amount <= 0 or current_state == State.DEAD or _invincibility_timer > 0.0 or _skill_invulnerable:
 		return
 
 	_cancel_focus_heal()
@@ -1598,3 +1602,21 @@ func _on_ladder_area_exited(area: Area2D) -> void:
 	_overlapping_ladders.erase(area)
 	if _active_ladder == area:
 		_active_ladder = _get_nearest_ladder()
+
+
+func _on_equipped_charms_changed(_equipped: Array) -> void:
+	_apply_charm_bonuses()
+
+
+func _apply_charm_bonuses() -> void:
+	if _melee_hitbox != null:
+		var reach_scale: float = 1.35 if GameState.is_charm_equipped(GameState.CHARM_LONG_BLADE) else 1.0
+		_melee_hitbox.scale = Vector2(reach_scale, reach_scale)
+
+
+func _trigger_ember_dash_burn() -> void:
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		if enemy is Node2D and is_instance_valid(enemy):
+			if (enemy as Node2D).global_position.distance_to(global_position) <= 56.0:
+				if enemy.has_method("take_damage"):
+					enemy.take_damage(1, Vector2.ZERO, global_position)

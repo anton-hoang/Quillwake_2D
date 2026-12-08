@@ -20,6 +20,14 @@ signal player_energy_changed(current_energy: float, max_energy: float)
 @warning_ignore("unused_signal")
 signal boss_started(boss_id: StringName, boss_name: String, max_hp: int)
 
+## Emitted to configure phase tick mark ratios (e.g., [0.65, 0.30]) on the boss HP bar.
+@warning_ignore("unused_signal")
+signal boss_phase_ticks_changed(boss_id: StringName, tick_ratios: Array[float])
+
+## Emitted when a boss enters or exits its stagger weak-point window.
+@warning_ignore("unused_signal")
+signal boss_stagger_changed(boss_id: StringName, is_staggered: bool, duration: float)
+
 ## Emitted whenever an active boss's health changes.
 @warning_ignore("unused_signal")
 signal boss_health_changed(boss_id: StringName, current_hp: int, max_hp: int)
@@ -98,6 +106,15 @@ signal upgrade_purchased(upgrade_id: StringName)
 
 ## Emitted when a DialogueBox conversation opens or closes.
 @warning_ignore("unused_signal")
+signal dialogue_active_changed(is_active: bool)
+
+## Emitted when a Charm is unlocked.
+@warning_ignore("unused_signal")
+signal charm_unlocked(charm_id: StringName)
+
+## Emitted when the player's equipped Charms change.
+@warning_ignore("unused_signal")
+signal equipped_charms_changed(equipped: Array)
 signal dialogue_started()
 
 @warning_ignore("unused_signal")

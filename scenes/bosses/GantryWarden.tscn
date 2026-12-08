@@ -1,0 +1,310 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/gantry_warden.gd" id="1_warden"]
+[ext_resource type="Resource" path="res://resources/GantryWardenData.tres" id="2_data"]
+[ext_resource type="Script" path="res://scripts/bosses/gantry_part_hurtbox.gd" id="3_part_hurtbox"]
+[ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="4_contact_hitbox"]
+[ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="5_light_tex"]
+[ext_resource type="Script" path="res://scripts/bosses/gantry_debug_overlay.gd" id="6_debug_overlay"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_gantry_warden_parts_sheet.png" id="7_parts_sheet"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(54, 74)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_torso_hurt"]
+size = Vector2(56, 52)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_head_hurt"]
+size = Vector2(36, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_claw"]
+size = Vector2(34, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hook"]
+size = Vector2(26, 26)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_core"]
+size = Vector2(24, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_torso_contact"]
+size = Vector2(48, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_torso"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(1, 1, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_head"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(131, 1, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_claw_upper"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(1, 133, 96, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_claw_forearm"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(99, 133, 96, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_claw_hand_open"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(197, 1, 80, 80)
+
+[sub_resource type="AtlasTexture" id="Atlas_hook_arm"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(197, 133, 96, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_hook"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(131, 67, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_core_gem"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(361, 1, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_chain_link"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(361, 35, 16, 16)
+
+[node name="GantryWarden" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_warden")
+data = ExtResource("2_data")
+max_health = 60
+contact_damage = 1
+knockback_resistance = 1.0
+boss_immune = true
+uses_gravity = false
+death_particle_color = Color(1, 0.72, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -37)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Visual" type="Node2D" parent="."]
+texture_filter = 1
+
+[node name="LegsFrame" type="Node2D" parent="Visual"]
+
+[node name="LegLeft" type="ColorRect" parent="Visual/LegsFrame"]
+offset_left = -22.0
+offset_top = -18.0
+offset_right = -10.0
+offset_bottom = 0.0
+color = Color(0.2, 0.13, 0.11, 1)
+
+[node name="LegRight" type="ColorRect" parent="Visual/LegsFrame"]
+offset_left = 10.0
+offset_top = -18.0
+offset_right = 22.0
+offset_bottom = 0.0
+color = Color(0.16, 0.1, 0.09, 1)
+
+[node name="Torso" type="Node2D" parent="Visual"]
+position = Vector2(0, -44)
+
+[node name="TorsoSprite" type="Sprite2D" parent="Visual/Torso"]
+texture_filter = 1
+scale = Vector2(0.55, 0.55)
+texture = SubResource("Atlas_torso")
+
+[node name="TorsoHurtbox" type="Area2D" parent="Visual/Torso"]
+collision_layer = 4
+collision_mask = 8
+script = ExtResource("3_part_hurtbox")
+part_name = &"torso"
+warden_path = NodePath("../../..")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/Torso/TorsoHurtbox"]
+shape = SubResource("RectangleShape2D_torso_hurt")
+
+[node name="TorsoContactHitbox" type="Area2D" parent="Visual/Torso"]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_contact_hitbox")
+damage = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/Torso/TorsoContactHitbox"]
+shape = SubResource("RectangleShape2D_torso_contact")
+
+[node name="Core" type="Node2D" parent="Visual"]
+position = Vector2(-4, -42)
+
+[node name="CoreSprite" type="Sprite2D" parent="Visual/Core"]
+texture_filter = 1
+scale = Vector2(0.55, 0.55)
+texture = SubResource("Atlas_core_gem")
+
+[node name="CoreLight" type="PointLight2D" parent="Visual/Core"]
+color = Color(1, 0.78, 0.24, 1)
+energy = 0.35
+texture = ExtResource("5_light_tex")
+texture_scale = 0.9
+
+[node name="CoreHurtbox" type="Area2D" parent="Visual/Core"]
+collision_layer = 4
+collision_mask = 8
+script = ExtResource("3_part_hurtbox")
+part_name = &"core"
+is_core = true
+warden_path = NodePath("../../..")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/Core/CoreHurtbox"]
+shape = SubResource("RectangleShape2D_core")
+disabled = true
+
+[node name="Head" type="Node2D" parent="Visual"]
+position = Vector2(-2, -74)
+
+[node name="HeadSprite" type="Sprite2D" parent="Visual/Head"]
+texture_filter = 1
+scale = Vector2(0.55, 0.55)
+texture = SubResource("Atlas_head")
+
+[node name="HeadLamp" type="Sprite2D" parent="Visual/Head"]
+texture_filter = 1
+position = Vector2(-12, 4)
+scale = Vector2(0.25, 0.25)
+texture = SubResource("Atlas_core_gem")
+
+[node name="HeadLight" type="PointLight2D" parent="Visual/Head"]
+position = Vector2(-12, 4)
+color = Color(1, 0.82, 0.3, 1)
+energy = 0.0
+texture = ExtResource("5_light_tex")
+texture_scale = 1.1
+
+[node name="HeadHurtbox" type="Area2D" parent="Visual/Head"]
+collision_layer = 4
+collision_mask = 8
+script = ExtResource("3_part_hurtbox")
+part_name = &"head"
+warden_path = NodePath("../../..")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/Head/HeadHurtbox"]
+shape = SubResource("RectangleShape2D_head_hurt")
+
+[node name="ClawArm" type="Node2D" parent="Visual"]
+position = Vector2(-34, -52)
+
+[node name="UpperSprite" type="Sprite2D" parent="Visual/ClawArm"]
+texture_filter = 1
+position = Vector2(10, -4)
+scale = Vector2(0.45, 0.45)
+texture = SubResource("Atlas_claw_upper")
+
+[node name="ForearmSprite" type="Sprite2D" parent="Visual/ClawArm"]
+texture_filter = 1
+position = Vector2(-12, 4)
+rotation = -0.35
+scale = Vector2(0.45, 0.45)
+texture = SubResource("Atlas_claw_forearm")
+
+[node name="HandSprite" type="Sprite2D" parent="Visual/ClawArm"]
+texture_filter = 1
+position = Vector2(-28, 10)
+scale = Vector2(0.48, 0.48)
+texture = SubResource("Atlas_claw_hand_open")
+
+[node name="ClawHurtbox" type="Area2D" parent="Visual/ClawArm"]
+position = Vector2(-14, 4)
+collision_layer = 4
+collision_mask = 8
+script = ExtResource("3_part_hurtbox")
+part_name = &"claw_arm"
+warden_path = NodePath("../../..")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/ClawArm/ClawHurtbox"]
+shape = SubResource("RectangleShape2D_claw")
+
+[node name="ClawHitbox" type="Area2D" parent="Visual/ClawArm"]
+position = Vector2(-14, 6)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_contact_hitbox")
+damage = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/ClawArm/ClawHitbox"]
+shape = SubResource("RectangleShape2D_claw")
+disabled = true
+
+[node name="HookArm" type="Node2D" parent="Visual"]
+position = Vector2(22, -62)
+
+[node name="WinchSprite" type="Sprite2D" parent="Visual/HookArm"]
+texture_filter = 1
+position = Vector2(4, 0)
+scale = Vector2(0.45, 0.45)
+texture = SubResource("Atlas_hook_arm")
+
+[node name="HookChain" type="Line2D" parent="Visual/HookArm"]
+texture_repeat = 2
+points = PackedVector2Array(0, 0, 0, 26)
+width = 8.0
+texture = SubResource("Atlas_chain_link")
+texture_mode = 1
+
+[node name="HookHead" type="Node2D" parent="Visual/HookArm"]
+position = Vector2(0, 26)
+
+[node name="HookSprite" type="Sprite2D" parent="Visual/HookArm/HookHead"]
+texture_filter = 1
+scale = Vector2(0.48, 0.48)
+texture = SubResource("Atlas_hook")
+
+[node name="HookHurtbox" type="Area2D" parent="Visual/HookArm/HookHead"]
+collision_layer = 4
+collision_mask = 8
+script = ExtResource("3_part_hurtbox")
+part_name = &"hook_arm"
+warden_path = NodePath("../../../..")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/HookArm/HookHead/HookHurtbox"]
+shape = SubResource("RectangleShape2D_hook")
+
+[node name="HookHitbox" type="Area2D" parent="Visual/HookArm/HookHead"]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_contact_hitbox")
+damage = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/HookArm/HookHead/HookHitbox"]
+shape = SubResource("RectangleShape2D_hook")
+disabled = true
+
+[node name="SteamParticles" type="CPUParticles2D" parent="."]
+position = Vector2(0, -48)
+emitting = false
+amount = 24
+lifetime = 0.65
+one_shot = true
+explosiveness = 0.8
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -40)
+initial_velocity_min = 35.0
+initial_velocity_max = 95.0
+scale_amount_min = 2.0
+scale_amount_max = 5.0
+color = Color(0.88, 0.9, 0.94, 0.9)
+
+[node name="SparkParticles" type="CPUParticles2D" parent="."]
+position = Vector2(0, -40)
+emitting = false
+amount = 26
+lifetime = 0.42
+one_shot = true
+explosiveness = 0.9
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 220)
+initial_velocity_min = 60.0
+initial_velocity_max = 150.0
+scale_amount_min = 1.5
+scale_amount_max = 3.5
+color = Color(1, 0.85, 0.3, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+
+[node name="DebugOverlay" type="Node2D" parent="."]
+script = ExtResource("6_debug_overlay")

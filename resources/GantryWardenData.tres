@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="GantryWardenData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/gantry_warden_data.gd" id="1_data_script"]
+
+[resource]
+script = ExtResource("1_data_script")
+max_health = 60
+phase2_hp_ratio = 0.65
+phase3_hp_ratio = 0.3
+phase_speed_multipliers = Array[float]([1.0, 1.22, 1.45])
+phase_idle_gaps = Array[float]([1.2, 0.85, 0.55])
+phase_stagger_damage_thresholds = Array[int]([18, 15, 13])
+intro_duration = 1.5
+stagger_duration = 3.0
+finisher_stagger_duration = 5.0
+phase_transition_duration = 1.2
+death_slowmo_duration = 1.0
+death_slowmo_scale = 0.25
+core_hit_stop_duration = 0.06
+rootsnare_micro_stagger = 0.4
+body_damage_multiplier = 0.2
+core_damage_multiplier = 1.0
+hook_sweep_telegraph = Array[float]([0.7, 0.62, 0.52])
+hook_sweep_duration = Array[float]([0.5, 0.46, 0.4])
+claw_slam_telegraph = Array[float]([0.8, 0.72, 0.62])
+steam_vent_warning = Array[float]([0.6, 0.55, 0.48])
+steam_vent_active = Array[float]([0.45, 0.45, 0.42])
+steam_vent_step_delay = Array[float]([0.28, 0.24, 0.18])
+magnet_pull_durations = Array[float]([2.5, 2.5, 2.2])
+scrap_drop_telegraphs = Array[float]([0.6, 0.6, 0.5])
+root_burst_telegraphs = Array[float]([0.5, 0.5, 0.5])
+spark_rail_telegraphs = Array[float]([0.5, 0.5, 0.5])
+attack_cooldowns = Array[float]([1.2, 0.9, 0.6])
+hook_sweep_damage = 1
+claw_slam_damage = 1
+shockwave_damage = 1
+steam_vent_damage = 1
+magnet_pull_damage = 1
+scrap_drop_damage = 1
+root_burst_damage = 1
+spark_rail_damage = 1
+hook_floor_offset_y = -12.0
+hook_head_offset_y = -28.0
+hook_sweep_reach = 420.0
+shockwave_size = Vector2(96, 20)
+shockwave_travel_distance = 140.0
+shockwave_duration = 0.45
+magnet_pull_force = 540.0
+magnet_knockback = Vector2(-240, -140)
+scrap_drop_count = 5
+scrap_drop_interval = 0.3
+scrap_fall_speed = 290.0
+scrap_spore_slow_mult = 0.42
+root_burst_active_duration = 0.35
+spark_rail_count = 3
+spark_rail_interval = 0.35
+finisher_every_n_attacks = 3
+weight_hook_sweep = 1.15
+weight_claw_slam = 1.15
+weight_steam_vent = 1.0
+weight_magnet_pull = 0.95
+weight_scrap_drop = 1.0
+weight_root_burst = 1.05
+weight_spark_rail = 1.05

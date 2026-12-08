@@ -26,6 +26,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _collected and GameState.is_charm_equipped(GameState.CHARM_ORB_MAGNET):
+		var player: Node2D = get_tree().get_first_node_in_group(RoomManager.PLAYER_GROUP) as Node2D
+		if player != null and is_instance_valid(player):
+			var dist: float = global_position.distance_to(player.global_position)
+			if dist <= 280.0 and dist > 4.0:
+				global_position = global_position.move_toward(player.global_position, 340.0 * delta)
+				_base_y = position.y
+				return
 	_time += delta * bob_speed
 	position.y = _base_y + sin(_time) * bob_amplitude
 

@@ -126,7 +126,7 @@ func _on_ability_unlocked(ability_name: StringName) -> void:
 			)
 		GameState.ABILITY_WALL_CLING:
 			enqueue_popup(
-				"WALL CLING",
+				"WALL CLING ACQUIRED",
 				"SLIDE AND CLING TO RUIN WALLS",
 				icon_default
 			)
