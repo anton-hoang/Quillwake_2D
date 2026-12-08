@@ -92,6 +92,7 @@ var collected_items: Array[String] = []
 ## Player health values persisted across rooms and checkpoints.
 var max_hp: int = DEFAULT_MAX_HP
 var current_hp: int = DEFAULT_MAX_HP
+var current_hp_exact: float = float(DEFAULT_MAX_HP)
 
 ## Player special-skill energy persisted across rooms and checkpoints.
 var energy: float = DEFAULT_STARTING_ENERGY
@@ -152,6 +153,7 @@ func reset_new_game() -> void:
 	collected_items.clear()
 	max_hp = DEFAULT_MAX_HP
 	current_hp = DEFAULT_MAX_HP
+	current_hp_exact = float(DEFAULT_MAX_HP)
 	max_energy = DEFAULT_MAX_ENERGY
 	energy = DEFAULT_STARTING_ENERGY
 	_combat_timer = 0.0
@@ -544,6 +546,7 @@ func from_dict(data: Dictionary) -> void:
 
 	max_hp = maxi(int(data.get("max_hp", DEFAULT_MAX_HP)), 1)
 	current_hp = clampi(int(data.get("current_hp", max_hp)), 1, max_hp)
+	current_hp_exact = clampf(float(data.get("current_hp_exact", float(current_hp))), 0.5, float(max_hp))
 	max_energy = maxf(float(data.get("max_energy", DEFAULT_MAX_ENERGY)), 1.0)
 	energy = clampf(float(data.get("energy", DEFAULT_STARTING_ENERGY)), 0.0, max_energy)
 	EventBus.player_energy_changed.emit(energy, max_energy)

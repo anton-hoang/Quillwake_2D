@@ -202,6 +202,8 @@ func _begin_cast(slot_index: int, skill: SkillData) -> void:
 	_phase_timer = maxf(skill.cast_time, 0.0)
 	var crouch_during_windup: bool = (not skill.can_cast_in_air) and skill.lock_movement and skill.cast_time > 0.0
 	_player.begin_skill_cast(skill.lock_movement, crouch_during_windup)
+	if skill.id == &"spore_bloom":
+		_player.set_skill_invulnerable(true)
 
 	# Zero windup executes immediately on the same frame.
 	if _phase_timer <= 0.0:

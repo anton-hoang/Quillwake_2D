@@ -113,6 +113,7 @@ var current_state: State = State.IDLE
 var facing_direction: int = 1
 ## Current health masks (0..stats.max_health).
 var health: int = 5
+var health_exact: float = 5.0
 ## Current energy for special skills (0..stats.max_energy).
 var energy: float = 50.0
 
@@ -217,8 +218,13 @@ func _ready() -> void:
 	# Initialize vitals from stats and GameState (preserve Max HP upgrades like 4 Ember Shards).
 	var effective_max_hp: int = maxi(GameState.max_hp, stats.max_health)
 	GameState.max_hp = effective_max_hp
-	health = clampi(GameState.current_hp, 1, effective_max_hp)
+	health_exact = clampf(GameState.current_hp_exact, 0.0, float(effective_max_hp))
+	health = int(ceilf(health_exact - 0.0001)) if health_exact > 0.0 else 0
+	if health <= 0:
+		health = effective_max_hp
+		health_exact = float(effective_max_hp)
 	GameState.current_hp = health
+	GameState.current_hp_exact = health_exact
 	GameState.max_energy = stats.max_energy
 	GameState.energy = clampf(GameState.energy, 0.0, stats.max_energy)
 	energy = GameState.energy
@@ -267,7 +273,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Check lingering hazard overlaps once i-frames wear off.
-	if current_state != State.DEAD and _invincibility_timer <= 0.0 and not _skill_invulnerable:
+	if current_state != State.DEAD and _invincibility_timer <= 0.0 and not _skill_invulnerable and current_state != State.DASH:
 		_check_overlapping_hazards()
 
 	# Record buffered jump input globally so pre-landing presses feel snappy.
@@ -762,12 +768,14 @@ func _tick_timers(delta: float) -> void:
 
 ## Applies damage to the player with knockback, hit-stop, and 1s i-frames.
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
-	if GameState.god_mode or amount <= 0 or current_state == State.DEAD or _invincibility_timer > 0.0 or _skill_invulnerable:
+	if GameState.god_mode or amount <= 0 or current_state == State.DEAD or _invincibility_timer > 0.0 or _skill_invulnerable or current_state == State.DASH:
 		return
 
 	_cancel_focus_heal()
 	var max_hp_val: int = _get_effective_max_hp()
-	health = maxi(health - amount, 0)
+	health_exact = maxf(health_exact - float(amount) * 0.5, 0.0)
+	health = int(ceilf(health_exact - 0.0001)) if health_exact > 0.0 else 0
+	GameState.current_hp_exact = health_exact
 	GameState.current_hp = health
 	health_changed.emit(health, max_hp_val)
 	EventBus.player_health_changed.emit(health, max_hp_val)
@@ -795,9 +803,11 @@ func heal(amount: int) -> void:
 	if amount <= 0 or current_state == State.DEAD:
 		return
 	var max_hp_val: int = _get_effective_max_hp()
-	var next_health: int = mini(health + amount, max_hp_val)
-	if next_health != health:
-		health = next_health
+	var next_exact: float = minf(health_exact + float(amount), float(max_hp_val))
+	if next_exact != health_exact:
+		health_exact = next_exact
+		health = int(ceilf(health_exact - 0.0001))
+		GameState.current_hp_exact = health_exact
 		GameState.current_hp = health
 		health_changed.emit(health, max_hp_val)
 		EventBus.player_health_changed.emit(health, max_hp_val)
@@ -1550,7 +1560,7 @@ func _check_overlapping_hazards() -> void:
 
 
 func _handle_damage_area(area: Area2D) -> void:
-	if area == null or current_state == State.DEAD or _invincibility_timer > 0.0:
+	if area == null or current_state == State.DEAD or _invincibility_timer > 0.0 or _skill_invulnerable or current_state == State.DASH:
 		return
 	var dmg: int = 1
 	if "damage" in area:

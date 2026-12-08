@@ -74,7 +74,7 @@ func _attach_player(player: Player) -> void:
 	player.velocity = Vector2.ZERO
 	player.set_physics_process(false)
 	if Juice != null:
-		Juice.camera_shake(1.5, 0.08)
+		Juice.screen_shake(1.5, 0.08)
 
 
 func _release_player(with_jump_boost: bool) -> void:

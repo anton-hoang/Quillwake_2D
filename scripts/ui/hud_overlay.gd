@@ -245,12 +245,34 @@ func _update_masks(current_hp: int, max_hp: int) -> void:
 			_masks_row.add_child(tex_rect)
 			_mask_nodes.append(tex_rect)
 
+	var exact_hp: float = clampf(GameState.current_hp_exact, 0.0, float(target_count))
 	for i: int in range(_mask_nodes.size()):
-		var is_full: bool = i < current_hp
-		_mask_nodes[i].texture = mask_full_texture if is_full else mask_empty_texture
-		_mask_nodes[i].modulate = Color.WHITE if is_full else Color(0.85, 0.88, 0.86, 0.92)
+		var mask_rect: TextureRect = _mask_nodes[i]
+		var half_cover: ColorRect = mask_rect.get_node_or_null("HalfCover") as ColorRect
+		if float(i + 1) <= exact_hp + 0.01:
+			mask_rect.texture = mask_full_texture
+			mask_rect.modulate = Color.WHITE
+			if half_cover != null:
+				half_cover.visible = false
+		elif float(i) < exact_hp - 0.01:
+			mask_rect.texture = mask_full_texture
+			mask_rect.modulate = Color(1.0, 0.88, 0.65, 1.0)
+			if half_cover == null:
+				half_cover = ColorRect.new()
+				half_cover.name = "HalfCover"
+				half_cover.color = Color(0.05, 0.07, 0.07, 0.88)
+				half_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				half_cover.position = Vector2(8.0, 0.0)
+				half_cover.size = Vector2(8.0, 16.0)
+				mask_rect.add_child(half_cover)
+			half_cover.visible = true
+		else:
+			mask_rect.texture = mask_empty_texture
+			mask_rect.modulate = Color(0.85, 0.88, 0.86, 0.92)
+			if half_cover != null:
+				half_cover.visible = false
 
-	_set_low_hp_active(current_hp == 1)
+	_set_low_hp_active(exact_hp <= 1.0)
 
 
 func _process(delta: float) -> void:

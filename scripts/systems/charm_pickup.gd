@@ -43,5 +43,5 @@ func _on_body_entered(body: Node2D) -> void:
 	GameState.collect_item(StringName(effective_id), &"charm", 1)
 	GameState.unlock_charm(charm_id)
 	if Juice != null:
-		Juice.camera_shake(2.5, 0.14)
+		Juice.screen_shake(2.5, 0.14)
 	queue_free()

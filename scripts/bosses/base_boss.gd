@@ -39,5 +39,5 @@ func reset_boss() -> void:
 	encounter_active = false
 	current_phase = 1
 	health = max_health
-	current_state = State.IDLE if "IDLE" in State else State.PATROL
+	current_state = State.PATROL
 	health_changed.emit(health, max_health)
