@@ -1,5 +1,5 @@
 class_name BaseBoss
-extends BaseEnemy
+extends "res://scripts/enemies/BaseEnemy.gd"
 ## Shared base class for Mosswake boss encounters.
 ##
 ## Standardizes boss identity, encounter lifecycle (`start_encounter`,

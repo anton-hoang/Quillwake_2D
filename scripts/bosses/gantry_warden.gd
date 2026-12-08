@@ -1,5 +1,5 @@
 class_name GantryWarden
-extends BaseBoss
+extends "res://scripts/bosses/base_boss.gd"
 ## Boss #2: "The Gantry Warden" — giant rusted crane-golem with 3 phases & 9 attacks.
 ##
 ## Phase 1: HookSweep (floor), ClawSlam (+ shockwaves -> Stagger), SteamVent (3x).
