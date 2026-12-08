@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/Room.tscn" id="1_base_room"]
 [ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_door"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/bosses/gantry_arena_hazards.gd" id="7_hazards"]
 [ext_resource type="PackedScene" path="res://scenes/props/LanternLight.tscn" id="8_lantern"]
 [ext_resource type="PackedScene" path="res://scenes/props/LightShaft.tscn" id="9_shaft"]
+[ext_resource type="PackedScene" path="res://scenes/props/CrumblingPlatform.tscn" id="10_crumble"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_arena_floor"]
 size = Vector2(608, 48)
@@ -114,3 +115,20 @@ position = Vector2(488, 184)
 position = Vector2(304, 120)
 shaft_color = Color(1, 0.72, 0.38, 1)
 base_alpha = 0.16
+
+[node name="RottingWoodPlatform1" parent="Props" instance=ExtResource("10_crumble")]
+modulate = Color(0.76, 0.56, 0.36, 1)
+position = Vector2(180, 174)
+shake_duration = 1.5
+
+[node name="RottingWoodPlatform2" parent="Props" instance=ExtResource("10_crumble")]
+modulate = Color(0.76, 0.56, 0.36, 1)
+position = Vector2(340, 166)
+shake_duration = 1.5
+
+[node name="CeilingRail" type="ColorRect" parent="Props"]
+offset_left = 88.0
+offset_top = 8.0
+offset_right = 584.0
+offset_bottom = 16.0
+color = Color(0.28, 0.22, 0.18, 1)

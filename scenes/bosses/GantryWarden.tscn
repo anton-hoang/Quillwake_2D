@@ -1,10 +1,11 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/bosses/gantry_warden.gd" id="1_warden"]
 [ext_resource type="Resource" path="res://resources/GantryWardenData.tres" id="2_data"]
 [ext_resource type="Script" path="res://scripts/bosses/gantry_part_hurtbox.gd" id="3_part_hurtbox"]
 [ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="4_contact_hitbox"]
 [ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="5_light_tex"]
+[ext_resource type="Script" path="res://scripts/bosses/gantry_debug_overlay.gd" id="6_debug_overlay"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(54, 74)
@@ -290,3 +291,6 @@ scale_amount_max = 3.5
 color = Color(1, 0.85, 0.3, 1)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+
+[node name="DebugOverlay" type="Node2D" parent="."]
+script = ExtResource("6_debug_overlay")
