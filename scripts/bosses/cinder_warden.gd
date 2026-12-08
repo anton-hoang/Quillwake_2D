@@ -1,6 +1,6 @@
 class_name CinderWarden
 extends CharacterBody2D
-## Boss #2: The Cinder Warden — agile charger with a parry-counter stance.
+## Boss #2: The Cinder Warden — agile pixel-art Stag Knight with charge, parry-counter, and ember VFX.
 
 enum State {
 	IDLE,
@@ -11,6 +11,8 @@ enum State {
 	RECOVER,
 	DEFEATED,
 }
+
+const VFX_BURST_SCENE: PackedScene = preload("res://scenes/props/VfxBurst.tscn")
 
 @export var boss_id: StringName = &"cinder_warden"
 @export var boss_name: String = "The Cinder Warden"
@@ -24,15 +26,16 @@ var max_hp: int = 26
 var current_hp: int = 26
 var _state: State = State.IDLE
 var _timer: float = 0.8
+var _trail_timer: float = 0.0
 var _facing: int = -1
 var _started: bool = false
 var _player: Player = null
 
-@onready var _visual: Node2D = $Visual
-@onready var _body_poly: Polygon2D = $Visual/BodyPoly
-@onready var _shield_poly: Polygon2D = $Visual/ShieldPoly
+@onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _aura_particles: CPUParticles2D = $EmberAuraParticles
+@onready var _burst_particles: CPUParticles2D = $BurstParticles
+@onready var _core_light: PointLight2D = $CoreLight
 @onready var _hitbox: Area2D = $Hitbox
-@onready var _anim_player: AnimationPlayer = $AnimationPlayer
 
 
 func _ready() -> void:
@@ -53,7 +56,6 @@ func _ready() -> void:
 		_hitbox.collision_mask = 2
 		_hitbox.body_entered.connect(_on_hitbox_body_entered)
 
-	_setup_animations()
 	_play_anim(&"idle")
 	EventBus.room_entered.connect(_on_room_entered, CONNECT_ONE_SHOT)
 	call_deferred("_check_player_ready")
@@ -100,36 +102,41 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_state = State.CHARGE
 				_timer = 0.55
+				_trail_timer = 0.0
 				velocity.x = _facing * charge_speed * (1.2 if GameState.challenge_mode_active else 1.0)
 				_play_anim(&"charge")
+				_spawn_vfx(&"dust_puff", global_position + Vector2(-_facing * 12.0, -6.0), _facing < 0, Color(1.0, 0.65, 0.35, 1.0))
+				_trigger_burst(Color(1.0, 0.55, 0.15, 1.0))
 		State.CHARGE:
+			_trail_timer -= delta
+			if _trail_timer <= 0.0:
+				_trail_timer = 0.09
+				_spawn_vfx(&"dash_trail", global_position + Vector2(-_facing * 14.0, -22.0), _facing < 0, Color(1.0, 0.45, 0.15, 0.85))
 			if is_on_wall() or _timer <= 0.0 or global_position.x <= arena_left_x or global_position.x >= arena_right_x:
-				global_position.x = clampf(global_position.x, arena_left_x, arena_right_x)
-				_state = State.RECOVER
-				_timer = 0.55
-				velocity.x = 0.0
-				_play_anim(&"recover")
-		State.PARRY_STANCE:
-			velocity.x = 0.0
-			_face_player()
-			if _timer <= 0.0:
-				if _shield_poly != null:
-					_shield_poly.visible = false
-				_state = State.RECOVER
-				_timer = 0.4
-				_play_anim(&"recover")
-		State.COUNTER_SLASH:
-			if _timer <= 0.0 or global_position.x <= arena_left_x or global_position.x >= arena_right_x:
 				global_position.x = clampf(global_position.x, arena_left_x, arena_right_x)
 				_state = State.RECOVER
 				_timer = 0.5
 				velocity.x = 0.0
-				_play_anim(&"recover")
+				_play_anim(&"idle")
+		State.PARRY_STANCE:
+			velocity.x = 0.0
+			_face_player()
+			if _timer <= 0.0:
+				_state = State.RECOVER
+				_timer = 0.4
+				_play_anim(&"idle")
+		State.COUNTER_SLASH:
+			if _timer <= 0.0 or global_position.x <= arena_left_x or global_position.x >= arena_right_x:
+				global_position.x = clampf(global_position.x, arena_left_x, arena_right_x)
+				_state = State.RECOVER
+				_timer = 0.45
+				velocity.x = 0.0
+				_play_anim(&"idle")
 		State.RECOVER:
 			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 			if _timer <= 0.0:
 				_state = State.IDLE
-				_timer = 0.45
+				_timer = 0.42
 				_play_anim(&"idle")
 
 	move_and_slide()
@@ -141,20 +148,20 @@ func _pick_next_attack() -> void:
 		_state = State.CHARGE_TELEGRAPH
 		_timer = 0.45
 		_play_anim(&"charge_telegraph")
+		_trigger_burst(Color(1.0, 0.82, 0.3, 1.0))
 	else:
 		_state = State.PARRY_STANCE
 		_timer = 0.95
-		if _shield_poly != null:
-			_shield_poly.visible = true
 		_play_anim(&"parry_stance")
+		_spawn_vfx(&"hit_spark", global_position + Vector2(_facing * 14.0, -26.0), _facing < 0, Color(1.0, 0.8, 0.3, 1.0))
 
 
 func _face_player() -> void:
 	if _player == null:
 		return
 	_facing = -1 if _player.global_position.x < global_position.x else 1
-	if _visual != null:
-		_visual.scale.x = _facing
+	if _sprite != null:
+		_sprite.flip_h = (_facing < 0)
 
 
 func take_damage(amount: int, _knockback: Vector2 = Vector2.ZERO, _source_pos: Vector2 = Vector2.ZERO) -> void:
@@ -162,20 +169,22 @@ func take_damage(amount: int, _knockback: Vector2 = Vector2.ZERO, _source_pos: V
 		return
 
 	if _state == State.PARRY_STANCE:
-		# Parry triggered! Counter-slash toward the player.
-		if _shield_poly != null:
-			_shield_poly.visible = false
 		_state = State.COUNTER_SLASH
-		_timer = 0.32
+		_timer = 0.34
 		_face_player()
 		velocity.x = _facing * charge_speed * 1.15
 		_play_anim(&"counter_slash")
+		_spawn_vfx(&"hit_spark", global_position + Vector2(_facing * 16.0, -24.0), _facing < 0, Color(1.0, 0.88, 0.35, 1.0), Vector2(1.4, 1.4))
+		_spawn_vfx(&"sword_slash", global_position + Vector2(_facing * 24.0, -24.0), _facing < 0, Color(1.0, 0.5, 0.15, 1.0), Vector2(1.3, 1.3))
+		_trigger_burst(Color(1.0, 0.72, 0.25, 1.0))
 		if Juice != null:
-			Juice.camera_shake(4.0, 0.15)
+			Juice.camera_shake(4.5, 0.16)
 		return
 
 	current_hp = maxi(current_hp - amount, 0)
 	EventBus.boss_health_changed.emit(boss_id, current_hp, max_hp)
+	_flash_hit()
+	_spawn_vfx(&"hit_spark", global_position + Vector2(0.0, -26.0), _facing < 0, Color(1.0, 0.65, 0.25, 1.0))
 	if Juice != null:
 		Juice.camera_shake(2.5, 0.1)
 
@@ -186,6 +195,13 @@ func take_damage(amount: int, _knockback: Vector2 = Vector2.ZERO, _source_pos: V
 func _defeat() -> void:
 	_state = State.DEFEATED
 	velocity = Vector2.ZERO
+	_play_anim(&"defeated")
+	if _aura_particles != null:
+		_aura_particles.emitting = false
+	if _core_light != null:
+		_core_light.energy = 0.2
+	_spawn_vfx(&"spore_burst", global_position + Vector2(0.0, -26.0), false, Color(1.0, 0.55, 0.18, 1.0), Vector2(1.6, 1.6))
+	_trigger_burst(Color(1.0, 0.6, 0.2, 1.0))
 	GameState.set_flag(&"cinder_warden_defeated", true)
 	GameState.challenge_mode_unlocked = true
 	GameState.add_moss_orbs(50)
@@ -193,6 +209,7 @@ func _defeat() -> void:
 	if Juice != null:
 		Juice.camera_shake(6.0, 0.35)
 	var tween := create_tween()
+	tween.tween_interval(0.55)
 	tween.tween_property(self, "modulate:a", 0.0, 0.6)
 	tween.tween_callback(queue_free)
 
@@ -207,87 +224,36 @@ func _on_hitbox_body_entered(body: Node2D) -> void:
 
 
 func _play_anim(anim_name: StringName) -> void:
-	if _anim_player != null and _anim_player.has_animation(anim_name):
-		_anim_player.play(anim_name)
+	if _sprite != null and _sprite.sprite_frames != null and _sprite.sprite_frames.has_animation(anim_name):
+		_sprite.play(anim_name)
 
 
-func _setup_animations() -> void:
-	if _anim_player == null:
+func _flash_hit() -> void:
+	if _sprite == null:
 		return
-	var lib := AnimationLibrary.new()
+	_sprite.modulate = Color(2.2, 1.3, 0.85, 1.0)
+	var tween := create_tween()
+	tween.tween_property(_sprite, "modulate", Color.WHITE, 0.12)
 
-	# 1. Idle: subtle breathing bob
-	var idle := Animation.new()
-	idle.length = 1.2
-	idle.loop_mode = Animation.LOOP_LINEAR
-	var t_idle_scale := idle.add_track(Animation.TYPE_VALUE)
-	idle.track_set_path(t_idle_scale, NodePath("Visual:scale:y"))
-	idle.track_insert_key(t_idle_scale, 0.0, 1.0)
-	idle.track_insert_key(t_idle_scale, 0.6, 1.05)
-	idle.track_insert_key(t_idle_scale, 1.2, 1.0)
-	lib.add_animation(&"idle", idle)
 
-	# 2. Charge Telegraph: crouch & glow
-	var tele := Animation.new()
-	tele.length = 0.45
-	var t_tele_rot := tele.add_track(Animation.TYPE_VALUE)
-	tele.track_set_path(t_tele_rot, NodePath("Visual:rotation"))
-	tele.track_insert_key(t_tele_rot, 0.0, 0.0)
-	tele.track_insert_key(t_tele_rot, 0.45, -0.14)
-	var t_tele_col := tele.add_track(Animation.TYPE_VALUE)
-	tele.track_set_path(t_tele_col, NodePath("Visual/ChestCore:color"))
-	tele.track_insert_key(t_tele_col, 0.0, Color(1.0, 0.45, 0.12, 1))
-	tele.track_insert_key(t_tele_col, 0.45, Color(1.0, 0.85, 0.3, 1))
-	lib.add_animation(&"charge_telegraph", tele)
+func _trigger_burst(col: Color) -> void:
+	if _burst_particles == null:
+		return
+	_burst_particles.color = col
+	_burst_particles.restart()
+	_burst_particles.emitting = true
 
-	# 3. Charge: aggressive forward lean
-	var charge := Animation.new()
-	charge.length = 0.3
-	var t_chg_rot := charge.add_track(Animation.TYPE_VALUE)
-	charge.track_set_path(t_chg_rot, NodePath("Visual:rotation"))
-	charge.track_insert_key(t_chg_rot, 0.0, -0.14)
-	charge.track_insert_key(t_chg_rot, 0.12, 0.16)
-	var t_chg_col := charge.add_track(Animation.TYPE_VALUE)
-	charge.track_set_path(t_chg_col, NodePath("Visual/ChestCore:color"))
-	charge.track_insert_key(t_chg_col, 0.0, Color(1.0, 0.35, 0.12, 1))
-	lib.add_animation(&"charge", charge)
 
-	# 4. Parry Stance: upright brace + shield pulse
-	var parry := Animation.new()
-	parry.length = 0.5
-	parry.loop_mode = Animation.LOOP_LINEAR
-	var t_parry_rot := parry.add_track(Animation.TYPE_VALUE)
-	parry.track_set_path(t_parry_rot, NodePath("Visual:rotation"))
-	parry.track_insert_key(t_parry_rot, 0.0, 0.0)
-	var t_parry_shield := parry.add_track(Animation.TYPE_VALUE)
-	parry.track_set_path(t_parry_shield, NodePath("Visual/ShieldPoly:scale"))
-	parry.track_insert_key(t_parry_shield, 0.0, Vector2(1.0, 1.0))
-	parry.track_insert_key(t_parry_shield, 0.25, Vector2(1.15, 1.08))
-	parry.track_insert_key(t_parry_shield, 0.5, Vector2(1.0, 1.0))
-	lib.add_animation(&"parry_stance", parry)
-
-	# 5. Counter Slash: fast lunge
-	var counter := Animation.new()
-	counter.length = 0.32
-	var t_cnt_rot := counter.add_track(Animation.TYPE_VALUE)
-	counter.track_set_path(t_cnt_rot, NodePath("Visual:rotation"))
-	counter.track_insert_key(t_cnt_rot, 0.0, -0.1)
-	counter.track_insert_key(t_cnt_rot, 0.15, 0.2)
-	var t_cnt_col := counter.add_track(Animation.TYPE_VALUE)
-	counter.track_set_path(t_cnt_col, NodePath("Visual/ChestCore:color"))
-	counter.track_insert_key(t_cnt_col, 0.0, Color(1.0, 0.25, 0.1, 1))
-	lib.add_animation(&"counter_slash", counter)
-
-	# 6. Recover: return to neutral
-	var rec := Animation.new()
-	rec.length = 0.4
-	var t_rec_rot := rec.add_track(Animation.TYPE_VALUE)
-	rec.track_set_path(t_rec_rot, NodePath("Visual:rotation"))
-	rec.track_insert_key(t_rec_rot, 0.0, 0.12)
-	rec.track_insert_key(t_rec_rot, 0.4, 0.0)
-	var t_rec_col := rec.add_track(Animation.TYPE_VALUE)
-	rec.track_set_path(t_rec_col, NodePath("Visual/ChestCore:color"))
-	rec.track_insert_key(t_rec_col, 0.0, Color(1.0, 0.45, 0.12, 1))
-	lib.add_animation(&"recover", rec)
-
-	_anim_player.add_animation_library(&"", lib)
+func _spawn_vfx(anim_name: StringName, pos: Vector2, flip_h: bool = false, tint: Color = Color.WHITE, effect_scale: Vector2 = Vector2.ONE) -> void:
+	if VFX_BURST_SCENE == null:
+		return
+	var parent_node: Node = get_parent() if get_parent() != null else get_tree().current_scene
+	if parent_node == null:
+		return
+	var vfx: VfxBurst = VFX_BURST_SCENE.instantiate() as VfxBurst
+	if vfx == null:
+		return
+	vfx.global_position = pos
+	vfx.modulate = tint
+	parent_node.add_child(vfx)
+	vfx.setup(anim_name, flip_h, effect_scale)
