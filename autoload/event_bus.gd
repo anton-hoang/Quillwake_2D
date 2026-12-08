@@ -98,6 +98,15 @@ signal upgrade_purchased(upgrade_id: StringName)
 
 ## Emitted when a DialogueBox conversation opens or closes.
 @warning_ignore("unused_signal")
+signal dialogue_active_changed(is_active: bool)
+
+## Emitted when a Charm is unlocked.
+@warning_ignore("unused_signal")
+signal charm_unlocked(charm_id: StringName)
+
+## Emitted when the player's equipped Charms change.
+@warning_ignore("unused_signal")
+signal equipped_charms_changed(equipped: Array)
 signal dialogue_started()
 
 @warning_ignore("unused_signal")

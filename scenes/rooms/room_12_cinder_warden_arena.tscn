@@ -1,0 +1,61 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_door"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/TheCinderWarden.tscn" id="3_warden"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_arena_floor"]
+size = Vector2(1280, 48)
+
+[node name="Room12CinderWardenArena" type="Node2D"]
+script = ExtResource("1_room")
+room_id = &"ashen_canopy_04"
+area_name = "ASHEN CANOPY"
+subarea_name = "WARDEN'S ROOST"
+map_coords = Vector2i(5, -2)
+is_boss_room = true
+camera_limit_left = 0
+camera_limit_top = -180
+camera_limit_right = 1280
+camera_limit_bottom = 480
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -200.0
+offset_top = -300.0
+offset_right = 1480.0
+offset_bottom = 600.0
+color = Color(0.09, 0.05, 0.04, 1)
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="default" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(140, 320)
+
+[node name="from_hollow" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(140, 320)
+
+[node name="Geometry" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ArenaFloor" type="CollisionShape2D" parent="Geometry"]
+position = Vector2(640, 384)
+shape = SubResource("RectangleShape2D_arena_floor")
+
+[node name="ArenaFloorVisual" type="ColorRect" parent="Geometry"]
+offset_left = 0.0
+offset_top = 360.0
+offset_right = 1280.0
+offset_bottom = 408.0
+color = Color(0.2, 0.13, 0.11, 1)
+
+[node name="TheCinderWarden" parent="." instance=ExtResource("3_warden")]
+position = Vector2(960, 360)
+
+[node name="Doors" type="Node2D" parent="."]
+
+[node name="ToHollow" parent="Doors" instance=ExtResource("2_door")]
+position = Vector2(40, 312)
+target_room = "res://scenes/rooms/room_11_ashen_canopy_hollow.tscn"
+target_spawn_id = &"from_warden"

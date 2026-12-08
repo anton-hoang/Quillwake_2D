@@ -1,0 +1,127 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/CrumblingPlatform.tscn" id="3_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/props/VineSwing.tscn" id="4_vine"]
+[ext_resource type="PackedScene" path="res://scenes/props/CharmPickup.tscn" id="5_charm"]
+[ext_resource type="PackedScene" path="res://scenes/props/Checkpoint.tscn" id="6_checkpoint"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor_left"]
+size = Vector2(360, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor_right"]
+size = Vector2(360, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_secret_top"]
+size = Vector2(220, 24)
+
+[node name="Room10AshenCanopyBridge" type="Node2D"]
+script = ExtResource("1_room")
+room_id = &"ashen_canopy_02"
+area_name = "ASHEN CANOPY"
+subarea_name = "SWINGING BRIDGES"
+map_coords = Vector2i(4, -1)
+camera_limit_left = 0
+camera_limit_top = -260
+camera_limit_right = 1520
+camera_limit_bottom = 540
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -200.0
+offset_top = -400.0
+offset_right = 1720.0
+offset_bottom = 700.0
+color = Color(0.07, 0.06, 0.05, 1)
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="default" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(120, 320)
+
+[node name="from_entry" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(120, 320)
+
+[node name="from_hollow" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(1400, 320)
+
+[node name="Geometry" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorLeft" type="CollisionShape2D" parent="Geometry"]
+position = Vector2(180, 384)
+shape = SubResource("RectangleShape2D_floor_left")
+
+[node name="FloorLeftVisual" type="ColorRect" parent="Geometry"]
+offset_left = 0.0
+offset_top = 360.0
+offset_right = 360.0
+offset_bottom = 408.0
+color = Color(0.18, 0.14, 0.12, 1)
+
+[node name="FloorRight" type="CollisionShape2D" parent="Geometry"]
+position = Vector2(1340, 384)
+shape = SubResource("RectangleShape2D_floor_right")
+
+[node name="FloorRightVisual" type="ColorRect" parent="Geometry"]
+offset_left = 1160.0
+offset_top = 360.0
+offset_right = 1520.0
+offset_bottom = 408.0
+color = Color(0.18, 0.14, 0.12, 1)
+
+[node name="SecretTop" type="CollisionShape2D" parent="Geometry"]
+position = Vector2(760, 100)
+shape = SubResource("RectangleShape2D_secret_top")
+
+[node name="SecretTopVisual" type="ColorRect" parent="Geometry"]
+offset_left = 650.0
+offset_top = 88.0
+offset_right = 870.0
+offset_bottom = 112.0
+color = Color(0.22, 0.17, 0.14, 1)
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Checkpoint" parent="Props" instance=ExtResource("6_checkpoint")]
+position = Vector2(240, 336)
+spawn_id = &"canopy_bench"
+
+[node name="Vine1" parent="Props" instance=ExtResource("4_vine")]
+position = Vector2(480, 160)
+vine_length = 144.0
+
+[node name="CrumbleMid" parent="Props" instance=ExtResource("3_crumble")]
+position = Vector2(740, 330)
+
+[node name="Vine2" parent="Props" instance=ExtResource("4_vine")]
+position = Vector2(980, 160)
+vine_length = 144.0
+
+[node name="OrbMagnetCharm" parent="Props" instance=ExtResource("5_charm")]
+position = Vector2(700, 56)
+charm_id = &"orb_magnet"
+pickup_id = "charm_orb_magnet"
+display_name = "Moss Magnet"
+description = "Pulls Moss Orbs toward you from afar."
+
+[node name="EmberDashCharm" parent="Props" instance=ExtResource("5_charm")]
+position = Vector2(820, 56)
+charm_id = &"ember_dash"
+pickup_id = "charm_ember_dash"
+display_name = "Ember Dash"
+description = "Dash leaves a searing trail that burns enemies."
+
+[node name="Doors" type="Node2D" parent="."]
+
+[node name="ToEntry" parent="Doors" instance=ExtResource("2_door")]
+position = Vector2(40, 312)
+target_room = "res://scenes/rooms/room_09_ashen_canopy_entry.tscn"
+target_spawn_id = &"from_bridge"
+
+[node name="ToHollow" parent="Doors" instance=ExtResource("2_door")]
+position = Vector2(1480, 312)
+target_room = "res://scenes/rooms/room_11_ashen_canopy_hollow.tscn"
+target_spawn_id = &"from_bridge"

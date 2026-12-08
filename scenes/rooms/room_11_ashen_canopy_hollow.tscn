@@ -1,0 +1,114 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/props/RoomDoor.tscn" id="2_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/CrumblingPlatform.tscn" id="3_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/props/VineSwing.tscn" id="4_vine"]
+[ext_resource type="PackedScene" path="res://scenes/props/CharmPickup.tscn" id="5_charm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor_left"]
+size = Vector2(360, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor_right"]
+size = Vector2(360, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_secret_nook"]
+size = Vector2(180, 24)
+
+[node name="Room11AshenCanopyHollow" type="Node2D"]
+script = ExtResource("1_room")
+room_id = &"ashen_canopy_03"
+area_name = "ASHEN CANOPY"
+subarea_name = "CHARRED HOLLOW"
+map_coords = Vector2i(4, -2)
+camera_limit_left = 0
+camera_limit_top = -240
+camera_limit_right = 1440
+camera_limit_bottom = 540
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -10
+offset_left = -200.0
+offset_top = -400.0
+offset_right = 1640.0
+offset_bottom = 700.0
+color = Color(0.06, 0.05, 0.05, 1)
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="default" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(120, 320)
+
+[node name="from_bridge" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(120, 320)
+
+[node name="from_warden" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(1320, 320)
+
+[node name="Geometry" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorLeft" type="CollisionShape2D" parent="Geometry"]
+position = Vector2(180, 384)
+shape = SubResource("RectangleShape2D_floor_left")
+
+[node name="FloorLeftVisual" type="ColorRect" parent="Geometry"]
+offset_left = 0.0
+offset_top = 360.0
+offset_right = 360.0
+offset_bottom = 408.0
+color = Color(0.18, 0.14, 0.12, 1)
+
+[node name="FloorRight" type="CollisionShape2D" parent="Geometry"]
+position = Vector2(1260, 384)
+shape = SubResource("RectangleShape2D_floor_right")
+
+[node name="FloorRightVisual" type="ColorRect" parent="Geometry"]
+offset_left = 1080.0
+offset_top = 360.0
+offset_right = 1440.0
+offset_bottom = 408.0
+color = Color(0.18, 0.14, 0.12, 1)
+
+[node name="SecretNook" type="CollisionShape2D" parent="Geometry"]
+position = Vector2(220, 140)
+shape = SubResource("RectangleShape2D_secret_nook")
+
+[node name="SecretNookVisual" type="ColorRect" parent="Geometry"]
+offset_left = 130.0
+offset_top = 128.0
+offset_right = 310.0
+offset_bottom = 152.0
+color = Color(0.22, 0.17, 0.14, 1)
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="Crumble1" parent="Props" instance=ExtResource("3_crumble")]
+position = Vector2(470, 320)
+
+[node name="Crumble2" parent="Props" instance=ExtResource("3_crumble")]
+position = Vector2(680, 260)
+
+[node name="Vine1" parent="Props" instance=ExtResource("4_vine")]
+position = Vector2(920, 120)
+vine_length = 144.0
+
+[node name="IronShellCharm" parent="Props" instance=ExtResource("5_charm")]
+position = Vector2(220, 96)
+charm_id = &"iron_shell"
+pickup_id = "charm_iron_shell"
+display_name = "Ironbark Shell"
+description = "Grants +1 Max Health while equipped."
+
+[node name="Doors" type="Node2D" parent="."]
+
+[node name="ToBridge" parent="Doors" instance=ExtResource("2_door")]
+position = Vector2(40, 312)
+target_room = "res://scenes/rooms/room_10_ashen_canopy_bridge.tscn"
+target_spawn_id = &"from_hollow"
+
+[node name="ToWarden" parent="Doors" instance=ExtResource("2_door")]
+position = Vector2(1400, 312)
+target_room = "res://scenes/rooms/room_12_cinder_warden_arena.tscn"
+target_spawn_id = &"from_hollow"

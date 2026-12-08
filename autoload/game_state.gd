@@ -6,7 +6,8 @@ extends Node
 ## active checkpoint, and arbitrary world progression flags.
 
 const MAX_EMBER_SHARDS: int = 4
-const TOTAL_WORLD_ROOMS: int = 8
+const MAX_EQUIPPED_CHARMS: int = 2
+const TOTAL_WORLD_ROOMS: int = 12
 const WORLD_ROOM_IDS: Array[String] = [
 	"mosswake_yards_01",
 	"mosswake_yards_02",
@@ -16,6 +17,10 @@ const WORLD_ROOM_IDS: Array[String] = [
 	"rust_foundry_01",
 	"mycelium_cistern_01",
 	"ember_belfry_01",
+	"ashen_canopy_01",
+	"ashen_canopy_02",
+	"ashen_canopy_03",
+	"ashen_canopy_04",
 ]
 const DEFAULT_MAX_HP: int = 5
 const DEFAULT_MAX_ENERGY: float = 100.0
@@ -30,6 +35,11 @@ const ABILITY_WALL_CLING: StringName = &"wall_cling"
 const UPGRADE_BLADE_FORGING: StringName = &"blade_forging"
 const UPGRADE_MOSS_VEIN: StringName = &"moss_vein"
 const UPGRADE_STILL_MIND: StringName = &"still_mind"
+
+const CHARM_LONG_BLADE: StringName = &"long_blade"
+const CHARM_ORB_MAGNET: StringName = &"orb_magnet"
+const CHARM_EMBER_DASH: StringName = &"ember_dash"
+const CHARM_IRON_SHELL: StringName = &"iron_shell"
 
 @export_group("Energy & Regen")
 ## Maximum special-skill energy pool.
@@ -62,6 +72,16 @@ var death_count: int = 0
 
 ## Permanent shop upgrades purchased by the player.
 var purchased_upgrades: Array[String] = []
+
+## Unlocked Charm IDs collected in secret rooms.
+var unlocked_charms: Array[String] = []
+
+## Currently equipped Charm IDs (max MAX_EQUIPPED_CHARMS = 2).
+var equipped_charms: Array[String] = []
+
+## Whether Challenge Mode (unlocked by defeating Boss #2 Cinder Warden) is available/active.
+var challenge_mode_unlocked: bool = false
+var challenge_mode_active: bool = false
 
 ## Unique world pickup IDs already collected so items do not respawn.
 var collected_items: Array[String] = []
@@ -525,3 +545,58 @@ func from_dict(data: Dictionary) -> void:
 				visited_rooms[String(room_key)] = (raw_entry as Dictionary).duplicate(true)
 
 	play_time_seconds = maxf(float(data.get("play_time_seconds", 0.0)), 0.0)
+
+
+func unlock_charm(charm_id: StringName) -> void:
+	var key: String = String(charm_id)
+	if not unlocked_charms.has(key):
+		unlocked_charms.append(key)
+		EventBus.charm_unlocked.emit(charm_id)
+
+
+func has_charm(charm_id: StringName) -> bool:
+	return unlocked_charms.has(String(charm_id))
+
+
+func is_charm_equipped(charm_id: StringName) -> bool:
+	return equipped_charms.has(String(charm_id))
+
+
+func equip_charm(charm_id: StringName) -> bool:
+	var key: String = String(charm_id)
+	if not unlocked_charms.has(key):
+		return false
+	if equipped_charms.has(key):
+		return true
+	if equipped_charms.size() >= MAX_EQUIPPED_CHARMS:
+		return false
+	equipped_charms.append(key)
+	_apply_charm_stat_bonuses()
+	EventBus.equipped_charms_changed.emit(equipped_charms.duplicate())
+	return true
+
+
+func unequip_charm(charm_id: StringName) -> bool:
+	var key: String = String(charm_id)
+	if not equipped_charms.has(key):
+		return false
+	equipped_charms.erase(key)
+	_apply_charm_stat_bonuses()
+	EventBus.equipped_charms_changed.emit(equipped_charms.duplicate())
+	return true
+
+
+func toggle_charm(charm_id: StringName) -> bool:
+	if is_charm_equipped(charm_id):
+		return unequip_charm(charm_id)
+	return equip_charm(charm_id)
+
+
+func _apply_charm_stat_bonuses() -> void:
+	var bonus_hp: int = 1 if is_charm_equipped(CHARM_IRON_SHELL) else 0
+	var upgrade_hp: int = 1 if purchased_upgrades.has(String(UPGRADE_MOSS_VEIN)) else 0
+	var target_max: int = DEFAULT_MAX_HP + ember_shards + upgrade_hp + bonus_hp
+	if max_hp != target_max:
+		max_hp = target_max
+		current_hp = mini(current_hp, max_hp)
+		EventBus.player_health_changed.emit(current_hp, max_hp)
