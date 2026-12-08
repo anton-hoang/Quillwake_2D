@@ -1,5 +1,5 @@
 class_name CraneYardArena
-extends Room
+extends "res://scripts/systems/room.gd"
 ## Dynamic Boss #2 Arena ("CraneYardArena.tscn") for The Gantry Warden.
 ##
 ## Manages entrance/exit ArenaDoors (both close on boss_started and open on
@@ -26,19 +26,19 @@ var current_arena_phase: int = 1
 var _pit_cooldown: float = 0.0
 var _zoom_tween: Tween = null
 
-@onready var _boss: GantryWarden = get_node_or_null(boss_path) as GantryWarden
+@onready var _boss: Node = get_node_or_null(boss_path)
 @onready var _west_door: ArenaDoor = $Props/BossArena/WestArenaDoor
 @onready var _east_door: ArenaDoor = $Props/BossArena/EastArenaDoor
-@onready var _wood_platforms: Array[CrumblingPlatform] = [
+@onready var _wood_platforms: Array = [
 	$Props/RottingWoodPlatform1 as CrumblingPlatform,
 	$Props/RottingWoodPlatform2 as CrumblingPlatform,
 ]
-@onready var _overhead_lights: Array[LightFlicker] = [
+@onready var _overhead_lights: Array = [
 	$Props/OverheadLightLeft/LightFlicker as LightFlicker,
 	$Props/OverheadLightCenter/LightFlicker as LightFlicker,
 	$Props/OverheadLightRight/LightFlicker as LightFlicker,
 ]
-@onready var _vent_particles: Array[CPUParticles2D] = [
+@onready var _vent_particles: Array = [
 	$Props/FloorVent1/SteamEmitter as CPUParticles2D,
 	$Props/FloorVent2/SteamEmitter as CPUParticles2D,
 	$Props/FloorVent3/SteamEmitter as CPUParticles2D,
@@ -127,7 +127,8 @@ func apply_arena_phase(phase: int) -> void:
 
 	for emitter: CPUParticles2D in _vent_particles:
 		if emitter != null:
-			emitter.amount_ratio = 1.0 if target_phase >= 2 else 0.35
+			emitter.amount = 20 if target_phase >= 2 else 6
+			emitter.speed_scale = 1.35 if target_phase >= 2 else 0.85
 			emitter.emitting = true
 
 	# Center floor collapse & pit hazard (Phase 3)

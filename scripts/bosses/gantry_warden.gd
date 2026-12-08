@@ -282,7 +282,8 @@ func _begin_combat_after_intro() -> void:
 	_play_anim(&"idle")
 	EventBus.boss_started.emit(boss_id, boss_display_name, max_health)
 	EventBus.boss_health_changed.emit(boss_id, health, max_health)
-	EventBus.boss_phase_ticks_changed.emit(boss_id, [data.phase2_hp_ratio, data.phase3_hp_ratio])
+	var phase_ticks: Array[float] = [data.phase2_hp_ratio, data.phase3_hp_ratio]
+	EventBus.boss_phase_ticks_changed.emit(boss_id, phase_ticks)
 
 
 func take_damage(amount: int, knockback: Vector2 = Vector2.ZERO, source_position: Vector2 = Vector2.ZERO) -> void:
@@ -393,9 +394,12 @@ func _select_and_start_next_attack() -> void:
 		candidates.append({"type": AttackType.SPARK_RAIL, "weight": data.weight_spark_rail})
 
 	if _consecutive_attack_count >= 2:
-		candidates = candidates.filter(func(entry: Dictionary) -> bool:
-			return int(entry["type"]) != _last_attack
-		)
+		var filtered: Array[Dictionary] = []
+		for entry: Dictionary in candidates:
+			if int(entry["type"]) != _last_attack:
+				filtered.append(entry)
+		if not filtered.is_empty():
+			candidates = filtered
 
 	var total_weight: float = 0.0
 	for entry: Dictionary in candidates:
@@ -1135,8 +1139,7 @@ func _update_hook_chain() -> void:
 
 
 func _play_telegraph_cue(marker_color: Color) -> void:
-	play_one_shot_sfx(telegraph_sfx, -2.0, 0.05)
-	_show_telegraph_marker(marker_color)
+	play_telegraph(0.32, marker_color)
 
 
 func _is_attack_state(s: BossState) -> bool:
@@ -1190,10 +1193,12 @@ func _register_debug_hazard(node: Node2D, size: Vector2, active: bool, duration:
 
 func _prune_debug_hazards() -> void:
 	var now: float = Time.get_ticks_msec() / 1000.0
-	_active_debug_hazards = _active_debug_hazards.filter(func(entry: Dictionary) -> bool:
+	var kept: Array[Dictionary] = []
+	for entry: Dictionary in _active_debug_hazards:
 		var n: Variant = entry.get("node")
-		return n != null and is_instance_valid(n) and float(entry.get("expires", 0.0)) > now
-	)
+		if n != null and is_instance_valid(n) and float(entry.get("expires", 0.0)) > now:
+			kept.append(entry)
+	_active_debug_hazards = kept
 
 
 ## Returns live state/cooldown info for the F11 debug overlay.

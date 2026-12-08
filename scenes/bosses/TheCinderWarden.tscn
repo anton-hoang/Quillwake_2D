@@ -1,52 +1,94 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/bosses/cinder_warden.gd" id="1_warden"]
 [ext_resource type="SpriteFrames" path="res://resources/CinderWardenSpriteFrames.tres" id="2_frames"]
 [ext_resource type="Material" path="res://resources/SpriteOutline.tres" id="3_outline"]
 [ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="4_light_tex"]
 [ext_resource type="Script" path="res://scripts/systems/light_flicker.gd" id="5_flicker"]
+[ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="6_contact"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(30, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
+size = Vector2(36, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
 size = Vector2(26, 48)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
-size = Vector2(32, 44)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_halberd"]
+size = Vector2(44, 44)
 
 [node name="TheCinderWarden" type="CharacterBody2D"]
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1_warden")
+max_health = 28
+boss_immune = true
+death_particle_color = Color(1, 0.56, 0.16, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -24)
+position = Vector2(0, -28)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
 texture_filter = 1
 material = ExtResource("3_outline")
-position = Vector2(0, -32)
+position = Vector2(0, -44)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"
 
-[node name="EmberAuraParticles" type="CPUParticles2D" parent="."]
+[node name="HalberdHitbox" type="Area2D" parent="Visual"]
+position = Vector2(28, -26)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("6_contact")
+damage = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/HalberdHitbox"]
+shape = SubResource("RectangleShape2D_halberd")
+disabled = true
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_hurtbox")
+
+[node name="ContactDamageArea" type="Area2D" parent="."]
 position = Vector2(0, -24)
-amount = 18
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("6_contact")
+damage = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactDamageArea"]
+shape = SubResource("RectangleShape2D_contact")
+disabled = true
+
+[node name="EmberAuraParticles" type="CPUParticles2D" parent="."]
+position = Vector2(0, -30)
+amount = 20
 lifetime = 0.9
 randomness = 0.5
 emission_shape = 3
-emission_rect_extents = Vector2(14, 18)
+emission_rect_extents = Vector2(18, 22)
 direction = Vector2(0, -1)
 spread = 35.0
 gravity = Vector2(0, -24)
 initial_velocity_min = 12.0
-initial_velocity_max = 32.0
+initial_velocity_max = 34.0
 scale_amount_min = 1.5
 scale_amount_max = 3.0
-color = Color(1, 0.58, 0.18, 0.85)
+color = Color(1, 0.56, 0.16, 0.85)
 
 [node name="BurstParticles" type="CPUParticles2D" parent="."]
-position = Vector2(0, -24)
+position = Vector2(0, -28)
 emitting = false
 amount = 28
 lifetime = 0.45
@@ -62,18 +104,10 @@ scale_amount_max = 4.0
 color = Color(1, 0.78, 0.25, 1)
 
 [node name="CoreLight" type="PointLight2D" parent="."]
-position = Vector2(0, -26)
+position = Vector2(0, -32)
 color = Color(1, 0.55, 0.2, 1)
-energy = 0.9
+energy = 0.92
 texture = ExtResource("4_light_tex")
-texture_scale = 1.3
+texture_scale = 1.4
 script = ExtResource("5_flicker")
-base_energy = 0.9
-
-[node name="Hitbox" type="Area2D" parent="."]
-position = Vector2(0, -22)
-collision_layer = 16
-collision_mask = 2
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
-shape = SubResource("RectangleShape2D_hitbox")
+base_energy = 0.92

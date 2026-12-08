@@ -77,7 +77,7 @@ func _collapse() -> void:
 		tween.tween_property(_visual, "position:y", _base_visual_pos.y + 18.0, 0.22)
 		tween.tween_property(_visual, "modulate:a", 0.0, 0.22)
 	if Juice != null:
-		Juice.camera_shake(2.0, 0.12)
+		Juice.screen_shake(2.0, 0.12)
 
 
 func _respawn() -> void:

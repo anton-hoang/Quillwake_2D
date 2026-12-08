@@ -5,7 +5,7 @@ extends CanvasLayer
 
 @export var boss_path: NodePath = NodePath("../Props/BossArena/GantryWarden")
 
-var _boss: GantryWarden = null
+var _boss: Node = null
 var _status_label: Label = null
 var _heal_btn: Button = null
 
@@ -13,7 +13,7 @@ var _heal_btn: Button = null
 func _ready() -> void:
 	layer = 45
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_boss = get_node_or_null(boss_path) as GantryWarden
+	_boss = get_node_or_null(boss_path)
 	_build_ui()
 
 
@@ -21,11 +21,11 @@ func _process(_delta: float) -> void:
 	if _status_label == null:
 		return
 	if _boss == null or not is_instance_valid(_boss):
-		_boss = get_node_or_null(boss_path) as GantryWarden
-	if _boss == null or not is_instance_valid(_boss):
+		_boss = get_node_or_null(boss_path)
+	if _boss == null or not is_instance_valid(_boss) or not _boss.has_method(&"get_debug_info"):
 		_status_label.text = "BOSS TEST HUD\nState: DEFEATED / NONE"
 		return
-	var info: Dictionary = _boss.get_debug_info()
+	var info: Dictionary = _boss.call(&"get_debug_info") as Dictionary
 	_status_label.text = (
 		"BOSS TEST HUD\n"
 		+ "State: %s\n"
@@ -70,8 +70,8 @@ func _build_ui() -> void:
 		p_btn.text = "P%d" % p
 		p_btn.add_theme_font_size_override(&"font_size", 8)
 		p_btn.pressed.connect(func() -> void:
-			if _boss != null and is_instance_valid(_boss):
-				_boss.debug_jump_to_phase(p)
+			if _boss != null and is_instance_valid(_boss) and _boss.has_method(&"debug_jump_to_phase"):
+				_boss.call(&"debug_jump_to_phase", p)
 		)
 		p_row.add_child(p_btn)
 

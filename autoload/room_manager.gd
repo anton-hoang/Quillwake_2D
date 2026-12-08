@@ -100,6 +100,7 @@ func change_room(
 ## Restores full HP, restores minimum energy floor, and transitions back to the active checkpoint.
 func respawn_at_checkpoint(fade_duration: float = 0.45) -> void:
 	GameState.current_hp = GameState.max_hp
+	GameState.current_hp_exact = float(GameState.max_hp)
 	GameState.energy = maxf(GameState.energy, GameState.DEFAULT_STARTING_ENERGY)
 	EventBus.player_health_changed.emit(GameState.current_hp, GameState.max_hp)
 	EventBus.player_energy_changed.emit(GameState.energy, GameState.max_energy)

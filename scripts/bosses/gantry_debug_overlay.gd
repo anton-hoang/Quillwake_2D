@@ -8,7 +8,7 @@ extends Node2D
 @export var toggle_key: Key = KEY_F11
 
 var active: bool = false
-var _warden: GantryWarden = null
+var _warden: Node = null
 var _hud_layer: CanvasLayer = null
 var _info_label: Label = null
 
@@ -16,7 +16,7 @@ var _info_label: Label = null
 func _ready() -> void:
 	z_index = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_warden = get_parent() as GantryWarden
+	_warden = get_parent()
 	_build_hud_label()
 	_set_overlay_active(false)
 
@@ -33,15 +33,15 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if active and _warden != null and is_instance_valid(_warden):
+	if active and _warden != null and is_instance_valid(_warden) and _warden.has_method(&"debug_jump_to_phase"):
 		if key_event.keycode == KEY_1:
-			_warden.debug_jump_to_phase(1)
+			_warden.call(&"debug_jump_to_phase", 1)
 			get_viewport().set_input_as_handled()
 		elif key_event.keycode == KEY_2:
-			_warden.debug_jump_to_phase(2)
+			_warden.call(&"debug_jump_to_phase", 2)
 			get_viewport().set_input_as_handled()
 		elif key_event.keycode == KEY_3:
-			_warden.debug_jump_to_phase(3)
+			_warden.call(&"debug_jump_to_phase", 3)
 			get_viewport().set_input_as_handled()
 
 
@@ -49,8 +49,8 @@ func _process(_delta: float) -> void:
 	if not active or _warden == null or not is_instance_valid(_warden):
 		return
 	queue_redraw()
-	if _info_label != null:
-		var info: Dictionary = _warden.get_debug_info()
+	if _info_label != null and _warden.has_method(&"get_debug_info"):
+		var info: Dictionary = _warden.call(&"get_debug_info") as Dictionary
 		_info_label.text = (
 			"[F11] GANTRY DEBUG\n"
 			+ "State: %s | Phase: %d | HP: %d/%d\n"
@@ -70,9 +70,9 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if not active or _warden == null or not is_instance_valid(_warden):
+	if not active or _warden == null or not is_instance_valid(_warden) or not _warden.has_method(&"get_debug_boxes"):
 		return
-	var boxes: Array[Dictionary] = _warden.get_debug_boxes()
+	var boxes: Array = _warden.call(&"get_debug_boxes") as Array
 	for entry: Dictionary in boxes:
 		var world_rect: Rect2 = entry.get("rect", Rect2())
 		var local_rect := Rect2(to_local(world_rect.position), world_rect.size)

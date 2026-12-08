@@ -126,6 +126,7 @@ damage = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Visual/Torso/TorsoContactHitbox"]
 shape = SubResource("RectangleShape2D_torso_contact")
+disabled = true
 
 [node name="Core" type="Node2D" parent="Visual"]
 position = Vector2(-4, -42)
