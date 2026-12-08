@@ -95,7 +95,7 @@ var _sfx_victory_stinger: AudioStream = null
 @onready var _visual: Node2D = $Visual
 @onready var _torso: Node2D = $Visual/Torso
 @onready var _head: Node2D = $Visual/Head
-@onready var _head_lamp: ColorRect = $Visual/Head/HeadLamp
+@onready var _head_lamp: CanvasItem = $Visual/Head/HeadLamp
 @onready var _head_light: PointLight2D = $Visual/Head/HeadLight
 @onready var _claw_arm: Node2D = $Visual/ClawArm
 @onready var _claw_hitbox: Area2D = $Visual/ClawArm/ClawHitbox
@@ -103,11 +103,11 @@ var _sfx_victory_stinger: AudioStream = null
 @onready var _hook_arm: Node2D = $Visual/HookArm
 @onready var _hook_chain: Line2D = $Visual/HookArm/HookChain
 @onready var _hook_head: Node2D = $Visual/HookArm/HookHead
-@onready var _hook_rect: ColorRect = $Visual/HookArm/HookHead/HookRect
+@onready var _hook_rect: CanvasItem = $Visual/HookArm/HookHead/HookSprite
 @onready var _hook_hitbox: Area2D = $Visual/HookArm/HookHead/HookHitbox
 @onready var _hook_hitbox_shape: CollisionShape2D = $Visual/HookArm/HookHead/HookHitbox/CollisionShape2D
 @onready var _core: Node2D = $Visual/Core
-@onready var _core_rect: ColorRect = $Visual/Core/CoreRect
+@onready var _core_rect: CanvasItem = $Visual/Core/CoreSprite
 @onready var _core_light: PointLight2D = $Visual/Core/CoreLight
 @onready var _core_hurtbox_shape: CollisionShape2D = $Visual/Core/CoreHurtbox/CollisionShape2D
 @onready var _steam_particles: CPUParticles2D = $SteamParticles
@@ -448,7 +448,7 @@ func _start_hook_sweep(is_combo: bool) -> void:
 	if _hook_chain != null:
 		_hook_chain.default_color = Color(1.0, 0.92, 0.55, 1.0)
 	if _hook_rect != null:
-		_hook_rect.color = Color(1.0, 0.85, 0.3, 1.0)
+		_hook_rect.modulate = Color(1.0, 0.9, 0.45, 1.0)
 	# Wind back hook
 	var tw := create_tween()
 	tw.tween_property(_hook_head, "position", Vector2(24.0, _hook_target_y - _hook_arm.position.y), tele * 0.8)
@@ -477,7 +477,7 @@ func _step_hook_sweep(is_combo: bool) -> bool:
 		if _hook_chain != null:
 			_hook_chain.default_color = Color(0.58, 0.44, 0.3, 1.0)
 		if _hook_rect != null:
-			_hook_rect.color = Color(0.68, 0.42, 0.2, 1.0)
+			_hook_rect.modulate = Color.WHITE
 		if not is_combo:
 			_enter_idle()
 		return true
@@ -816,7 +816,7 @@ func _start_root_burst() -> void:
 	_state_timer = data.get_root_telegraph(current_phase)
 	_play_telegraph_cue(Color(0.55, 0.98, 0.48, 1.0))
 	if _core_rect != null:
-		_core_rect.color = Color(0.65, 1.0, 0.55, 1.0)
+		_core_rect.modulate = Color(0.65, 1.0, 0.55, 1.0)
 
 
 func _process_root_burst(_delta: float) -> void:
@@ -1081,7 +1081,7 @@ func _set_core_exposed(exposed: bool) -> void:
 	if _core_hurtbox_shape != null:
 		_core_hurtbox_shape.set_deferred(&"disabled", not exposed)
 	if _core_rect != null:
-		_core_rect.color = Color(1.0, 0.85, 0.25, 1.0) if exposed else Color(0.45, 0.24, 0.12, 1.0)
+		_core_rect.modulate = Color(1.3, 1.15, 0.65, 1.0) if exposed else Color(0.55, 0.38, 0.28, 0.65)
 	if _core_light != null:
 		_core_light.energy = 1.35 if exposed else 0.35
 
@@ -1091,14 +1091,14 @@ func _set_head_lamp_mode(mode: StringName) -> void:
 		return
 	match mode:
 		&"off":
-			_head_lamp.color = Color(0.2, 0.16, 0.14, 1.0)
+			_head_lamp.modulate = Color(0.35, 0.3, 0.28, 0.9)
 			_head_light.energy = 0.0
 		&"blue":
-			_head_lamp.color = Color(0.25, 0.78, 1.0, 1.0)
+			_head_lamp.modulate = Color(0.25, 0.82, 1.2, 1.0)
 			_head_light.color = Color(0.3, 0.8, 1.0, 1.0)
 			_head_light.energy = 1.35
 		_:
-			_head_lamp.color = Color(1.0, 0.82, 0.28, 1.0)
+			_head_lamp.modulate = Color(1.15, 0.95, 0.45, 1.0)
 			_head_light.color = Color(1.0, 0.82, 0.3, 1.0)
 			_head_light.energy = 1.1
 
@@ -1126,7 +1126,7 @@ func _reset_arm_positions() -> void:
 	if _hook_chain != null:
 		_hook_chain.default_color = Color(0.58, 0.44, 0.3, 1.0)
 	if _hook_rect != null:
-		_hook_rect.color = Color(0.68, 0.42, 0.2, 1.0)
+		_hook_rect.modulate = Color.WHITE
 
 
 func _update_hook_chain() -> void:

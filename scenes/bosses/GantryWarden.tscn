@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/bosses/gantry_warden.gd" id="1_warden"]
 [ext_resource type="Resource" path="res://resources/GantryWardenData.tres" id="2_data"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="4_contact_hitbox"]
 [ext_resource type="Texture2D" path="res://resources/SoftLightTexture.tres" id="5_light_tex"]
 [ext_resource type="Script" path="res://scripts/bosses/gantry_debug_overlay.gd" id="6_debug_overlay"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_gantry_warden_parts_sheet.png" id="7_parts_sheet"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(54, 74)
@@ -28,6 +29,42 @@ size = Vector2(24, 24)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_torso_contact"]
 size = Vector2(48, 48)
 
+[sub_resource type="AtlasTexture" id="Atlas_torso"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(1, 1, 128, 128)
+
+[sub_resource type="AtlasTexture" id="Atlas_head"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(131, 1, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_claw_upper"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(1, 133, 96, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_claw_forearm"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(99, 133, 96, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_claw_hand_open"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(197, 1, 80, 80)
+
+[sub_resource type="AtlasTexture" id="Atlas_hook_arm"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(197, 133, 96, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_hook"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(131, 67, 48, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_core_gem"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(361, 1, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_chain_link"]
+atlas = ExtResource("7_parts_sheet")
+region = Rect2(361, 35, 16, 16)
+
 [node name="GantryWarden" type="CharacterBody2D"]
 collision_layer = 4
 collision_mask = 1
@@ -45,46 +82,31 @@ position = Vector2(0, -37)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Visual" type="Node2D" parent="."]
+texture_filter = 1
 
 [node name="LegsFrame" type="Node2D" parent="Visual"]
 
 [node name="LegLeft" type="ColorRect" parent="Visual/LegsFrame"]
-offset_left = -24.0
-offset_top = -22.0
+offset_left = -22.0
+offset_top = -18.0
 offset_right = -10.0
 offset_bottom = 0.0
-color = Color(0.24, 0.18, 0.16, 1)
+color = Color(0.2, 0.13, 0.11, 1)
 
 [node name="LegRight" type="ColorRect" parent="Visual/LegsFrame"]
 offset_left = 10.0
-offset_top = -22.0
-offset_right = 24.0
+offset_top = -18.0
+offset_right = 22.0
 offset_bottom = 0.0
-color = Color(0.2, 0.15, 0.13, 1)
+color = Color(0.16, 0.1, 0.09, 1)
 
 [node name="Torso" type="Node2D" parent="Visual"]
 position = Vector2(0, -44)
 
-[node name="ChassisDark" type="ColorRect" parent="Visual/Torso"]
-offset_left = -28.0
-offset_top = -24.0
-offset_right = 28.0
-offset_bottom = 26.0
-color = Color(0.26, 0.18, 0.15, 1)
-
-[node name="RustPlate" type="ColorRect" parent="Visual/Torso"]
-offset_left = -24.0
-offset_top = -20.0
-offset_right = 24.0
-offset_bottom = 20.0
-color = Color(0.42, 0.25, 0.18, 1)
-
-[node name="HazardStripe" type="ColorRect" parent="Visual/Torso"]
-offset_left = -24.0
-offset_top = 12.0
-offset_right = 24.0
-offset_bottom = 18.0
-color = Color(0.82, 0.56, 0.18, 1)
+[node name="TorsoSprite" type="Sprite2D" parent="Visual/Torso"]
+texture_filter = 1
+scale = Vector2(0.55, 0.55)
+texture = SubResource("Atlas_torso")
 
 [node name="TorsoHurtbox" type="Area2D" parent="Visual/Torso"]
 collision_layer = 4
@@ -106,21 +128,12 @@ damage = 1
 shape = SubResource("RectangleShape2D_torso_contact")
 
 [node name="Core" type="Node2D" parent="Visual"]
-position = Vector2(0, -42)
+position = Vector2(-4, -42)
 
-[node name="CoreHousing" type="ColorRect" parent="Visual/Core"]
-offset_left = -12.0
-offset_top = -12.0
-offset_right = 12.0
-offset_bottom = 12.0
-color = Color(0.14, 0.11, 0.1, 1)
-
-[node name="CoreRect" type="ColorRect" parent="Visual/Core"]
-offset_left = -8.0
-offset_top = -8.0
-offset_right = 8.0
-offset_bottom = 8.0
-color = Color(0.45, 0.24, 0.12, 1)
+[node name="CoreSprite" type="Sprite2D" parent="Visual/Core"]
+texture_filter = 1
+scale = Vector2(0.55, 0.55)
+texture = SubResource("Atlas_core_gem")
 
 [node name="CoreLight" type="PointLight2D" parent="Visual/Core"]
 color = Color(1, 0.78, 0.24, 1)
@@ -141,24 +154,21 @@ shape = SubResource("RectangleShape2D_core")
 disabled = true
 
 [node name="Head" type="Node2D" parent="Visual"]
-position = Vector2(0, -74)
+position = Vector2(-2, -74)
 
-[node name="CabRect" type="ColorRect" parent="Visual/Head"]
-offset_left = -18.0
-offset_top = -12.0
-offset_right = 18.0
-offset_bottom = 10.0
-color = Color(0.32, 0.21, 0.16, 1)
+[node name="HeadSprite" type="Sprite2D" parent="Visual/Head"]
+texture_filter = 1
+scale = Vector2(0.55, 0.55)
+texture = SubResource("Atlas_head")
 
-[node name="HeadLamp" type="ColorRect" parent="Visual/Head"]
-offset_left = -14.0
-offset_top = -4.0
-offset_right = -2.0
-offset_bottom = 4.0
-color = Color(0.2, 0.16, 0.14, 1)
+[node name="HeadLamp" type="Sprite2D" parent="Visual/Head"]
+texture_filter = 1
+position = Vector2(-12, 4)
+scale = Vector2(0.25, 0.25)
+texture = SubResource("Atlas_core_gem")
 
 [node name="HeadLight" type="PointLight2D" parent="Visual/Head"]
-position = Vector2(-8, 0)
+position = Vector2(-12, 4)
 color = Color(1, 0.82, 0.3, 1)
 energy = 0.0
 texture = ExtResource("5_light_tex")
@@ -177,19 +187,24 @@ shape = SubResource("RectangleShape2D_head_hurt")
 [node name="ClawArm" type="Node2D" parent="Visual"]
 position = Vector2(-34, -52)
 
-[node name="UpperBeam" type="ColorRect" parent="Visual/ClawArm"]
-offset_left = -18.0
-offset_top = -6.0
-offset_right = 8.0
-offset_bottom = 6.0
-color = Color(0.35, 0.24, 0.18, 1)
+[node name="UpperSprite" type="Sprite2D" parent="Visual/ClawArm"]
+texture_filter = 1
+position = Vector2(10, -4)
+scale = Vector2(0.45, 0.45)
+texture = SubResource("Atlas_claw_upper")
 
-[node name="ClawBlock" type="ColorRect" parent="Visual/ClawArm"]
-offset_left = -28.0
-offset_top = -8.0
-offset_right = -4.0
-offset_bottom = 16.0
-color = Color(0.5, 0.31, 0.2, 1)
+[node name="ForearmSprite" type="Sprite2D" parent="Visual/ClawArm"]
+texture_filter = 1
+position = Vector2(-12, 4)
+rotation = -0.35
+scale = Vector2(0.45, 0.45)
+texture = SubResource("Atlas_claw_forearm")
+
+[node name="HandSprite" type="Sprite2D" parent="Visual/ClawArm"]
+texture_filter = 1
+position = Vector2(-28, 10)
+scale = Vector2(0.48, 0.48)
+texture = SubResource("Atlas_claw_hand_open")
 
 [node name="ClawHurtbox" type="Area2D" parent="Visual/ClawArm"]
 position = Vector2(-14, 4)
@@ -216,27 +231,26 @@ disabled = true
 [node name="HookArm" type="Node2D" parent="Visual"]
 position = Vector2(22, -62)
 
-[node name="WinchBase" type="ColorRect" parent="Visual/HookArm"]
-offset_left = -8.0
-offset_top = -8.0
-offset_right = 14.0
-offset_bottom = 8.0
-color = Color(0.28, 0.22, 0.19, 1)
+[node name="WinchSprite" type="Sprite2D" parent="Visual/HookArm"]
+texture_filter = 1
+position = Vector2(4, 0)
+scale = Vector2(0.45, 0.45)
+texture = SubResource("Atlas_hook_arm")
 
 [node name="HookChain" type="Line2D" parent="Visual/HookArm"]
+texture_repeat = 2
 points = PackedVector2Array(0, 0, 0, 26)
-width = 3.0
-default_color = Color(0.58, 0.44, 0.3, 1)
+width = 8.0
+texture = SubResource("Atlas_chain_link")
+texture_mode = 1
 
 [node name="HookHead" type="Node2D" parent="Visual/HookArm"]
 position = Vector2(0, 26)
 
-[node name="HookRect" type="ColorRect" parent="Visual/HookArm/HookHead"]
-offset_left = -10.0
-offset_top = -10.0
-offset_right = 10.0
-offset_bottom = 10.0
-color = Color(0.68, 0.42, 0.2, 1)
+[node name="HookSprite" type="Sprite2D" parent="Visual/HookArm/HookHead"]
+texture_filter = 1
+scale = Vector2(0.48, 0.48)
+texture = SubResource("Atlas_hook")
 
 [node name="HookHurtbox" type="Area2D" parent="Visual/HookArm/HookHead"]
 collision_layer = 4
