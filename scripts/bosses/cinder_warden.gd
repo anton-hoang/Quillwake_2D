@@ -30,6 +30,7 @@ var _player: Player = null
 @onready var _body_poly: Polygon2D = $Visual/BodyPoly
 @onready var _shield_poly: Polygon2D = $Visual/ShieldPoly
 @onready var _hitbox: Area2D = $Hitbox
+@onready var _anim_player: AnimationPlayer = $AnimationPlayer
 
 
 func _ready() -> void:
@@ -50,6 +51,8 @@ func _ready() -> void:
 		_hitbox.collision_mask = 2
 		_hitbox.body_entered.connect(_on_hitbox_body_entered)
 
+	_setup_animations()
+	_play_anim(&"idle")
 	call_deferred("_start_encounter")
 
 
@@ -85,15 +88,13 @@ func _physics_process(delta: float) -> void:
 				_state = State.CHARGE
 				_timer = 0.55
 				velocity.x = _facing * charge_speed * (1.2 if GameState.challenge_mode_active else 1.0)
-				if _body_poly != null:
-					_body_poly.color = Color(0.95, 0.35, 0.15, 1)
+				_play_anim(&"charge")
 		State.CHARGE:
 			if is_on_wall() or _timer <= 0.0:
 				_state = State.RECOVER
 				_timer = 0.55
 				velocity.x = 0.0
-				if _body_poly != null:
-					_body_poly.color = Color(0.55, 0.22, 0.16, 1)
+				_play_anim(&"recover")
 		State.PARRY_STANCE:
 			velocity.x = 0.0
 			_face_player()
@@ -114,6 +115,7 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_state = State.IDLE
 				_timer = 0.45
+				_play_anim(&"idle")
 
 	move_and_slide()
 
@@ -123,13 +125,13 @@ func _pick_next_attack() -> void:
 	if roll < 0.62:
 		_state = State.CHARGE_TELEGRAPH
 		_timer = 0.45
-		if _body_poly != null:
-			_body_poly.color = Color(1.0, 0.65, 0.2, 1)
+		_play_anim(&"charge_telegraph")
 	else:
 		_state = State.PARRY_STANCE
 		_timer = 0.95
 		if _shield_poly != null:
 			_shield_poly.visible = true
+		_play_anim(&"parry_stance")
 
 
 func _face_player() -> void:
@@ -152,8 +154,7 @@ func take_damage(amount: int, _source_pos: Vector2 = Vector2.ZERO) -> void:
 		_timer = 0.32
 		_face_player()
 		velocity.x = _facing * charge_speed * 1.15
-		if _body_poly != null:
-			_body_poly.color = Color(1.0, 0.2, 0.1, 1)
+		_play_anim(&"counter_slash")
 		if Juice != null:
 			Juice.camera_shake(4.0, 0.15)
 		return
@@ -188,3 +189,90 @@ func _on_hitbox_body_entered(body: Node2D) -> void:
 		var dmg: int = 2 if GameState.challenge_mode_active else 1
 		if body.has_method("take_damage"):
 			body.take_damage(dmg, global_position)
+
+
+func _play_anim(anim_name: StringName) -> void:
+	if _anim_player != null and _anim_player.has_animation(anim_name):
+		_anim_player.play(anim_name)
+
+
+func _setup_animations() -> void:
+	if _anim_player == null:
+		return
+	var lib := AnimationLibrary.new()
+
+	# 1. Idle: subtle breathing bob
+	var idle := Animation.new()
+	idle.length = 1.2
+	idle.loop_mode = Animation.LOOP_LINEAR
+	var t_idle_scale := idle.add_track(Animation.TYPE_VALUE)
+	idle.track_set_path(t_idle_scale, NodePath("Visual:scale:y"))
+	idle.track_insert_key(t_idle_scale, 0.0, 1.0)
+	idle.track_insert_key(t_idle_scale, 0.6, 1.05)
+	idle.track_insert_key(t_idle_scale, 1.2, 1.0)
+	lib.add_animation(&"idle", idle)
+
+	# 2. Charge Telegraph: crouch & glow
+	var tele := Animation.new()
+	tele.length = 0.45
+	var t_tele_rot := tele.add_track(Animation.TYPE_VALUE)
+	tele.track_set_path(t_tele_rot, NodePath("Visual:rotation"))
+	tele.track_insert_key(t_tele_rot, 0.0, 0.0)
+	tele.track_insert_key(t_tele_rot, 0.45, -0.18)
+	var t_tele_col := tele.add_track(Animation.TYPE_VALUE)
+	tele.track_set_path(t_tele_col, NodePath("Visual/BodyPoly:color"))
+	tele.track_insert_key(t_tele_col, 0.0, Color(0.55, 0.22, 0.16, 1))
+	tele.track_insert_key(t_tele_col, 0.45, Color(1.0, 0.65, 0.2, 1))
+	lib.add_animation(&"charge_telegraph", tele)
+
+	# 3. Charge: aggressive forward lean
+	var charge := Animation.new()
+	charge.length = 0.3
+	var t_chg_rot := charge.add_track(Animation.TYPE_VALUE)
+	charge.track_set_path(t_chg_rot, NodePath("Visual:rotation"))
+	charge.track_insert_key(t_chg_rot, 0.0, -0.18)
+	charge.track_insert_key(t_chg_rot, 0.12, 0.22)
+	var t_chg_col := charge.add_track(Animation.TYPE_VALUE)
+	charge.track_set_path(t_chg_col, NodePath("Visual/BodyPoly:color"))
+	charge.track_insert_key(t_chg_col, 0.0, Color(0.95, 0.35, 0.15, 1))
+	lib.add_animation(&"charge", charge)
+
+	# 4. Parry Stance: upright brace + shield pulse
+	var parry := Animation.new()
+	parry.length = 0.5
+	parry.loop_mode = Animation.LOOP_LINEAR
+	var t_parry_rot := parry.add_track(Animation.TYPE_VALUE)
+	parry.track_set_path(t_parry_rot, NodePath("Visual:rotation"))
+	parry.track_insert_key(t_parry_rot, 0.0, 0.0)
+	var t_parry_shield := parry.add_track(Animation.TYPE_VALUE)
+	parry.track_set_path(t_parry_shield, NodePath("Visual/ShieldPoly:scale"))
+	parry.track_insert_key(t_parry_shield, 0.0, Vector2(1.0, 1.0))
+	parry.track_insert_key(t_parry_shield, 0.25, Vector2(1.15, 1.08))
+	parry.track_insert_key(t_parry_shield, 0.5, Vector2(1.0, 1.0))
+	lib.add_animation(&"parry_stance", parry)
+
+	# 5. Counter Slash: fast lunge
+	var counter := Animation.new()
+	counter.length = 0.32
+	var t_cnt_rot := counter.add_track(Animation.TYPE_VALUE)
+	counter.track_set_path(t_cnt_rot, NodePath("Visual:rotation"))
+	counter.track_insert_key(t_cnt_rot, 0.0, -0.1)
+	counter.track_insert_key(t_cnt_rot, 0.15, 0.28)
+	var t_cnt_col := counter.add_track(Animation.TYPE_VALUE)
+	counter.track_set_path(t_cnt_col, NodePath("Visual/BodyPoly:color"))
+	counter.track_insert_key(t_cnt_col, 0.0, Color(1.0, 0.2, 0.1, 1))
+	lib.add_animation(&"counter_slash", counter)
+
+	# 6. Recover: return to neutral
+	var rec := Animation.new()
+	rec.length = 0.4
+	var t_rec_rot := rec.add_track(Animation.TYPE_VALUE)
+	rec.track_set_path(t_rec_rot, NodePath("Visual:rotation"))
+	rec.track_insert_key(t_rec_rot, 0.0, 0.15)
+	rec.track_insert_key(t_rec_rot, 0.4, 0.0)
+	var t_rec_col := rec.add_track(Animation.TYPE_VALUE)
+	rec.track_set_path(t_rec_col, NodePath("Visual/BodyPoly:color"))
+	rec.track_insert_key(t_rec_col, 0.0, Color(0.55, 0.22, 0.16, 1))
+	lib.add_animation(&"recover", rec)
+
+	_anim_player.add_animation_library(&"", lib)
