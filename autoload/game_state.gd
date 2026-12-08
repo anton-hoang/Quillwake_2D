@@ -83,6 +83,9 @@ var equipped_charms: Array[String] = []
 var challenge_mode_unlocked: bool = false
 var challenge_mode_active: bool = false
 
+## Developer God Mode (invulnerability) toggled from the F10 debug panel.
+var god_mode: bool = false
+
 ## Unique world pickup IDs already collected so items do not respawn.
 var collected_items: Array[String] = []
 

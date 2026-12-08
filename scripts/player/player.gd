@@ -762,7 +762,7 @@ func _tick_timers(delta: float) -> void:
 
 ## Applies damage to the player with knockback, hit-stop, and 1s i-frames.
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
-	if amount <= 0 or current_state == State.DEAD or _invincibility_timer > 0.0 or _skill_invulnerable:
+	if GameState.god_mode or amount <= 0 or current_state == State.DEAD or _invincibility_timer > 0.0 or _skill_invulnerable:
 		return
 
 	_cancel_focus_heal()
