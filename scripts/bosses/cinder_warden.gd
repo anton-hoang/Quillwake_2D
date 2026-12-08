@@ -15,8 +15,10 @@ enum State {
 @export var boss_id: StringName = &"cinder_warden"
 @export var boss_name: String = "The Cinder Warden"
 @export var base_max_hp: int = 26
-@export var charge_speed: float = 520.0
+@export var charge_speed: float = 340.0
 @export var gravity: float = 1200.0
+@export var arena_left_x: float = 48.0
+@export var arena_right_x: float = 560.0
 
 var max_hp: int = 26
 var current_hp: int = 26
@@ -101,7 +103,8 @@ func _physics_process(delta: float) -> void:
 				velocity.x = _facing * charge_speed * (1.2 if GameState.challenge_mode_active else 1.0)
 				_play_anim(&"charge")
 		State.CHARGE:
-			if is_on_wall() or _timer <= 0.0:
+			if is_on_wall() or _timer <= 0.0 or global_position.x <= arena_left_x or global_position.x >= arena_right_x:
+				global_position.x = clampf(global_position.x, arena_left_x, arena_right_x)
 				_state = State.RECOVER
 				_timer = 0.55
 				velocity.x = 0.0
@@ -114,13 +117,14 @@ func _physics_process(delta: float) -> void:
 					_shield_poly.visible = false
 				_state = State.RECOVER
 				_timer = 0.4
+				_play_anim(&"recover")
 		State.COUNTER_SLASH:
-			if _timer <= 0.0:
+			if _timer <= 0.0 or global_position.x <= arena_left_x or global_position.x >= arena_right_x:
+				global_position.x = clampf(global_position.x, arena_left_x, arena_right_x)
 				_state = State.RECOVER
 				_timer = 0.5
 				velocity.x = 0.0
-				if _body_poly != null:
-					_body_poly.color = Color(0.55, 0.22, 0.16, 1)
+				_play_anim(&"recover")
 		State.RECOVER:
 			velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 			if _timer <= 0.0:
@@ -229,11 +233,11 @@ func _setup_animations() -> void:
 	var t_tele_rot := tele.add_track(Animation.TYPE_VALUE)
 	tele.track_set_path(t_tele_rot, NodePath("Visual:rotation"))
 	tele.track_insert_key(t_tele_rot, 0.0, 0.0)
-	tele.track_insert_key(t_tele_rot, 0.45, -0.18)
+	tele.track_insert_key(t_tele_rot, 0.45, -0.14)
 	var t_tele_col := tele.add_track(Animation.TYPE_VALUE)
-	tele.track_set_path(t_tele_col, NodePath("Visual/BodyPoly:color"))
-	tele.track_insert_key(t_tele_col, 0.0, Color(0.55, 0.22, 0.16, 1))
-	tele.track_insert_key(t_tele_col, 0.45, Color(1.0, 0.65, 0.2, 1))
+	tele.track_set_path(t_tele_col, NodePath("Visual/ChestCore:color"))
+	tele.track_insert_key(t_tele_col, 0.0, Color(1.0, 0.45, 0.12, 1))
+	tele.track_insert_key(t_tele_col, 0.45, Color(1.0, 0.85, 0.3, 1))
 	lib.add_animation(&"charge_telegraph", tele)
 
 	# 3. Charge: aggressive forward lean
@@ -241,11 +245,11 @@ func _setup_animations() -> void:
 	charge.length = 0.3
 	var t_chg_rot := charge.add_track(Animation.TYPE_VALUE)
 	charge.track_set_path(t_chg_rot, NodePath("Visual:rotation"))
-	charge.track_insert_key(t_chg_rot, 0.0, -0.18)
-	charge.track_insert_key(t_chg_rot, 0.12, 0.22)
+	charge.track_insert_key(t_chg_rot, 0.0, -0.14)
+	charge.track_insert_key(t_chg_rot, 0.12, 0.16)
 	var t_chg_col := charge.add_track(Animation.TYPE_VALUE)
-	charge.track_set_path(t_chg_col, NodePath("Visual/BodyPoly:color"))
-	charge.track_insert_key(t_chg_col, 0.0, Color(0.95, 0.35, 0.15, 1))
+	charge.track_set_path(t_chg_col, NodePath("Visual/ChestCore:color"))
+	charge.track_insert_key(t_chg_col, 0.0, Color(1.0, 0.35, 0.12, 1))
 	lib.add_animation(&"charge", charge)
 
 	# 4. Parry Stance: upright brace + shield pulse
@@ -268,10 +272,10 @@ func _setup_animations() -> void:
 	var t_cnt_rot := counter.add_track(Animation.TYPE_VALUE)
 	counter.track_set_path(t_cnt_rot, NodePath("Visual:rotation"))
 	counter.track_insert_key(t_cnt_rot, 0.0, -0.1)
-	counter.track_insert_key(t_cnt_rot, 0.15, 0.28)
+	counter.track_insert_key(t_cnt_rot, 0.15, 0.2)
 	var t_cnt_col := counter.add_track(Animation.TYPE_VALUE)
-	counter.track_set_path(t_cnt_col, NodePath("Visual/BodyPoly:color"))
-	counter.track_insert_key(t_cnt_col, 0.0, Color(1.0, 0.2, 0.1, 1))
+	counter.track_set_path(t_cnt_col, NodePath("Visual/ChestCore:color"))
+	counter.track_insert_key(t_cnt_col, 0.0, Color(1.0, 0.25, 0.1, 1))
 	lib.add_animation(&"counter_slash", counter)
 
 	# 6. Recover: return to neutral
@@ -279,11 +283,11 @@ func _setup_animations() -> void:
 	rec.length = 0.4
 	var t_rec_rot := rec.add_track(Animation.TYPE_VALUE)
 	rec.track_set_path(t_rec_rot, NodePath("Visual:rotation"))
-	rec.track_insert_key(t_rec_rot, 0.0, 0.15)
+	rec.track_insert_key(t_rec_rot, 0.0, 0.12)
 	rec.track_insert_key(t_rec_rot, 0.4, 0.0)
 	var t_rec_col := rec.add_track(Animation.TYPE_VALUE)
-	rec.track_set_path(t_rec_col, NodePath("Visual/BodyPoly:color"))
-	rec.track_insert_key(t_rec_col, 0.0, Color(0.55, 0.22, 0.16, 1))
+	rec.track_set_path(t_rec_col, NodePath("Visual/ChestCore:color"))
+	rec.track_insert_key(t_rec_col, 0.0, Color(1.0, 0.45, 0.12, 1))
 	lib.add_animation(&"recover", rec)
 
 	_anim_player.add_animation_library(&"", lib)

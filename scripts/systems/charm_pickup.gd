@@ -21,7 +21,7 @@ func _ready() -> void:
 		_base_y = _visual.position.y
 
 	var effective_id: String = pickup_id if not pickup_id.is_empty() else "charm_" + String(charm_id)
-	if GameState.is_item_collected(effective_id) or GameState.has_charm(charm_id):
+	if GameState.has_collected_item(StringName(effective_id)) or GameState.has_charm(charm_id):
 		queue_free()
 		return
 
@@ -40,9 +40,8 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	_collected = true
 	var effective_id: String = pickup_id if not pickup_id.is_empty() else "charm_" + String(charm_id)
-	GameState.mark_item_collected(effective_id)
+	GameState.collect_item(StringName(effective_id), &"charm", 1)
 	GameState.unlock_charm(charm_id)
-	EventBus.item_collected.emit(charm_id, &"charm", 1)
 	if Juice != null:
 		Juice.camera_shake(2.5, 0.14)
 	queue_free()

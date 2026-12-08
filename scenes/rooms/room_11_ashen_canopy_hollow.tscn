@@ -33,27 +33,27 @@ offset_bottom = 272.0
 color = Color(0.06, 0.05, 0.05, 1)
 
 [node name="SpawnDefault" parent="Spawns" index="0"]
-position = Vector2(64, 208)
+position = Vector2(64, 216)
 spawn_id = &"default"
 
 [node name="SpawnFromBridge" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
-position = Vector2(64, 208)
+position = Vector2(64, 216)
 script = ExtResource("3_spawn_point")
 spawn_id = &"from_bridge"
 
 [node name="SpawnFromWarden" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
-position = Vector2(776, 208)
+position = Vector2(776, 216)
 script = ExtResource("3_spawn_point")
 spawn_id = &"from_warden"
 
 [node name="ToBridge" parent="Doors" instance=ExtResource("2_door")]
-position = Vector2(16, 192)
+position = Vector2(12, 200)
 target_room_path = "res://scenes/rooms/room_10_ashen_canopy_bridge.tscn"
 target_spawn_id = &"from_hollow"
 direction = 0
 
 [node name="ToWarden" parent="Doors" instance=ExtResource("2_door")]
-position = Vector2(824, 192)
+position = Vector2(828, 200)
 target_room_path = "res://scenes/rooms/room_12_cinder_warden_arena.tscn"
 target_spawn_id = &"from_hollow"
 

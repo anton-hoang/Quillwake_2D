@@ -29,16 +29,16 @@ offset_bottom = 272.0
 color = Color(0.09, 0.05, 0.04, 1)
 
 [node name="SpawnDefault" parent="Spawns" index="0"]
-position = Vector2(72, 208)
+position = Vector2(64, 216)
 spawn_id = &"default"
 
 [node name="SpawnFromHollow" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
-position = Vector2(72, 208)
+position = Vector2(64, 216)
 script = ExtResource("3_spawn_point")
 spawn_id = &"from_hollow"
 
 [node name="ToHollow" parent="Doors" instance=ExtResource("2_door")]
-position = Vector2(18, 192)
+position = Vector2(12, 200)
 target_room_path = "res://scenes/rooms/room_11_ashen_canopy_hollow.tscn"
 target_spawn_id = &"from_warden"
 direction = 0

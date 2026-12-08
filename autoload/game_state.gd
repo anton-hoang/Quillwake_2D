@@ -467,6 +467,10 @@ func to_dict() -> Dictionary:
 		"moss_orbs": moss_orbs,
 		"death_count": death_count,
 		"purchased_upgrades": purchased_upgrades.duplicate(),
+		"unlocked_charms": unlocked_charms.duplicate(),
+		"equipped_charms": equipped_charms.duplicate(),
+		"challenge_mode_unlocked": challenge_mode_unlocked,
+		"challenge_mode_active": challenge_mode_active,
 		"collected_items": collected_items.duplicate(),
 		"max_hp": max_hp,
 		"current_hp": current_hp,
@@ -520,6 +524,23 @@ func from_dict(data: Dictionary) -> void:
 			var item_str: String = String(item)
 			if not item_str.is_empty() and not collected_items.has(item_str):
 				collected_items.append(item_str)
+
+	var loaded_charms: Variant = data.get("unlocked_charms", [])
+	if loaded_charms is Array:
+		for c: Variant in (loaded_charms as Array):
+			var c_str: String = String(c)
+			if not c_str.is_empty() and not unlocked_charms.has(c_str):
+				unlocked_charms.append(c_str)
+
+	var loaded_eq_charms: Variant = data.get("equipped_charms", [])
+	if loaded_eq_charms is Array:
+		for c: Variant in (loaded_eq_charms as Array):
+			var c_str: String = String(c)
+			if unlocked_charms.has(c_str) and not equipped_charms.has(c_str) and equipped_charms.size() < MAX_EQUIPPED_CHARMS:
+				equipped_charms.append(c_str)
+
+	challenge_mode_unlocked = bool(data.get("challenge_mode_unlocked", false))
+	challenge_mode_active = bool(data.get("challenge_mode_active", false))
 
 	max_hp = maxi(int(data.get("max_hp", DEFAULT_MAX_HP)), 1)
 	current_hp = clampi(int(data.get("current_hp", max_hp)), 1, max_hp)
@@ -603,3 +624,13 @@ func _apply_charm_stat_bonuses() -> void:
 		max_hp = target_max
 		current_hp = mini(current_hp, max_hp)
 		EventBus.player_health_changed.emit(current_hp, max_hp)
+
+
+func is_item_collected(item_id: String) -> bool:
+	return has_collected_item(StringName(item_id))
+
+
+func mark_item_collected(item_id: String) -> void:
+	var id_str: String = item_id.strip_edges()
+	if not id_str.is_empty() and not collected_items.has(id_str):
+		collected_items.append(id_str)

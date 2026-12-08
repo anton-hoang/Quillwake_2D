@@ -107,11 +107,11 @@ position = Vector2(488, 128)
 position = Vector2(364, 96)
 
 [node name="SpawnFromCanopy" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
-position = Vector2(700, 260)
+position = Vector2(504, 120)
 script = ExtResource("3_spawn_point")
 spawn_id = &"from_canopy"
 
 [node name="DoorToCanopy" parent="Doors" instance=ExtResource("2_room_door")]
-position = Vector2(744, 248)
+position = Vector2(536, 104)
 target_room_path = "res://scenes/rooms/room_09_ashen_canopy_entry.tscn"
 target_spawn_id = &"from_belfry"
