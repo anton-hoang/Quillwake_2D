@@ -4,11 +4,44 @@ extends Control
 
 signal closed()
 
-const CELL_SIZE: Vector2 = Vector2(36.0, 22.0)
-const CELL_GAP: Vector2 = Vector2(8.0, 8.0)
+const CELL_SIZE: Vector2 = Vector2(34.0, 20.0)
+const CELL_GAP: Vector2 = Vector2(6.0, 6.0)
+const TOTAL_WORLD_ROOMS: int = 13
+
+## Room filename -> true for rooms containing a Checkpoint stone tablet.
+const CHECKPOINT_ROOMS: Dictionary = {
+	"room_01_mosswake_yards.tscn": true,
+	"room_03_sunken_hollow.tscn": true,
+	"room_05_skyfall_crypt.tscn": true,
+	"room_06_rust_foundry.tscn": true,
+	"room_07_mycelium_cistern.tscn": true,
+	"room_10_ashen_canopy_bridge.tscn": true,
+	"room_11_ashen_canopy_hollow.tscn": true,
+}
+
+## Room filename -> Skill ID for rooms containing a Skill Shrine.
+const SHRINE_ROOMS: Dictionary = {
+	"room_01_mosswake_yards.tscn": &"ember_crescent",
+	"room_02_whispering_arch.tscn": &"spore_bloom",
+	"room_05_skyfall_crypt.tscn": &"skyfall_talon",
+	"room_06_rust_foundry.tscn": &"rootsnare",
+}
+
+## Room filename -> true for rooms containing the Moss Orb Shop NPC.
+const SHOP_ROOMS: Dictionary = {
+	"room_01_mosswake_yards.tscn": true,
+}
+
+## Room filename -> World flag indicating the room's boss was defeated.
+const BOSS_ROOMS: Dictionary = {
+	"room_04_rootmother_sanctum.tscn": &"boss_rootmother_defeated",
+	"room_12_cinder_warden_arena.tscn": &"cinder_warden_defeated",
+	"CraneYardArena.tscn": &"boss_gantry_defeated",
+}
 
 var _pulse_time: float = 0.0
 var _player_marker: ColorRect = null
+var _shrine_markers: Array[ColorRect] = []
 
 @onready var _map_canvas: Control = $MapPanel/MarginContainer/VBoxContainer/MapViewport/MapCanvas
 @onready var _info_label: Label = $MapPanel/MarginContainer/VBoxContainer/InfoLabel
@@ -21,10 +54,16 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if visible and _player_marker != null and is_instance_valid(_player_marker):
-		_pulse_time += delta * 6.0
-		var alpha: float = 0.65 + sin(_pulse_time) * 0.35
+	if not visible:
+		return
+	_pulse_time += delta * 6.0
+	var alpha: float = 0.65 + sin(_pulse_time) * 0.35
+	if _player_marker != null and is_instance_valid(_player_marker):
 		_player_marker.color = Color(1.0, 0.94, 0.56, alpha)
+	var shrine_alpha: float = 0.72 + sin(_pulse_time * 0.85 + 1.2) * 0.28
+	for marker: ColorRect in _shrine_markers:
+		if is_instance_valid(marker):
+			marker.color = Color(1.0, 0.78, 0.24, shrine_alpha)
 
 
 ## Rebuilds the map grid from `GameState.get_visited_rooms()` and focuses Back.
@@ -48,11 +87,16 @@ func _rebuild_map() -> void:
 	for child: Node in _map_canvas.get_children():
 		child.queue_free()
 	_player_marker = null
+	_shrine_markers.clear()
 
 	var visited: Dictionary = GameState.get_visited_rooms()
 	var room_count: int = visited.size()
-	_info_label.text = "VISITED: %d   |   EMBER SHARDS: %d/%d" % [
+	var denom: int = maxi(TOTAL_WORLD_ROOMS, room_count)
+	var explored_pct: int = clampi(roundi(float(room_count) / float(denom) * 100.0), 0, 100)
+	_info_label.text = "EXPLORED: %d/%d (%d%%) | SHARDS: %d/%d" % [
 		room_count,
+		denom,
+		explored_pct,
 		GameState.ember_shards,
 		GameState.MAX_EMBER_SHARDS,
 	]
@@ -60,7 +104,8 @@ func _rebuild_map() -> void:
 	if visited.is_empty():
 		var empty_lbl: Label = Label.new()
 		empty_lbl.text = "NO ROOMS CHARTED YET"
-		empty_lbl.position = Vector2(54.0, 44.0)
+		empty_lbl.add_theme_font_size_override(&"font_size", 8)
+		empty_lbl.position = Vector2(84.0, 52.0)
 		_map_canvas.add_child(empty_lbl)
 		return
 
@@ -88,8 +133,8 @@ func _rebuild_map() -> void:
 	)
 	var canvas_size: Vector2 = _map_canvas.size
 	if canvas_size.x <= 1.0:
-		canvas_size = Vector2(236.0, 96.0)
-	var origin: Vector2 = (canvas_size - grid_span) * 0.5
+		canvas_size = Vector2(320.0, 120.0)
+	var origin: Vector2 = ((canvas_size - grid_span) * 0.5).round()
 
 	# Draw horizontal/vertical connectors between adjacent visited rooms.
 	var occupied: Dictionary = {}
@@ -112,7 +157,7 @@ func _rebuild_map() -> void:
 			v_link.color = Color(0.54, 0.72, 0.56, 0.9)
 			_map_canvas.add_child(v_link)
 
-	# Draw each visited room cell.
+	# Draw each visited room cell + POI markers (Checkpoint, Unclaimed Shrine, Shop, Boss).
 	for room_key: Variant in visited.keys():
 		var key_str: String = String(room_key)
 		var entry: Dictionary = visited[room_key] as Dictionary
@@ -120,6 +165,7 @@ func _rebuild_map() -> void:
 		var pos: Vector2 = origin + Vector2(float(c.x - min_c.x) * step.x, float(c.y - min_c.y) * step.y)
 		var area_name: String = String(entry.get("area_name", "")).to_upper()
 		var room_path: String = String(entry.get("path", ""))
+		var room_file: String = room_path.get_file()
 		var is_current: bool = (room_path == GameState.current_room)
 
 		var border: ColorRect = ColorRect.new()
@@ -134,13 +180,60 @@ func _rebuild_map() -> void:
 		fill.color = _color_for_area(area_name)
 		border.add_child(fill)
 
+		# Checkpoint icon (bottom-left teal stone tablet pip)
+		if CHECKPOINT_ROOMS.has(room_file):
+			_add_pip(border, Vector2(3.0, CELL_SIZE.y - 8.0), Vector2(4.0, 5.0), Color(0.28, 0.94, 0.84, 1.0))
+
+		# Shop NPC icon (bottom-right bright emerald pip)
+		if SHOP_ROOMS.has(room_file):
+			_add_pip(border, Vector2(CELL_SIZE.x - 8.0, CELL_SIZE.y - 7.0), Vector2(5.0, 4.0), Color(0.42, 0.96, 0.46, 1.0))
+
+		# Unclaimed Skill Shrine icon (top-right pulsing gold pip)
+		if SHRINE_ROOMS.has(room_file):
+			var skill_id: StringName = SHRINE_ROOMS[room_file] as StringName
+			if not GameState.has_skill(skill_id):
+				var shrine_pip: ColorRect = _add_pip(
+					border,
+					Vector2(CELL_SIZE.x - 8.0, 3.0),
+					Vector2(5.0, 5.0),
+					Color(1.0, 0.78, 0.24, 1.0)
+				)
+				_shrine_markers.append(shrine_pip)
+
+		# Boss icon (top-left crimson pip; turns muted emerald once defeated)
+		if BOSS_ROOMS.has(room_file):
+			var boss_flag: StringName = BOSS_ROOMS[room_file] as StringName
+			var boss_color: Color = (
+				Color(0.36, 0.78, 0.48, 0.92)
+				if GameState.get_flag(boss_flag)
+				else Color(0.96, 0.26, 0.30, 1.0)
+			)
+			_add_pip(border, Vector2(3.0, 3.0), Vector2(5.0, 5.0), boss_color)
+
+		# Current player location marker (centered pulsing yellow pip)
 		if is_current:
-			var marker: ColorRect = ColorRect.new()
-			marker.size = Vector2(6.0, 6.0)
-			marker.position = (CELL_SIZE - marker.size) * 0.5
-			marker.color = Color(1.0, 0.96, 0.62, 1.0)
-			border.add_child(marker)
+			var marker: ColorRect = _add_pip(
+				border,
+				((CELL_SIZE - Vector2(6.0, 6.0)) * 0.5).round(),
+				Vector2(6.0, 6.0),
+				Color(1.0, 0.96, 0.62, 1.0)
+			)
 			_player_marker = marker
+
+
+func _add_pip(parent: Control, pos: Vector2, pip_size: Vector2, color: Color) -> ColorRect:
+	var outline: ColorRect = ColorRect.new()
+	outline.position = pos - Vector2(1.0, 1.0)
+	outline.size = pip_size + Vector2(2.0, 2.0)
+	outline.color = Color(0.04, 0.06, 0.06, 0.95)
+	parent.add_child(outline)
+
+	var pip: ColorRect = ColorRect.new()
+	pip.position = Vector2(1.0, 1.0)
+	pip.size = pip_size
+	pip.color = color
+	outline.add_child(pip)
+	return pip
 
 
 func _color_for_area(area_upper: String) -> Color:
@@ -148,4 +241,16 @@ func _color_for_area(area_upper: String) -> Color:
 		return Color(0.36, 0.25, 0.18, 0.95)
 	if area_upper.contains("HEARTROOT"):
 		return Color(0.42, 0.18, 0.22, 0.95)
+	if area_upper.contains("FOUNDRY") or area_upper.contains("RUST"):
+		return Color(0.38, 0.24, 0.16, 0.95)
+	if area_upper.contains("SKYFALL") or area_upper.contains("CRYPT"):
+		return Color(0.22, 0.24, 0.38, 0.95)
+	if area_upper.contains("CISTERN") or area_upper.contains("MYCELIUM"):
+		return Color(0.16, 0.32, 0.34, 0.95)
+	if area_upper.contains("BELFRY") or area_upper.contains("EMBER"):
+		return Color(0.40, 0.26, 0.16, 0.95)
+	if area_upper.contains("ASHEN") or area_upper.contains("CANOPY") or area_upper.contains("CINDER"):
+		return Color(0.44, 0.20, 0.18, 0.95)
+	if area_upper.contains("CRANE") or area_upper.contains("GANTRY"):
+		return Color(0.30, 0.28, 0.26, 0.95)
 	return Color(0.20, 0.36, 0.25, 0.95)
