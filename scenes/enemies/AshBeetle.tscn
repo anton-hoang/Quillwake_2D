@@ -1,0 +1,73 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/ash_beetle.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="2_contact"]
+[ext_resource type="Script" path="res://scripts/systems/drop_entry.gd" id="3_drop"]
+[ext_resource type="PackedScene" path="res://scenes/props/MossOrbPickup.tscn" id="4_orb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemy_ash_beetle.png" id="5_tex"]
+[ext_resource type="Material" path="res://resources/SpriteOutline.tres" id="6_outline"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("3_drop")
+pickup_scene = ExtResource("4_orb")
+drop_chance = 0.9
+min_count = 2
+max_count = 2
+
+[sub_resource type="RectangleShape2D" id="Rect_body"]
+size = Vector2(18, 12)
+
+[sub_resource type="RectangleShape2D" id="Rect_contact"]
+size = Vector2(16, 10)
+
+[node name="AshBeetle" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+max_health = 4
+chase_range = 135.0
+attack_range = 120.0
+attack_cooldown = 1.6
+drop_table = Array[ExtResource("3_drop")]([SubResource("Resource_drop")])
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("Rect_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+material = ExtResource("6_outline")
+position = Vector2(0, -12)
+texture = ExtResource("5_tex")
+hframes = 2
+
+[node name="Probes" type="Node2D" parent="."]
+
+[node name="LedgeRay" type="RayCast2D" parent="Probes"]
+position = Vector2(10, -2)
+target_position = Vector2(0, 12)
+collision_mask = 1
+
+[node name="WallRay" type="RayCast2D" parent="Probes"]
+position = Vector2(0, -6)
+target_position = Vector2(12, 0)
+collision_mask = 1
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 8
+
+[node name="HurtboxShape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -6)
+shape = SubResource("Rect_body")
+
+[node name="ContactDamageArea" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_contact")
+damage = 1
+
+[node name="ContactShape" type="CollisionShape2D" parent="ContactDamageArea"]
+position = Vector2(0, -6)
+shape = SubResource("Rect_contact")
