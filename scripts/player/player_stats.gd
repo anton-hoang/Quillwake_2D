@@ -42,6 +42,8 @@ extends Resource
 @export var dash_duration: float = 0.18
 ## Minimum cooldown in seconds before another dash can be triggered.
 @export var dash_cooldown: float = 0.6
+## Input buffer window (seconds) for early dash presses before cooldown/state recovery ends.
+@export var dash_buffer_time: float = 0.12
 
 @export_group("Ladder")
 ## Vertical speed while climbing up or down a ladder (px/s).
@@ -52,6 +54,18 @@ extends Resource
 @export var ladder_jump_velocity: float = -245.0
 ## Brief cooldown (seconds) after releasing/jumping off a ladder before re-grabbing.
 @export var ladder_regrab_delay: float = 0.2
+
+@export_group("Wall Cling & Wall Jump")
+## Maximum downward slide speed (px/s) while clinging to a vertical wall.
+@export var wall_slide_speed: float = 52.0
+## Horizontal kick-off velocity (px/s) away from the wall on a wall jump.
+@export var wall_jump_velocity_x: float = 175.0
+## Upward velocity (negative = up) on a wall jump.
+@export var wall_jump_velocity_y: float = -275.0
+## Brief horizontal control lock (seconds) after wall jump so the kick-off arc feels crisp.
+@export var wall_jump_lock_time: float = 0.11
+## Grace window (seconds) after leaving a wall during which wall jump still triggers.
+@export var wall_coyote_time: float = 0.1
 
 @export_group("Melee Attack")
 ## Base damage dealt by a melee strike.
@@ -68,6 +82,8 @@ extends Resource
 @export var attack_knockback_y: float = -65.0
 ## Energy gained whenever a melee attack connects with an enemy.
 @export var attack_energy_gain: float = 15.0
+## Upward bounce velocity (negative = up) when an aerial down-slash pogos off an enemy or spike hazard.
+@export var pogo_bounce_velocity: float = -260.0
 
 @export_group("Health, Energy & Hurt")
 ## Maximum health masks.

@@ -55,6 +55,12 @@ script = ExtResource("4_spawn_point")
 spawn_id = &"from_south_shortcut"
 facing_direction = -1
 
+[node name="SpawnFromCraneYard" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
+position = Vector2(716, 208)
+script = ExtResource("4_spawn_point")
+spawn_id = &"from_crane_yard"
+facing_direction = -1
+
 [node name="DoorSouthCrypt" parent="Doors" instance=ExtResource("2_room_door")]
 position = Vector2(24, 264)
 target_room_path = "res://scenes/rooms/room_05_skyfall_crypt.tscn"
@@ -66,6 +72,22 @@ position = Vector2(872, 264)
 target_room_path = "res://scenes/rooms/room_01_mosswake_yards.tscn"
 target_spawn_id = &"from_north_shortcut"
 direction = 1
+
+[node name="DoorCraneYard" parent="Doors" instance=ExtResource("2_room_door")]
+position = Vector2(752, 184)
+target_room_path = "res://scenes/rooms/CraneYardArena.tscn"
+target_spawn_id = &"from_west"
+direction = 1
+
+[node name="CraneYardSign" type="Label" parent="Props"]
+offset_left = 710.0
+offset_top = 158.0
+offset_right = 786.0
+offset_bottom = 172.0
+theme_override_colors/font_color = Color(0.98, 0.84, 0.46, 0.95)
+theme_override_font_sizes/font_size = 8
+text = "CRANE YARD >"
+horizontal_alignment = 1
 
 [node name="Checkpoint" parent="Props" instance=ExtResource("3_checkpoint")]
 position = Vector2(104, 288)

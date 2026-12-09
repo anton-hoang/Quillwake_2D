@@ -36,9 +36,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -82.0
-offset_top = -68.0
+offset_top = -78.0
 offset_right = 82.0
-offset_bottom = 68.0
+offset_bottom = 78.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_panel_frame")
@@ -86,6 +86,11 @@ custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 text = "OPTIONS"
 
+[node name="ControlsButton" type="Button" parent="Root/MainPausePanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+text = "CONTROLS"
+
 [node name="SaveQuitButton" type="Button" parent="Root/MainPausePanel/MarginContainer/VBoxContainer"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
@@ -99,10 +104,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -106.0
-offset_top = -54.0
-offset_right = 106.0
-offset_bottom = 54.0
+offset_left = -112.0
+offset_top = -76.0
+offset_right = 112.0
+offset_bottom = 76.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_panel_frame")
@@ -125,7 +130,7 @@ theme_override_constants/margin_bottom = 10
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Root/OptionsPanel/MarginContainer"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 5
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer"]
@@ -140,8 +145,10 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="VolumeLabel" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/VolumeRow"]
+custom_minimum_size = Vector2(28, 0)
 layout_mode = 2
-text = "VOL"
+theme_override_font_sizes/font_size = 8
+text = "MST"
 
 [node name="VolumeSlider" type="HSlider" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/VolumeRow"]
 layout_mode = 2
@@ -152,6 +159,53 @@ value = 100.0
 [node name="VolumeValue" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/VolumeRow"]
 custom_minimum_size = Vector2(28, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="Root/OptionsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MusicLabel" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/MusicRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "BGM"
+
+[node name="MusicSlider" type="HSlider" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="MusicValue" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/MusicRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="Root/OptionsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SfxLabel" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/SfxRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "SFX"
+
+[node name="SfxSlider" type="HSlider" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="SfxValue" type="Label" parent="Root/OptionsPanel/MarginContainer/VBoxContainer/SfxRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
 text = "100%"
 horizontal_alignment = 2
 
@@ -160,6 +214,160 @@ layout_mode = 2
 text = "FULLSCREEN"
 
 [node name="BackButton" type="Button" parent="Root/OptionsPanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(88, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "BACK"
+
+[node name="ControlsPanel" type="NinePatchRect" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -94.0
+offset_right = 150.0
+offset_bottom = 94.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel_frame")
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="Root/ControlsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/ControlsPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.68, 1)
+theme_override_font_sizes/font_size = 8
+text = "CONTROLS"
+horizontal_alignment = 1
+
+[node name="ControlsGrid" type="GridContainer" parent="Root/ControlsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="ActMove" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.80, 1)
+theme_override_font_sizes/font_size = 8
+text = "MOVE / CLIMB"
+
+[node name="KeyMove" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 8
+text = "WASD / ARROWS / STICK"
+horizontal_alignment = 2
+
+[node name="ActJump" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.80, 1)
+theme_override_font_sizes/font_size = 8
+text = "JUMP / WALL"
+
+[node name="KeyJump" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 8
+text = "SPACE / Z / WALL+JMP"
+horizontal_alignment = 2
+
+[node name="ActAttack" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.80, 1)
+theme_override_font_sizes/font_size = 8
+text = "ATTACK / POGO"
+
+[node name="KeyAttack" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 8
+text = "J / X / DOWN+ATK"
+horizontal_alignment = 2
+
+[node name="ActDash" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.80, 1)
+theme_override_font_sizes/font_size = 8
+text = "DASH"
+
+[node name="KeyDash" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 8
+text = "LSHIFT / K / RB"
+horizontal_alignment = 2
+
+[node name="ActHeal" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.80, 1)
+theme_override_font_sizes/font_size = 8
+text = "FOCUS HEAL"
+
+[node name="KeyHeal" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 8
+text = "HOLD Q / H / LB"
+horizontal_alignment = 2
+
+[node name="ActSkills" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.80, 1)
+theme_override_font_sizes/font_size = 8
+text = "SKILLS 1-4"
+
+[node name="KeySkills" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 8
+text = "U / I / O / P"
+horizontal_alignment = 2
+
+[node name="ActInteract" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.90, 0.80, 1)
+theme_override_font_sizes/font_size = 8
+text = "INTERACT / MAP"
+
+[node name="KeyInteract" type="Label" parent="Root/ControlsPanel/MarginContainer/VBoxContainer/ControlsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 8
+text = "E / M / ESC"
+horizontal_alignment = 2
+
+[node name="ControlsBackButton" type="Button" parent="Root/ControlsPanel/MarginContainer/VBoxContainer"]
 custom_minimum_size = Vector2(88, 18)
 layout_mode = 2
 size_flags_horizontal = 4

@@ -10,6 +10,7 @@ const SKILL_SLOT_COUNT: int = 4
 @export var icon_default_skill: Texture2D
 @export var icon_double_jump: Texture2D
 @export var icon_dash: Texture2D
+@export var icon_wall_cling: Texture2D
 
 @export_group("Skill Slot Feedback")
 ## Tint applied to locked or empty special skill slots.
@@ -322,10 +323,13 @@ func _set_low_hp_active(active: bool) -> void:
 
 
 func _refresh_skill_frame() -> void:
+	var has_wc: bool = GameState.has_ability(GameState.ABILITY_WALL_CLING)
 	var has_dash: bool = GameState.has_ability(GameState.ABILITY_DASH)
 	var has_dj: bool = GameState.has_ability(GameState.ABILITY_DOUBLE_JUMP)
 
-	if has_dash and icon_dash != null:
+	if has_wc and icon_wall_cling != null:
+		_skill_icon.texture = icon_wall_cling
+	elif has_dash and icon_dash != null:
 		_skill_icon.texture = icon_dash
 	elif has_dj and icon_double_jump != null:
 		_skill_icon.texture = icon_double_jump
@@ -337,6 +341,8 @@ func _refresh_skill_frame() -> void:
 		pips.append("DJ")
 	if has_dash:
 		pips.append("DS")
+	if has_wc:
+		pips.append("WC")
 	_ability_pips.text = " ".join(pips) if not pips.is_empty() else "--"
 
 
