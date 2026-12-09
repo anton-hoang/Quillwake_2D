@@ -42,9 +42,9 @@ size = Vector2(40, 14)
 [node name="CraneYardArena" instance=ExtResource("1_base_room")]
 script = ExtResource("11_arena_script")
 room_id = &"crane_yard_arena"
-area_name = "ASHEN CANOPY"
+area_name = "RUST FOUNDRY"
 subarea_name = "CRANE YARD"
-minimap_coords = Vector2i(5, -2)
+minimap_coords = Vector2i(0, -1)
 camera_limits = Rect2i(0, 0, 720, 272)
 mood = "warm_fog"
 use_custom_ambient = true
@@ -76,14 +76,14 @@ facing_direction = -1
 
 [node name="DoorWest" parent="Doors" instance=ExtResource("2_door")]
 position = Vector2(12, 200)
-target_room_path = "res://scenes/rooms/room_test_crane_yard.tscn"
-target_spawn_id = &"from_arena"
+target_room_path = "res://scenes/rooms/room_06_rust_foundry.tscn"
+target_spawn_id = &"from_crane_yard"
 direction = 0
 
 [node name="DoorEast" parent="Doors" instance=ExtResource("2_door")]
 position = Vector2(708, 124)
-target_room_path = "res://scenes/rooms/room_11_ashen_canopy_hollow.tscn"
-target_spawn_id = &"from_warden"
+target_room_path = "res://scenes/rooms/room_01_mosswake_yards.tscn"
+target_spawn_id = &"from_north_shortcut"
 direction = 1
 
 [node name="Geometry" type="StaticBody2D" parent="Props"]
@@ -448,6 +448,6 @@ offset_left = 640.0
 offset_top = 114.0
 offset_right = 708.0
 offset_bottom = 132.0
-theme_override_font_sizes/font_size = 7
+theme_override_font_sizes/font_size = 8
 text = "WALL CLING ^"
 horizontal_alignment = 1
