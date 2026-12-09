@@ -75,7 +75,7 @@ position = Vector2(472, 224)
 prompt_text = "[E] Enter Ashen Canopy"
 is_portal = true
 portal_target_room = "res://scenes/rooms/room_09_ashen_canopy_entry.tscn"
-portal_target_spawn = &"from_belfry"
+portal_target_spawn = &"from_sanctum"
 
 [node name="GlowMushroom1" parent="Props" instance=ExtResource("8_glow_mushroom")]
 position = Vector2(120, 224)

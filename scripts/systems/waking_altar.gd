@@ -86,14 +86,45 @@ func _set_altar_active(enabled: bool, with_fx: bool) -> void:
 		t.tween_property(self, "modulate:a", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 		Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -8.0), Color(0.98, 0.88, 0.46, 0.95), 6.0, 32.0, 0.45, 0.45)
 		if is_portal:
-			Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -56.0), "PORTAL OPENED!", Color(0.72, 0.98, 0.78, 1.0))
+			Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -56.0), "ASHEN PORTAL OPENED!", Color(1.0, 0.72, 0.34, 1.0))
 
 
 func _activate_portal() -> void:
 	if RoomManager.is_transitioning or portal_target_room.is_empty():
 		return
-	Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -16.0), Color(0.72, 0.98, 0.78, 0.95), 8.0, 42.0, 0.4, 0.35)
-	RoomManager.change_room(portal_target_room, portal_target_spawn, 0.35)
+	var game_ui: GameUI = get_tree().get_first_node_in_group(GameUI.GROUP_NAME) as GameUI
+	if game_ui != null and game_ui.is_modal_ui_open():
+		return
+
+	if not GameState.get_flag(&"ashen_portal_intro_seen") and game_ui != null and game_ui.dialogue_box != null:
+		GameState.set_flag(&"ashen_portal_intro_seen", true)
+		SaveManager.save_game(SaveManager.active_slot)
+		var lines: Array[Dictionary] = [
+			{
+				"speaker": SPEAKER_NAME,
+				"text": "The Rootmother's seal shatters. A scorched gate opens toward the Ashen Canopy.",
+				"portrait": _portrait_tex,
+				"voice_pitch": 1.06,
+			},
+			{
+				"speaker": SPEAKER_NAME,
+				"text": "Ember-forged beasts stalk the fallen boughs. Fight through to face The Cinder Warden.",
+				"portrait": _portrait_tex,
+				"voice_pitch": 1.06,
+			},
+		]
+		game_ui.dialogue_box.start_dialogue(lines, _perform_portal_warp)
+		return
+
+	_perform_portal_warp()
+
+
+func _perform_portal_warp() -> void:
+	if RoomManager.is_transitioning or portal_target_room.is_empty():
+		return
+	Juice.flash_screen(Color(1.0, 0.56, 0.22, 1.0), 0.24, 0.28)
+	Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -16.0), Color(1.0, 0.68, 0.30, 0.95), 8.0, 46.0, 0.42, 0.35)
+	RoomManager.change_room(portal_target_room, portal_target_spawn, 0.4)
 
 
 func _activate_ending() -> void:
