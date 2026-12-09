@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud_overlay.gd" id="1_hud_script"]
 [ext_resource type="Texture2D" path="res://assets/ui/mask_full.png" id="2_mask_full"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/skill_slot_frame.png" id="10_skill_slot_frame"]
 [ext_resource type="Texture2D" path="res://assets/ui/skill_cooldown_mask.png" id="11_cd_mask"]
 [ext_resource type="Texture2D" path="res://assets/ui/icon_moss_orb.png" id="12_icon_orb"]
+[ext_resource type="Texture2D" path="res://assets/ui/icon_wall_cling.png" id="13_icon_wall_cling"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_energy_bg"]
 
@@ -35,6 +36,7 @@ mask_empty_texture = ExtResource("3_mask_empty")
 icon_default_skill = ExtResource("4_icon_slash")
 icon_double_jump = ExtResource("5_icon_dj")
 icon_dash = ExtResource("6_icon_dash")
+icon_wall_cling = ExtResource("13_icon_wall_cling")
 
 [node name="TopLeftMargin" type="MarginContainer" parent="."]
 layout_mode = 0

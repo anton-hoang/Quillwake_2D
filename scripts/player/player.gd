@@ -14,6 +14,7 @@ enum State {
 	FALL,
 	DOUBLE_JUMP,
 	DASH,
+	WALL_SLIDE,
 	CLIMB_LADDER,
 	ATTACK,
 	CAST_SKILL,
@@ -127,7 +128,14 @@ var _can_double_jump: bool = false
 # Dash timers and flags.
 var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
+var _dash_buffer_timer: float = 0.0
 var _air_dash_available: bool = true
+
+# Wall cling / wall jump tracking.
+var _wall_normal_x: int = 0
+var _wall_coyote_timer: float = 0.0
+var _wall_jump_lock_timer: float = 0.0
+var _wall_slide_dust_timer: float = 0.0
 
 # Ladder tracking.
 var _overlapping_ladders: Array[Area2D] = []
@@ -142,6 +150,10 @@ var _attack_hitbox_active: bool = false
 var _hit_targets_this_swing: Array[Node] = []
 var _attack_combo_step: int = 0
 var _attack_combo_timer: float = 0.0
+var _is_down_attack: bool = false
+var _pogo_triggered_this_swing: bool = false
+var _attack_pivot_base_pos: Vector2 = Vector2(0.0, -8.0)
+var _melee_base_mask: int = 4
 
 const DEFAULT_ATTACK_COMBO_SFX_PATHS: Array[String] = [
 	"res://assets/audio/sfx/sfx_attack_combo_3.mp3",
@@ -241,6 +253,10 @@ func _ready() -> void:
 	_apply_charm_bonuses()
 
 	_set_melee_hitbox_active(false)
+	if _attack_pivot != null:
+		_attack_pivot_base_pos = _attack_pivot.position
+	if _melee_hitbox != null:
+		_melee_base_mask = _melee_hitbox.collision_mask
 	if _sprite != null:
 		_sprite_base_pos = _sprite.position
 	_setup_attack_combo_audio()
@@ -281,9 +297,12 @@ func _physics_process(delta: float) -> void:
 	if current_state != State.DEAD and _invincibility_timer <= 0.0 and not _skill_invulnerable and current_state != State.DASH:
 		_check_overlapping_hazards()
 
-	# Record buffered jump input globally so pre-landing presses feel snappy.
-	if current_state != State.DEAD and Input.is_action_just_pressed(&"jump"):
-		_jump_buffer_timer = stats.jump_buffer_time
+	# Record buffered jump and dash inputs globally so early presses feel snappy.
+	if current_state != State.DEAD:
+		if Input.is_action_just_pressed(&"jump"):
+			_jump_buffer_timer = stats.jump_buffer_time
+		if Input.is_action_just_pressed(&"dash"):
+			_dash_buffer_timer = stats.dash_buffer_time
 
 	match current_state:
 		State.IDLE:
@@ -298,6 +317,8 @@ func _physics_process(delta: float) -> void:
 			_state_double_jump(delta)
 		State.DASH:
 			_state_dash(delta)
+		State.WALL_SLIDE:
+			_state_wall_slide(delta)
 		State.CLIMB_LADDER:
 			_state_climb_ladder(delta)
 		State.ATTACK:
@@ -351,12 +372,22 @@ func _change_state(new_state: State) -> void:
 func _enter_state(state: State, previous_state: State) -> void:
 	match state:
 		State.JUMP:
-			velocity.y = stats.ladder_jump_velocity if previous_state == State.CLIMB_LADDER else stats.jump_velocity
+			if _wall_jump_lock_timer <= 0.0:
+				velocity.y = stats.ladder_jump_velocity if previous_state == State.CLIMB_LADDER else stats.jump_velocity
+				_play_jump_sfx(false)
+				if previous_state != State.CLIMB_LADDER:
+					_spawn_vfx(&"dust_puff", global_position + Vector2(0.0, -14.0))
 			_coyote_timer = 0.0
 			_jump_buffer_timer = 0.0
-			_play_jump_sfx(false)
-			if previous_state != State.CLIMB_LADDER:
-				_spawn_vfx(&"dust_puff", global_position + Vector2(0.0, -14.0))
+		State.WALL_SLIDE:
+			_can_double_jump = true
+			_air_dash_available = true
+			_wall_coyote_timer = stats.wall_coyote_time
+			_wall_slide_dust_timer = 0.0
+			if _wall_normal_x != 0:
+				set_facing_direction(-_wall_normal_x)
+			if velocity.y > stats.wall_slide_speed:
+				velocity.y = stats.wall_slide_speed
 		State.DOUBLE_JUMP:
 			velocity.y = stats.double_jump_velocity
 			_can_double_jump = false
@@ -367,9 +398,11 @@ func _enter_state(state: State, previous_state: State) -> void:
 		State.DASH:
 			_dash_timer = stats.dash_duration
 			_dash_cooldown_timer = stats.dash_cooldown
+			_dash_buffer_timer = 0.0
 			_dash_ghost_timer = 0.0
-			if not is_on_floor():
+			if not is_on_floor() and _coyote_timer <= 0.0:
 				_air_dash_available = false
+			_coyote_timer = 0.0
 			velocity = Vector2(float(facing_direction) * stats.dash_speed, 0.0)
 			_play_dash_sfx()
 			_spawn_dash_afterimage()
@@ -388,6 +421,9 @@ func _enter_state(state: State, previous_state: State) -> void:
 			_attack_timer = stats.attack_duration
 			_attack_frame_counter = 0
 			_hit_targets_this_swing.clear()
+			_pogo_triggered_this_swing = false
+			_is_down_attack = (not is_on_floor() and Input.is_action_pressed(&"move_down"))
+			_configure_attack_pivot_orientation(_is_down_attack)
 			_set_melee_hitbox_active(false)
 			_advance_and_play_attack_combo_sfx()
 		State.CAST_SKILL:
@@ -420,6 +456,9 @@ func _exit_state(state: State) -> void:
 	match state:
 		State.ATTACK:
 			_set_melee_hitbox_active(false)
+			_is_down_attack = false
+			_pogo_triggered_this_swing = false
+			_configure_attack_pivot_orientation(false)
 			_attack_cooldown_timer = stats.attack_cooldown
 			_attack_combo_timer = 0.0 if _attack_combo_step >= 2 else attack_combo_window
 		State.CAST_SKILL:
@@ -497,6 +536,10 @@ func _state_jump(delta: float) -> void:
 		return
 	if _try_start_attack():
 		return
+	if _try_start_wall_slide(move_x):
+		return
+	if _try_wall_coyote_jump():
+		return
 	if _try_double_jump():
 		return
 	if velocity.y >= 0.0:
@@ -515,6 +558,8 @@ func _state_double_jump(delta: float) -> void:
 		return
 	if _try_start_attack():
 		return
+	if _try_start_wall_slide(move_x):
+		return
 	if velocity.y >= 0.0:
 		_change_state(State.FALL)
 
@@ -530,7 +575,11 @@ func _state_fall(delta: float) -> void:
 		return
 	if _try_start_attack():
 		return
+	if _try_start_wall_slide(move_x):
+		return
 	if _try_ground_or_coyote_jump():
+		return
+	if _try_wall_coyote_jump():
 		return
 	if _try_double_jump():
 		return
@@ -559,6 +608,60 @@ func _state_dash(delta: float) -> void:
 			_change_state(State.RUN if not is_zero_approx(move_x) else State.IDLE)
 		else:
 			_change_state(State.FALL)
+
+
+func _state_wall_slide(delta: float) -> void:
+	if not GameState.has_ability(GameState.ABILITY_WALL_CLING):
+		_change_state(State.FALL)
+		return
+
+	var move_x: float = Input.get_axis(&"move_left", &"move_right")
+
+	# Allow dashing away from the wall cleanly.
+	if _try_start_dash(float(_wall_normal_x)):
+		return
+
+	# Crisp wall jump off the clinging surface.
+	if _jump_buffer_timer > 0.0:
+		_perform_wall_jump()
+		return
+
+	if _try_start_attack():
+		return
+
+	if is_on_floor():
+		_change_state(State.RUN if not is_zero_approx(move_x) else State.IDLE)
+		return
+
+	# Release wall if no longer touching it or player actively steers away.
+	var pushing_away: bool = (move_x * float(_wall_normal_x) > 0.25)
+	if not is_on_wall() or pushing_away:
+		_change_state(State.FALL)
+		return
+
+	_wall_coyote_timer = stats.wall_coyote_time
+	# Keep gentle contact against the wall and cap downward slide speed.
+	velocity.x = -float(_wall_normal_x) * 18.0
+	var slide_cap: float = stats.wall_slide_speed * (1.75 if Input.is_action_pressed(&"move_down") else 1.0)
+	velocity.y = minf(velocity.y + stats.gravity * 0.45 * delta, slide_cap)
+
+	_wall_slide_dust_timer += delta
+	if _wall_slide_dust_timer >= 0.14:
+		_wall_slide_dust_timer = 0.0
+		var host: Node = get_parent()
+		if host != null:
+			var fleck: ColorRect = ColorRect.new()
+			fleck.size = Vector2(2.0, 2.0)
+			fleck.color = Color(0.74, 0.78, 0.66, 0.78)
+			fleck.global_position = (global_position + Vector2(-float(_wall_normal_x) * 5.0, -10.0)).round()
+			fleck.z_index = 6
+			host.add_child(fleck)
+			var t: Tween = fleck.create_tween()
+			t.set_parallel(true)
+			t.tween_property(fleck, "position:y", fleck.position.y - 5.0, 0.22)
+			t.tween_property(fleck, "modulate:a", 0.0, 0.22)
+			t.set_parallel(false)
+			t.tween_callback(fleck.queue_free)
 
 
 func _state_climb_ladder(delta: float) -> void:
@@ -672,6 +775,8 @@ func _apply_horizontal_movement(
 	grounded: bool,
 	update_facing: bool = true
 ) -> void:
+	if _wall_jump_lock_timer > 0.0 and not grounded:
+		return
 	var accel: float = stats.ground_acceleration if grounded else stats.air_acceleration
 	var decel: float = stats.ground_deceleration if grounded else stats.air_deceleration
 
@@ -713,13 +818,14 @@ func _try_double_jump() -> bool:
 
 
 func _try_start_dash(move_x: float) -> bool:
-	if not Input.is_action_just_pressed(&"dash"):
+	if _dash_buffer_timer <= 0.0:
 		return false
 	if not GameState.has_ability(&"dash"):
 		return false
 	if _dash_cooldown_timer > 0.0:
 		return false
-	if not is_on_floor() and not _air_dash_available and current_state != State.CLIMB_LADDER:
+	var has_ground_or_coyote: bool = is_on_floor() or _coyote_timer > 0.0
+	if not has_ground_or_coyote and not _air_dash_available and current_state != State.CLIMB_LADDER:
 		return false
 
 	if not is_zero_approx(move_x):
@@ -750,13 +856,60 @@ func _try_start_ladder_climb() -> bool:
 	return false
 
 
+func _try_start_wall_slide(move_x: float) -> bool:
+	if not GameState.has_ability(GameState.ABILITY_WALL_CLING):
+		return false
+	if is_on_floor() or not is_on_wall() or _wall_jump_lock_timer > 0.0:
+		return false
+	if velocity.y < -15.0:
+		return false
+	var wall_normal: Vector2 = get_wall_normal()
+	if absf(wall_normal.x) < 0.5:
+		return false
+	# Require holding toward the wall to cling intentionally.
+	if move_x * wall_normal.x >= -0.1:
+		return false
+	_wall_normal_x = 1 if wall_normal.x > 0.0 else -1
+	_change_state(State.WALL_SLIDE)
+	return true
+
+
+func _try_wall_coyote_jump() -> bool:
+	if _wall_coyote_timer <= 0.0 or _jump_buffer_timer <= 0.0 or _wall_normal_x == 0:
+		return false
+	if not GameState.has_ability(GameState.ABILITY_WALL_CLING):
+		return false
+	_perform_wall_jump()
+	return true
+
+
+func _perform_wall_jump() -> void:
+	var kick_dir: int = _wall_normal_x if _wall_normal_x != 0 else -facing_direction
+	velocity = Vector2(float(kick_dir) * stats.wall_jump_velocity_x, stats.wall_jump_velocity_y)
+	set_facing_direction(kick_dir)
+	_wall_jump_lock_timer = stats.wall_jump_lock_time
+	_wall_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	_can_double_jump = true
+	_play_jump_sfx(true)
+	_spawn_vfx(&"dust_puff", global_position + Vector2(-float(kick_dir) * 6.0, -10.0), kick_dir < 0)
+	Juice.spawn_ring_burst(get_parent(), global_position + Vector2(-float(kick_dir) * 5.0, -8.0), Color(0.84, 0.94, 0.86, 0.85), 3.0, 14.0, 0.36, 0.20)
+	_change_state(State.JUMP)
+
+
 func _tick_timers(delta: float) -> void:
 	if _coyote_timer > 0.0 and not is_on_floor():
 		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
 	if _jump_buffer_timer > 0.0:
 		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
+	if _dash_buffer_timer > 0.0:
+		_dash_buffer_timer = maxf(_dash_buffer_timer - delta, 0.0)
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer = maxf(_dash_cooldown_timer - delta, 0.0)
+	if _wall_coyote_timer > 0.0 and current_state != State.WALL_SLIDE:
+		_wall_coyote_timer = maxf(_wall_coyote_timer - delta, 0.0)
+	if _wall_jump_lock_timer > 0.0:
+		_wall_jump_lock_timer = maxf(_wall_jump_lock_timer - delta, 0.0)
 	if _attack_cooldown_timer > 0.0:
 		_attack_cooldown_timer = maxf(_attack_cooldown_timer - delta, 0.0)
 	if _attack_combo_timer > 0.0 and current_state != State.ATTACK:
@@ -1227,10 +1380,12 @@ func _set_melee_hitbox_active(active: bool) -> void:
 
 
 func _setup_attack_combo_audio() -> void:
+	var sfx_bus: String = "SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else "Master"
 	if _attack_sfx_player == null:
 		_attack_sfx_player = AudioStreamPlayer2D.new()
 		_attack_sfx_player.name = "AttackSfxPlayer"
 		add_child(_attack_sfx_player)
+	_attack_sfx_player.bus = sfx_bus
 	_attack_sfx_player.volume_db = attack_sfx_volume_db
 
 	if attack_combo_sfx.is_empty():
@@ -1245,6 +1400,7 @@ func _setup_attack_combo_audio() -> void:
 	# Separate player for hit-impact so it never cuts off the swing whoosh.
 	_hit_sfx_player = AudioStreamPlayer2D.new()
 	_hit_sfx_player.name = "HitSfxPlayer"
+	_hit_sfx_player.bus = sfx_bus
 	add_child(_hit_sfx_player)
 	if attack_hit_sfx == null and ResourceLoader.exists(DEFAULT_ATTACK_HIT_SFX_PATH):
 		attack_hit_sfx = load(DEFAULT_ATTACK_HIT_SFX_PATH) as AudioStream
@@ -1254,6 +1410,7 @@ func _setup_attack_combo_audio() -> void:
 	# Separate player for movement SFX (jump, double jump, etc.).
 	_movement_sfx_player = AudioStreamPlayer2D.new()
 	_movement_sfx_player.name = "MovementSfxPlayer"
+	_movement_sfx_player.bus = sfx_bus
 	add_child(_movement_sfx_player)
 	if jump_sfx == null and ResourceLoader.exists(DEFAULT_JUMP_SFX_PATH):
 		jump_sfx = load(DEFAULT_JUMP_SFX_PATH) as AudioStream
@@ -1279,6 +1436,7 @@ func _setup_attack_combo_audio() -> void:
 	# Dedicated looping player for footsteps while running on the ground.
 	_footstep_sfx_player = AudioStreamPlayer2D.new()
 	_footstep_sfx_player.name = "FootstepSfxPlayer"
+	_footstep_sfx_player.bus = sfx_bus
 	add_child(_footstep_sfx_player)
 	if footstep_sfx == null and ResourceLoader.exists(DEFAULT_FOOTSTEP_SFX_PATH):
 		footstep_sfx = load(DEFAULT_FOOTSTEP_SFX_PATH) as AudioStream
@@ -1291,6 +1449,7 @@ func _setup_attack_combo_audio() -> void:
 	# Dedicated looping player for rusty metal ladder climbing.
 	_ladder_sfx_player = AudioStreamPlayer2D.new()
 	_ladder_sfx_player.name = "LadderSfxPlayer"
+	_ladder_sfx_player.bus = sfx_bus
 	add_child(_ladder_sfx_player)
 	if ladder_climb_sfx == null and ResourceLoader.exists(DEFAULT_LADDER_CLIMB_SFX_PATH):
 		ladder_climb_sfx = load(DEFAULT_LADDER_CLIMB_SFX_PATH) as AudioStream
@@ -1559,6 +1718,12 @@ func _play_state_animation(state: State) -> void:
 	var anim_name: StringName = StringName(get_state_name(state))
 	if _sprite.sprite_frames.has_animation(anim_name):
 		_sprite.play(anim_name)
+	elif state == State.WALL_SLIDE:
+		if _sprite.sprite_frames.has_animation(&"climb_ladder"):
+			_sprite.play(&"climb_ladder")
+			_sprite.pause()
+		elif _sprite.sprite_frames.has_animation(&"fall"):
+			_sprite.play(&"fall")
 	elif state == State.CAST_SKILL and _sprite.sprite_frames.has_animation(&"attack"):
 		_sprite.play(&"attack")
 
@@ -1622,10 +1787,43 @@ func _on_melee_target_entered(target: Node) -> void:
 		receiver.call("take_damage", _get_effective_attack_damage(), knockback, global_position)
 		GameState.register_enemy_hit(stats.attack_energy_gain)
 		_play_attack_hit_sfx()
-		var spark_pos: Vector2 = _melee_hitbox.global_position + Vector2(float(facing_direction) * 14.0, 0.0)
+		var spark_pos: Vector2 = _melee_hitbox.global_position + (
+			Vector2(0.0, 12.0) if _is_down_attack else Vector2(float(facing_direction) * 14.0, 0.0)
+		)
 		if receiver is Node2D:
 			spark_pos = spark_pos.lerp((receiver as Node2D).global_position + Vector2(0.0, -8.0), 0.5)
 		_spawn_vfx(&"hit_spark", spark_pos)
+		if _is_down_attack and not _pogo_triggered_this_swing:
+			_apply_melee_pogo_bounce(spark_pos)
+	elif _is_down_attack and not _pogo_triggered_this_swing and target is Area2D:
+		var hazard_area: Area2D = target as Area2D
+		if (hazard_area.collision_layer & 32) != 0:
+			_hit_targets_this_swing.append(target)
+			_play_attack_hit_sfx()
+			var pogo_pos: Vector2 = global_position + Vector2(0.0, 4.0)
+			_spawn_vfx(&"hit_spark", pogo_pos)
+			_apply_melee_pogo_bounce(pogo_pos)
+
+
+func _configure_attack_pivot_orientation(downward: bool) -> void:
+	if _attack_pivot != null:
+		if downward:
+			_attack_pivot.position = _attack_pivot_base_pos + Vector2(0.0, 5.0)
+			_attack_pivot.rotation = PI * 0.5 * float(facing_direction)
+		else:
+			_attack_pivot.position = _attack_pivot_base_pos
+			_attack_pivot.rotation = 0.0
+	if _melee_hitbox != null:
+		_melee_hitbox.collision_mask = (_melee_base_mask | 32) if downward else _melee_base_mask
+
+
+func _apply_melee_pogo_bounce(fx_pos: Vector2) -> void:
+	_pogo_triggered_this_swing = true
+	velocity.y = stats.pogo_bounce_velocity
+	_can_double_jump = true
+	_air_dash_available = true
+	Juice.hit_stop(0.035)
+	Juice.spawn_ring_burst(get_parent(), fx_pos, Color(0.98, 0.94, 0.68, 0.92), 3.0, 14.0, 0.45, 0.18)
 
 
 func _on_hurtbox_area_entered(area: Area2D) -> void:
