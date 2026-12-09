@@ -11,6 +11,8 @@ extends Node2D
 @export var arena_camera_limits: Rect2i = Rect2i(80, 0, 480, 272)
 ## Optional Boss BGM stream crossfaded in via MusicManager on encounter start.
 @export var boss_bgm: AudioStream = null
+## If true, fades out normal exploration BGM when entering this boss room (before encounter starts).
+@export var silence_ambient_on_enter: bool = true
 
 const DEFAULT_BOSS_BGM_PATH: String = "res://assets/audio/bgm_boss_rootmother.wav"
 
@@ -37,6 +39,9 @@ func _ready() -> void:
 			_trigger_zone.set_deferred(&"monitoring", false)
 		return
 
+	if silence_ambient_on_enter and MusicManager != null:
+		MusicManager.stop_music(0.45)
+
 	if _trigger_zone != null:
 		_trigger_zone.collision_layer = 0
 		_trigger_zone.collision_mask = 2 # Layer 2: player
@@ -50,8 +55,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	# If the player dies or leaves the arena mid-fight, cleanly restore exploration BGM.
-	if _boss_music_active and MusicManager != null:
+	# If the player dies or leaves the arena room mid-fight (or before trigger), cleanly restore exploration BGM.
+	if (_boss_music_active or silence_ambient_on_enter) and MusicManager != null:
 		_boss_music_active = false
 		MusicManager.play_default_music(1.0)
 
@@ -72,7 +77,7 @@ func _on_trigger_entered(body: Node2D) -> void:
 	_lock_camera_to_arena(body as Player)
 	if boss_bgm != null and MusicManager != null:
 		_boss_music_active = true
-		MusicManager.play_music(boss_bgm, 1.0)
+		MusicManager.play_boss_music(boss_bgm, null, 0.45)
 	if _boss.has_method(&"start_encounter"):
 		_boss.call(&"start_encounter")
 

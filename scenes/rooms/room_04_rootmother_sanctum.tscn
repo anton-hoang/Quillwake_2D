@@ -72,6 +72,10 @@ arena_right_x = 420.0
 
 [node name="WakingAltar" parent="Props" instance=ExtResource("12_waking_altar")]
 position = Vector2(472, 224)
+prompt_text = "[E] Enter Ashen Canopy"
+is_portal = true
+portal_target_room = "res://scenes/rooms/room_09_ashen_canopy_entry.tscn"
+portal_target_spawn = &"from_belfry"
 
 [node name="GlowMushroom1" parent="Props" instance=ExtResource("8_glow_mushroom")]
 position = Vector2(120, 224)

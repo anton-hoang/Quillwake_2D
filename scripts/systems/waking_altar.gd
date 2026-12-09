@@ -9,6 +9,10 @@ const SPEAKER_NAME: String = "THE WAKING ALTAR"
 @export var boss_flag: StringName = &"boss_rootmother_defeated"
 @export var boss_id: StringName = &"rootmother"
 @export var prompt_text: String = "[E] Awaken the Flame"
+## If true, acts as a teleport portal to the next biome instead of ending the game.
+@export var is_portal: bool = false
+@export_file("*.tscn") var portal_target_room: String = ""
+@export var portal_target_spawn: StringName = &"default"
 
 var _active: bool = false
 var _player_in_range: Player = null
@@ -52,7 +56,10 @@ func _process(delta: float) -> void:
 		_sprite.frame = 1 if fmod(_anim_timer, 0.7) > 0.35 else 0
 
 	if _player_in_range != null and Input.is_action_just_pressed(&"interact"):
-		_activate_ending()
+		if is_portal and not portal_target_room.is_empty():
+			_activate_portal()
+		else:
+			_activate_ending()
 
 
 func _on_boss_defeated(defeated_id: StringName) -> void:
@@ -78,6 +85,15 @@ func _set_altar_active(enabled: bool, with_fx: bool) -> void:
 		var t: Tween = create_tween()
 		t.tween_property(self, "modulate:a", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 		Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -8.0), Color(0.98, 0.88, 0.46, 0.95), 6.0, 32.0, 0.45, 0.45)
+		if is_portal:
+			Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -56.0), "PORTAL OPENED!", Color(0.72, 0.98, 0.78, 1.0))
+
+
+func _activate_portal() -> void:
+	if RoomManager.is_transitioning or portal_target_room.is_empty():
+		return
+	Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -16.0), Color(0.72, 0.98, 0.78, 0.95), 8.0, 42.0, 0.4, 0.35)
+	RoomManager.change_room(portal_target_room, portal_target_spawn, 0.35)
 
 
 func _activate_ending() -> void:
