@@ -35,6 +35,7 @@ const TELEPORT_MAPS: Array[Dictionary] = [
 	{"label": "15 - Crane Yard Test Room", "path": "res://scenes/rooms/room_test_crane_yard.tscn"},
 ]
 
+var _unlock_movement_btn: Button
 var _god_mode_btn: Button
 var _map_select: OptionButton
 var _teleport_btn: Button
@@ -144,13 +145,25 @@ func _refresh_status() -> void:
 		return
 	var combat_text: String = "IN COMBAT" if GameState.is_in_combat() else "REGEN OK"
 	var god_text: String = "GOD: ON" if GameState.god_mode else "GOD: OFF"
-	_status_label.text = "EN %d/%d | %s | %s\nSKILLS %d UNLOCKED" % [
+	var has_dj: bool = GameState.has_ability(GameState.ABILITY_DOUBLE_JUMP)
+	var has_dash: bool = GameState.has_ability(GameState.ABILITY_DASH)
+	var has_wall: bool = GameState.has_ability(GameState.ABILITY_WALL_CLING)
+	var mov_text: String = "DJ:%s K:%s WALL:%s" % [
+		"ON" if has_dj else "OFF",
+		"ON" if has_dash else "OFF",
+		"ON" if has_wall else "OFF",
+	]
+	_status_label.text = "EN %d/%d | %s | %s\nSKILLS %d | %s" % [
 		int(roundf(GameState.energy)),
 		int(roundf(GameState.max_energy)),
 		combat_text,
 		god_text,
 		GameState.unlocked_skills.size(),
+		mov_text,
 	]
+	if _unlock_movement_btn != null:
+		var all_mov: bool = has_dj and has_dash and has_wall
+		_unlock_movement_btn.text = "Movement (DJ + Dash K + Wall): ON" if all_mov else "Unlock Movement (DJ + Dash K + Wall)"
 	if _god_mode_btn != null:
 		_god_mode_btn.text = "God Mode: ON (Invincible)" if GameState.god_mode else "God Mode: OFF"
 
@@ -159,23 +172,50 @@ func _build_extra_debug_controls() -> void:
 	if _vbox == null:
 		return
 
+	_unlock_movement_btn = Button.new()
+	_unlock_movement_btn.add_theme_font_size_override(&"font_size", 8)
+	_unlock_movement_btn.text = "Unlock Movement (DJ + Dash K + Wall)"
+	_unlock_movement_btn.pressed.connect(_on_unlock_movement_pressed)
+	_vbox.add_child(_unlock_movement_btn)
+	_vbox.move_child(_unlock_movement_btn, _unlock_all_btn.get_index() + 1)
+
 	_god_mode_btn = Button.new()
+	_god_mode_btn.add_theme_font_size_override(&"font_size", 8)
 	_god_mode_btn.text = "God Mode: OFF"
 	_god_mode_btn.pressed.connect(_on_god_mode_pressed)
 	_vbox.add_child(_god_mode_btn)
 
 	_map_select = OptionButton.new()
+	_map_select.add_theme_font_size_override(&"font_size", 8)
 	for entry: Dictionary in TELEPORT_MAPS:
 		_map_select.add_item(String(entry["label"]))
 	_vbox.add_child(_map_select)
 
 	_teleport_btn = Button.new()
+	_teleport_btn.add_theme_font_size_override(&"font_size", 8)
 	_teleport_btn.text = "Teleport to Map"
 	_teleport_btn.pressed.connect(_on_teleport_pressed)
 	_vbox.add_child(_teleport_btn)
 
 	if _close_btn != null:
 		_vbox.move_child(_close_btn, _vbox.get_child_count() - 1)
+
+
+func _on_unlock_movement_pressed() -> void:
+	var all_unlocked: bool = (
+		GameState.has_ability(GameState.ABILITY_DOUBLE_JUMP)
+		and GameState.has_ability(GameState.ABILITY_DASH)
+		and GameState.has_ability(GameState.ABILITY_WALL_CLING)
+	)
+	if all_unlocked:
+		GameState.abilities[String(GameState.ABILITY_DOUBLE_JUMP)] = false
+		GameState.abilities[String(GameState.ABILITY_DASH)] = false
+		GameState.abilities[String(GameState.ABILITY_WALL_CLING)] = false
+	else:
+		GameState.unlock_ability(GameState.ABILITY_DOUBLE_JUMP)
+		GameState.unlock_ability(GameState.ABILITY_DASH)
+		GameState.unlock_ability(GameState.ABILITY_WALL_CLING)
+	_refresh_status()
 
 
 func _on_god_mode_pressed() -> void:

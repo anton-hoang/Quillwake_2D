@@ -41,8 +41,10 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if not body.is_in_group(RoomManager.PLAYER_GROUP):
 		return
+	if body is Player and (body as Player).current_state == Player.State.DEAD:
+		return
 	if target_room_path.is_empty():
 		push_warning("RoomDoor '%s': target_room_path is not assigned." % name)
 		return
 
-	RoomManager.change_room(target_room_path, target_spawn_id, fade_duration)
+	RoomManager.call_deferred(&"change_room", target_room_path, target_spawn_id, fade_duration)

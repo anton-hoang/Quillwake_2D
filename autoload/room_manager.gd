@@ -347,6 +347,7 @@ func _fade_to(target_alpha: float, duration: float) -> void:
 		return
 
 	var tween: Tween = create_tween()
+	tween.set_ignore_time_scale(true)
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(_fade_rect, "color:a", target_color.a, duration) \
 		.set_trans(Tween.TRANS_SINE) \

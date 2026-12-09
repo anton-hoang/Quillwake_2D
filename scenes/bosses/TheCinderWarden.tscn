@@ -23,7 +23,7 @@ size = Vector2(44, 44)
 collision_layer = 4
 collision_mask = 1
 script = ExtResource("1_warden")
-max_health = 28
+max_health = 36
 boss_immune = true
 death_particle_color = Color(1, 0.56, 0.16, 1)
 

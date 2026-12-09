@@ -39,6 +39,9 @@ enum AttackType {
 
 const VFX_BURST_SCENE: PackedScene = preload("res://scenes/props/VfxBurst.tscn")
 const DEFAULT_ROAR_SFX: String = "res://assets/audio/sfx/sfx_boss_roar.wav"
+const SFX_PHASE_STING: String = "res://assets/audio/sfx/sfx_boss_phase_sting.wav"
+const BGM_PHASE_1_2_PATH: String = "res://assets/audio/bgm_cinder_warden_p1_p2.mp3"
+const BGM_PHASE_3_PATH: String = "res://assets/audio/bgm_cinder_warden_p3.mp3"
 const SFX_SHIELD_BLOCK: String = "res://assets/audio/sfx/sfx_shield_block.wav"
 const SFX_SHIELD_BREAK: String = "res://assets/audio/sfx/sfx_shield_break.wav"
 const SFX_HALBERD_SWING: String = "res://assets/audio/sfx/sfx_attack_combo_2.mp3"
@@ -49,7 +52,7 @@ const SFX_DASH_CHARGE: String = "res://assets/audio/sfx/sfx_dash.mp3"
 const SFX_VICTORY_STINGER: String = "res://assets/audio/sfx/sfx_skill_unlock.wav"
 
 @export_group("Vitals & Rewards")
-@export var base_max_health: int = 28
+@export var base_max_health: int = 36
 @export var ember_shard_pickup_id: StringName = &"boss_cinder_warden_ember_shard"
 @export var reward_moss_orbs: int = 50
 @export_range(0.4, 0.85, 0.05) var phase2_hp_ratio: float = 0.65
@@ -95,6 +98,10 @@ var _sfx_pyre_slam: AudioStream = null
 var _sfx_core_crit: AudioStream = null
 var _sfx_dash_charge: AudioStream = null
 var _sfx_victory_stinger: AudioStream = null
+var _sfx_phase_sting: AudioStream = null
+var _bgm_phase_1_2: AudioStream = null
+var _bgm_phase_3: AudioStream = null
+var _telegraph_nodes: Array[Node] = []
 
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/Sprite
@@ -156,6 +163,7 @@ func _exit_tree() -> void:
 		Engine.time_scale = 1.0
 		_death_slowmo_active = false
 	_clear_spawned_hazards()
+	_clear_telegraph_visuals()
 
 
 func _physics_process(delta: float) -> void:
@@ -191,14 +199,12 @@ func _physics_process(delta: float) -> void:
 				_pick_and_start_next_attack()
 		BossState.CHARGE_TELEGRAPH:
 			velocity.x = 0.0
-			_face_player()
 			if _timer <= 0.0:
 				_begin_charge()
 		BossState.CHARGE:
 			_process_charge(tick_delta, speed_mult)
 		BossState.CLEAVE_TELEGRAPH:
 			velocity.x = 0.0
-			_face_player()
 			if _timer <= 0.0:
 				_begin_cleave()
 		BossState.CLEAVE_ACTIVE:
@@ -210,14 +216,12 @@ func _physics_process(delta: float) -> void:
 				_enter_recover(0.42 if current_phase == 1 else 0.32)
 		BossState.PARRY_STANCE:
 			velocity.x = 0.0
-			_face_player()
 			if _timer <= 0.0:
 				_enter_stagger(stagger_duration if current_phase == 1 else stagger_duration * 0.85)
 		BossState.COUNTER_SLASH:
 			_process_counter_slash(tick_delta, speed_mult)
 		BossState.PYRE_TELEGRAPH:
 			velocity.x = 0.0
-			_face_player()
 			if _timer <= 0.0:
 				_begin_antler_pyre()
 		BossState.PYRE_ACTIVE:
@@ -226,7 +230,6 @@ func _physics_process(delta: float) -> void:
 				_enter_recover(0.55 if current_phase == 2 else 0.38)
 		BossState.NOVA_TELEGRAPH:
 			velocity.x = 0.0
-			_face_player()
 			if _timer <= 0.0:
 				_begin_ember_nova()
 		BossState.NOVA_ACTIVE:
@@ -247,7 +250,10 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 0.0
 			if _timer <= 0.0:
 				_invulnerable = false
-				_enter_idle(0.30)
+				if current_phase >= 3 and not _phase3_opener_done:
+					_pick_and_start_next_attack()
+				else:
+					_enter_idle(0.28)
 
 	move_and_slide()
 	if global_position.x < arena_left_x or global_position.x > arena_right_x:
@@ -277,6 +283,8 @@ func start_encounter() -> void:
 	_phase3_opener_done = false
 	_phase3_attack_counter = 0
 	_charges_remaining = 1
+	if MusicManager != null and _bgm_phase_1_2 != null:
+		MusicManager.play_boss_music(_bgm_phase_1_2, null, 0.45)
 
 	_play_anim(&"telegraph")
 	play_one_shot_sfx(roar_sfx, -1.0, 0.03)
@@ -288,6 +296,7 @@ func start_encounter() -> void:
 func reset_boss() -> void:
 	super.reset_boss()
 	_clear_spawned_hazards()
+	_clear_telegraph_visuals()
 	global_position = _spawn_origin
 	velocity = Vector2.ZERO
 	boss_state = BossState.INACTIVE
@@ -303,8 +312,16 @@ func reset_boss() -> void:
 	if _contact_shape != null:
 		_contact_shape.set_deferred(&"disabled", true)
 	if _aura_particles != null:
+		_aura_particles.amount = 20
+		_aura_particles.speed_scale = 1.0
+		_aura_particles.scale_amount_max = 3.0
+		_aura_particles.color = Color(1.0, 0.56, 0.16, 0.85)
 		_aura_particles.emitting = true
+	modulate = Color.WHITE
+	if _sprite != null:
+		_sprite.modulate = Color.WHITE
 	EventBus.boss_stagger_changed.emit(boss_id, false, 0.0)
+	_apply_arena_mood(false)
 	set_facing_direction(-1)
 	_play_anim(&"idle")
 
@@ -444,41 +461,53 @@ func _pick_and_start_next_attack() -> void:
 func _enter_idle(duration: float) -> void:
 	boss_state = BossState.IDLE
 	_timer = duration
+	_clear_telegraph_visuals()
 	_set_halberd_hitbox_active(false, _get_attack_damage())
-	_play_anim(&"idle", 1.15 if current_phase >= 2 else 1.0)
+	_play_anim(&"idle", 1.35 if current_phase >= 3 else (1.15 if current_phase == 2 else 1.0))
 
 
 func _enter_recover(duration: float) -> void:
 	boss_state = BossState.RECOVER
 	_timer = duration
+	_clear_telegraph_visuals()
 	_set_halberd_hitbox_active(false, _get_attack_damage())
-	_play_anim(&"idle", 1.15 if current_phase >= 2 else 1.0)
+	_play_anim(&"idle", 1.35 if current_phase >= 3 else (1.15 if current_phase == 2 else 1.0))
 
 
 func _enter_phase_transition(new_phase: int) -> void:
 	current_phase = new_phase
 	boss_state = BossState.PHASE_TRANSITION
-	_timer = 1.0 if new_phase >= 3 else 0.85
+	_timer = 1.45 if new_phase >= 3 else 0.95
 	_invulnerable = true
+	_clear_telegraph_visuals()
+	_clear_spawned_hazards()
 	_set_halberd_hitbox_active(false, _get_attack_damage())
 	_set_core_light_mode(&"inferno" if new_phase >= 3 else &"enraged")
 	if _aura_particles != null:
-		_aura_particles.amount = 34 if new_phase >= 3 else 24
-		_aura_particles.speed_scale = 1.6 if new_phase >= 3 else 1.25
-		_aura_particles.color = Color(1.0, 0.34, 0.14, 0.95) if new_phase >= 3 else Color(1.0, 0.56, 0.18, 0.9)
+		_aura_particles.amount = 52 if new_phase >= 3 else 28
+		_aura_particles.speed_scale = 1.85 if new_phase >= 3 else 1.25
+		_aura_particles.scale_amount_max = 4.2 if new_phase >= 3 else 3.4
+		_aura_particles.color = Color(1.0, 0.28, 0.08, 0.98) if new_phase >= 3 else Color(1.0, 0.56, 0.18, 0.92)
+	if _sprite != null and new_phase >= 3:
+		_sprite.modulate = Color(1.16, 0.86, 0.78, 1.0)
 	EventBus.boss_stagger_changed.emit(boss_id, false, 0.0)
 	_play_anim(&"telegraph")
-	play_telegraph(0.6, Color(1.0, 0.3, 0.12, 1.0) if new_phase >= 3 else Color(1.0, 0.55, 0.16, 1.0))
+	play_telegraph(0.85, Color(1.0, 0.28, 0.10, 1.0) if new_phase >= 3 else Color(1.0, 0.55, 0.16, 1.0))
 	play_one_shot_sfx(roar_sfx, 0.0, 0.04)
-	_trigger_burst(Color(1.0, 0.32, 0.12, 1.0) if new_phase >= 3 else Color(1.0, 0.48, 0.14, 1.0))
-	_spawn_vfx(&"spore_burst", global_position + Vector2(0.0, -32.0), false, Color(1.0, 0.42, 0.12, 1.0), Vector2(1.6, 1.6))
-	Juice.screen_shake(5.5 if new_phase >= 3 else 4.8, 0.42)
-	if new_phase >= 3:
-		Juice.flash_screen(Color(1.0, 0.32, 0.12, 1.0), 0.32, 0.32)
-	var banner_txt: String = "PHASE III: CINDER INFERNO" if new_phase >= 3 else "PHASE II: ANTLER PYRE"
-	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -68.0), banner_txt, Color(1.0, 0.45, 0.18, 1.0) if new_phase >= 3 else Color(1.0, 0.68, 0.24, 1.0))
 	if MusicManager != null:
+		if _sfx_phase_sting != null:
+			MusicManager.play_stinger(_sfx_phase_sting, 0.0)
 		MusicManager.set_boss_intensity(new_phase)
+		if new_phase >= 3 and _bgm_phase_3 != null:
+			MusicManager.crossfade_music(_bgm_phase_3, 1.2)
+	_trigger_burst(Color(1.0, 0.30, 0.10, 1.0) if new_phase >= 3 else Color(1.0, 0.48, 0.14, 1.0))
+	_spawn_vfx(&"spore_burst", global_position + Vector2(0.0, -32.0), false, Color(1.0, 0.40, 0.10, 1.0), Vector2(2.0, 2.0) if new_phase >= 3 else Vector2(1.5, 1.5))
+	Juice.screen_shake(6.2 if new_phase >= 3 else 4.8, 0.52)
+	if new_phase >= 3:
+		Juice.flash_screen(Color(1.0, 0.32, 0.10, 1.0), 0.42, 0.40)
+		_apply_arena_mood(true)
+	var banner_txt: String = "PHASE III: CINDER INFERNO" if new_phase >= 3 else "PHASE II: ANTLER PYRE"
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -72.0), banner_txt, Color(1.0, 0.42, 0.14, 1.0) if new_phase >= 3 else Color(1.0, 0.70, 0.24, 1.0))
 
 
 # ---------------------------------------------------------------------------
@@ -487,14 +516,17 @@ func _enter_phase_transition(new_phase: int) -> void:
 
 func _start_charge_telegraph() -> void:
 	boss_state = BossState.CHARGE_TELEGRAPH
-	_timer = 0.50 if current_phase == 1 else 0.40
+	_timer = 0.52 if current_phase == 1 else 0.42
 	_face_player()
 	_play_anim(&"telegraph")
-	play_telegraph(0.42, Color(1.0, 0.76, 0.26, 1.0))
+	play_telegraph(0.44, Color(1.0, 0.78, 0.28, 1.0))
+	_spawn_charge_lane_telegraph(facing_direction, _timer)
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -58.0), "DOUBLE CHARGE!" if _charges_remaining > 1 else "CHARGE!", Color(1.0, 0.78, 0.28, 1.0))
 	_trigger_burst(Color(1.0, 0.72, 0.22, 1.0))
 
 
 func _begin_charge() -> void:
+	_clear_telegraph_visuals()
 	boss_state = BossState.CHARGE
 	_timer = 0.62
 	_trail_timer = 0.0
@@ -539,18 +571,20 @@ func _process_charge(delta: float, speed_mult: float) -> void:
 
 func _start_cleave_telegraph() -> void:
 	boss_state = BossState.CLEAVE_TELEGRAPH
-	_timer = 0.46 if current_phase == 1 else 0.36
+	_timer = 0.48 if current_phase == 1 else 0.38
 	_face_player()
 	_play_anim(&"telegraph")
-	play_telegraph(0.38, Color(1.0, 0.56, 0.16, 1.0))
+	play_telegraph(0.40, Color(1.0, 0.56, 0.16, 1.0))
+	_spawn_rect_telegraph(Vector2(global_position.x + float(facing_direction) * 28.0, arena_floor_y - 24.0), Vector2(54.0, 44.0), Color(1.0, 0.52, 0.14, 0.34), _timer)
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -58.0), "EMBER CLEAVE!", Color(1.0, 0.60, 0.20, 1.0))
 	_trigger_burst(Color(1.0, 0.58, 0.18, 1.0))
 
 
 func _begin_cleave() -> void:
+	_clear_telegraph_visuals()
 	boss_state = BossState.CLEAVE_ACTIVE
 	_substep = 0
 	_timer = 0.34
-	_face_player()
 	_set_halberd_hitbox_active(true, _get_attack_damage())
 	_play_anim(&"counter_slash")
 	play_one_shot_sfx(_sfx_halberd_swing, -1.0, 0.05)
@@ -618,15 +652,16 @@ func _start_parry_stance() -> void:
 	_play_anim(&"parry_stance")
 	play_telegraph(0.35, Color(1.0, 0.88, 0.34, 1.0))
 	play_one_shot_sfx(_sfx_shield_block, -2.5, 0.04)
+	_spawn_rect_telegraph(Vector2(global_position.x + float(facing_direction) * 18.0, arena_floor_y - 28.0), Vector2(12.0, 50.0), Color(1.0, 0.86, 0.30, 0.52), _timer)
 	_spawn_vfx(&"hit_spark", global_position + Vector2(float(facing_direction) * 16.0, -28.0), facing_direction < 0, Color(1.0, 0.85, 0.35, 1.0))
-	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -58.0), "EMBER GUARD", Color(1.0, 0.84, 0.34, 1.0))
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -58.0), "SHIELD GUARD (DON'T HIT!)", Color(1.0, 0.86, 0.34, 1.0))
 
 
 func _trigger_counter_slash() -> void:
+	_clear_telegraph_visuals()
 	boss_state = BossState.COUNTER_SLASH
 	_substep = 0
 	_timer = 0.42
-	_face_player()
 	_set_halberd_hitbox_active(false, _get_attack_damage())
 	_play_anim(&"telegraph", 1.5)
 	play_one_shot_sfx(_sfx_shield_block, 0.0, 0.04)
@@ -662,6 +697,7 @@ func _process_counter_slash(delta: float, speed_mult: float) -> void:
 
 
 func _enter_stagger(duration: float) -> void:
+	_clear_telegraph_visuals()
 	boss_state = BossState.STAGGER
 	_timer = duration
 	velocity.x = 0.0
@@ -671,13 +707,13 @@ func _enter_stagger(duration: float) -> void:
 	play_one_shot_sfx(_sfx_shield_break, -1.5, 0.04)
 	_trigger_burst(Color(1.0, 0.86, 0.28, 1.0))
 	EventBus.boss_stagger_changed.emit(boss_id, true, duration)
-	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -62.0), "CORE EXPOSED!", Color(1.0, 0.88, 0.25, 1.0))
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -64.0), "STAGGER - CORE EXPOSED! (CRIT)", Color(1.0, 0.90, 0.28, 1.0))
 
 
 func _end_stagger() -> void:
-	_set_core_light_mode(&"enraged" if current_phase >= 2 else &"normal")
+	_set_core_light_mode(&"inferno" if current_phase >= 3 else (&"enraged" if current_phase >= 2 else &"normal"))
 	EventBus.boss_stagger_changed.emit(boss_id, false, 0.0)
-	_enter_idle(0.35 if current_phase == 1 else 0.25)
+	_enter_idle(0.28 if current_phase >= 3 else (0.32 if current_phase == 2 else 0.38))
 
 
 # ---------------------------------------------------------------------------
@@ -686,11 +722,12 @@ func _end_stagger() -> void:
 
 func _start_pyre_telegraph() -> void:
 	boss_state = BossState.PYRE_TELEGRAPH
-	_timer = 0.52
+	_timer = 0.56
 	_face_player()
 	_play_anim(&"telegraph")
-	play_telegraph(0.48, Color(1.0, 0.42, 0.12, 1.0))
+	play_telegraph(0.50, Color(1.0, 0.42, 0.12, 1.0))
 	play_one_shot_sfx(roar_sfx, -4.0, 0.06)
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -62.0), "ANTLER PYRE!", Color(1.0, 0.50, 0.16, 1.0))
 	_trigger_burst(Color(1.0, 0.45, 0.12, 1.0))
 
 
@@ -807,9 +844,12 @@ func _enter_dead_state() -> void:
 	if _aura_particles != null:
 		_aura_particles.emitting = false
 	_set_core_light_mode(&"dim")
+	_apply_arena_mood(false)
 	EventBus.boss_stagger_changed.emit(boss_id, false, 0.0)
 
 	_play_anim(&"death")
+	if MusicManager != null:
+		MusicManager.stop_music(0.4)
 	play_one_shot_sfx(death_sfx, 0.0, 0.03)
 	_trigger_burst(Color(1.0, 0.62, 0.18, 1.0))
 	_spawn_vfx(&"spore_burst", global_position + Vector2(0.0, -32.0), false, Color(1.0, 0.56, 0.14, 1.0), Vector2(1.8, 1.8))
@@ -934,6 +974,9 @@ func _spawn_vfx(anim_name: StringName, pos: Vector2, flip_h: bool = false, tint:
 func _load_boss_audio() -> void:
 	if roar_sfx == null and ResourceLoader.exists(DEFAULT_ROAR_SFX):
 		roar_sfx = load(DEFAULT_ROAR_SFX) as AudioStream
+	_sfx_phase_sting = load(SFX_PHASE_STING) as AudioStream if ResourceLoader.exists(SFX_PHASE_STING) else null
+	_bgm_phase_1_2 = load(BGM_PHASE_1_2_PATH) as AudioStream if ResourceLoader.exists(BGM_PHASE_1_2_PATH) else null
+	_bgm_phase_3 = load(BGM_PHASE_3_PATH) as AudioStream if ResourceLoader.exists(BGM_PHASE_3_PATH) else null
 	_sfx_shield_block = load(SFX_SHIELD_BLOCK) as AudioStream if ResourceLoader.exists(SFX_SHIELD_BLOCK) else null
 	_sfx_shield_break = load(SFX_SHIELD_BREAK) as AudioStream if ResourceLoader.exists(SFX_SHIELD_BREAK) else null
 	_sfx_halberd_swing = load(SFX_HALBERD_SWING) as AudioStream if ResourceLoader.exists(SFX_HALBERD_SWING) else null
@@ -959,20 +1002,24 @@ func get_speed_multiplier() -> float:
 
 func _start_nova_telegraph() -> void:
 	boss_state = BossState.NOVA_TELEGRAPH
-	_timer = 0.50
+	_timer = 0.54
 	_face_player()
 	_play_anim(&"telegraph")
-	play_telegraph(0.45, Color(1.0, 0.36, 0.14, 1.0))
+	play_telegraph(0.48, Color(1.0, 0.36, 0.14, 1.0))
 	_trigger_burst(Color(1.0, 0.42, 0.14, 1.0))
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -64.0), "EMBER NOVA!", Color(1.0, 0.44, 0.14, 1.0))
+	_spawn_nova_aim_telegraph(_timer)
 
 
 func _begin_ember_nova() -> void:
+	_clear_telegraph_visuals()
 	boss_state = BossState.NOVA_ACTIVE
-	_timer = 0.42
+	_timer = 0.48
 	_play_anim(&"counter_slash")
 	play_one_shot_sfx(_sfx_ember_wave, 0.0, 0.04)
+	play_one_shot_sfx(_sfx_pyre_slam, -3.0, 0.05)
 	_trigger_burst(Color(1.0, 0.36, 0.12, 1.0))
-	Juice.screen_shake(4.5, 0.2)
+	Juice.screen_shake(5.0, 0.24)
 	var host: Node = get_parent()
 	if host == null:
 		return
@@ -992,23 +1039,30 @@ func _begin_ember_nova() -> void:
 
 		var col := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
-		rect.size = Vector2(90.0, 14.0)
+		rect.size = Vector2(180.0, 16.0)
 		col.shape = rect
-		col.position = Vector2(45.0, 0.0)
+		col.position = Vector2(90.0, 0.0)
 		beam.add_child(col)
 
-		var vis := ColorRect.new()
-		vis.size = Vector2(90.0, 12.0)
-		vis.position = Vector2(0.0, -6.0)
-		vis.color = Color(1.0, 0.48, 0.14, 0.92)
-		beam.add_child(vis)
+		var outer := ColorRect.new()
+		outer.size = Vector2(180.0, 16.0)
+		outer.position = Vector2(0.0, -8.0)
+		outer.color = Color(1.0, 0.38, 0.10, 0.90)
+		beam.add_child(outer)
+
+		var core := ColorRect.new()
+		core.size = Vector2(180.0, 6.0)
+		core.position = Vector2(0.0, -3.0)
+		core.color = Color(1.0, 0.90, 0.36, 0.98)
+		beam.add_child(core)
 
 		host.add_child(beam)
 		_spawned_hazards.append(beam)
 		var tw := beam.create_tween()
-		tw.tween_property(vis, "size:x", 90.0, 0.08).from(14.0)
-		tw.tween_interval(0.28)
-		tw.tween_property(vis, "modulate:a", 0.0, 0.12)
+		tw.tween_property(outer, "size:x", 180.0, 0.08).from(18.0)
+		tw.parallel().tween_property(core, "size:x", 180.0, 0.08).from(18.0)
+		tw.tween_interval(0.30)
+		tw.tween_property(beam, "modulate:a", 0.0, 0.12)
 		tw.tween_callback(beam.queue_free)
 
 
@@ -1016,19 +1070,21 @@ func _start_finisher_combo() -> void:
 	boss_state = BossState.FINISHER_COMBO
 	_finisher_step = 0
 	_substep = 0
-	_timer = 0.34
+	_timer = 0.46
 	_face_player()
 	_play_anim(&"telegraph", 1.4)
-	play_telegraph(0.3, Color(1.0, 0.34, 0.12, 1.0))
-	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -64.0), "INFERNO COMBO!", Color(1.0, 0.42, 0.16, 1.0))
+	play_telegraph(0.42, Color(1.0, 0.34, 0.12, 1.0))
+	_spawn_charge_lane_telegraph(facing_direction, _timer)
+	Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -68.0), "INFERNO FINISHER!", Color(1.0, 0.42, 0.14, 1.0))
 
 
 func _process_finisher_combo(delta: float, speed_mult: float) -> void:
 	match _finisher_step:
 		0: # Step 0: Charge 1 windup -> dash
 			if _substep == 0 and _timer <= 0.0:
+				_clear_telegraph_visuals()
 				_substep = 1
-				_timer = 0.42
+				_timer = 0.44
 				_set_halberd_hitbox_active(true, _get_attack_damage())
 				_play_anim(&"charge", 1.3)
 				play_one_shot_sfx(_sfx_dash_charge, -1.0, 0.04)
@@ -1043,13 +1099,15 @@ func _process_finisher_combo(delta: float, speed_mult: float) -> void:
 					_set_halberd_hitbox_active(false, _get_attack_damage())
 					_finisher_step = 1
 					_substep = 0
-					_timer = 0.24
+					_timer = 0.30
 					_face_player()
 					_play_anim(&"telegraph", 1.4)
+					_spawn_rect_telegraph(Vector2(global_position.x + float(facing_direction) * 28.0, arena_floor_y - 24.0), Vector2(54.0, 44.0), Color(1.0, 0.45, 0.12, 0.38), _timer)
 		1: # Step 1: Quick EmberCleave
 			if _substep == 0 and _timer <= 0.0:
+				_clear_telegraph_visuals()
 				_substep = 1
-				_timer = 0.28
+				_timer = 0.30
 				_set_halberd_hitbox_active(true, _get_attack_damage())
 				_play_anim(&"counter_slash", 1.25)
 				play_one_shot_sfx(_sfx_halberd_swing, 0.0, 0.04)
@@ -1059,19 +1117,111 @@ func _process_finisher_combo(delta: float, speed_mult: float) -> void:
 				_set_halberd_hitbox_active(false, _get_attack_damage())
 				_finisher_step = 2
 				_substep = 0
-				_timer = 0.26
+				_timer = 0.30
 				_face_player()
 				_play_anim(&"telegraph", 1.4)
-		2: # Step 2: Final Charge -> Long Stagger exposing molten core!
+				_spawn_charge_lane_telegraph(facing_direction, _timer)
+		2: # Step 2: Final Charge -> Long 3.0s Stagger exposing molten core!
 			if _substep == 0 and _timer <= 0.0:
+				_clear_telegraph_visuals()
 				_substep = 1
-				_timer = 0.44
+				_timer = 0.46
 				_set_halberd_hitbox_active(true, _get_attack_damage())
 				_play_anim(&"charge", 1.35)
 				play_one_shot_sfx(_sfx_dash_charge, -1.0, 0.04)
 			elif _substep == 1:
 				velocity.x = float(facing_direction) * charge_speed * 1.3 * speed_mult
+				_trail_timer -= delta
+				if _trail_timer <= 0.0:
+					_trail_timer = 0.07
+					_spawn_vfx(&"dash_trail", global_position + Vector2(-float(facing_direction) * 14.0, -28.0), facing_direction < 0, Color(1.0, 0.36, 0.12, 0.90))
 				if is_on_wall() or global_position.x <= arena_left_x + 4.0 or global_position.x >= arena_right_x - 4.0 or _timer <= 0.0:
 					velocity.x = 0.0
 					_set_halberd_hitbox_active(false, _get_attack_damage())
 					_enter_stagger(3.0)
+
+
+# ---------------------------------------------------------------------------
+# Telegraph Visual Helpers
+# ---------------------------------------------------------------------------
+
+func _clear_telegraph_visuals() -> void:
+	for n: Node in _telegraph_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	_telegraph_nodes.clear()
+
+
+func _spawn_rect_telegraph(center_pos: Vector2, rect_size: Vector2, col: Color, dur: float) -> void:
+	var host: Node = get_parent()
+	if host == null:
+		return
+	var r := ColorRect.new()
+	r.size = rect_size
+	r.position = center_pos - rect_size * 0.5
+	r.color = col
+	r.z_index = 4
+	host.add_child(r)
+	_telegraph_nodes.append(r)
+	var tw := r.create_tween()
+	tw.tween_property(r, "color:a", minf(col.a + 0.30, 0.90), dur)
+	tw.tween_callback(r.queue_free)
+
+
+func _spawn_charge_lane_telegraph(dir: int, dur: float) -> void:
+	var lane_len: float = 240.0
+	var start_x: float = global_position.x + float(dir) * 16.0
+	var center_x: float = clampf(start_x + float(dir) * (lane_len * 0.5), arena_left_x + 20.0, arena_right_x - 20.0)
+	_spawn_rect_telegraph(Vector2(center_x, arena_floor_y - 3.0), Vector2(lane_len, 5.0), Color(1.0, 0.62, 0.18, 0.45), dur)
+
+
+func _spawn_nova_aim_telegraph(dur: float) -> void:
+	var host: Node = get_parent()
+	if host == null:
+		return
+	var dirs: Array[Vector2] = [
+		Vector2(-1.0, 0.0),
+		Vector2(-0.707, -0.707),
+		Vector2(0.707, -0.707),
+		Vector2(1.0, 0.0),
+	]
+	for d: Vector2 in dirs:
+		var holder := Node2D.new()
+		holder.global_position = global_position + Vector2(0.0, -30.0)
+		holder.rotation = d.angle()
+		holder.z_index = 4
+		var line := ColorRect.new()
+		line.size = Vector2(180.0, 4.0)
+		line.position = Vector2(0.0, -2.0)
+		line.color = Color(1.0, 0.78, 0.24, 0.58)
+		holder.add_child(line)
+		host.add_child(holder)
+		_telegraph_nodes.append(holder)
+		var tw := holder.create_tween()
+		tw.tween_property(line, "color:a", 0.95, dur)
+		tw.tween_callback(holder.queue_free)
+
+
+func _apply_arena_mood(use_inferno: bool) -> void:
+	if not is_inside_tree():
+		return
+	var current_room: Room = get_tree().current_scene as Room
+	if current_room == null:
+		return
+	if not use_inferno:
+		RoomMood.apply_to_room(current_room)
+		return
+	if current_room.atmosphere_rig != null:
+		var preset: RoomMood = RoomMood.get_preset(RoomMood.PRESET_DIM_AMBER_RED)
+		current_room.atmosphere_rig.apply_mood_preset(
+			preset,
+			preset.ambient_color,
+			false,
+			current_room.enable_post_process,
+			current_room.enable_vignette,
+			current_room.camera_limits
+		)
+	var post_fx_node: Node = current_room.get_node_or_null("/root/PostFX")
+	if post_fx_node is PostFXController:
+		var inferno_preset: RoomMood = RoomMood.get_preset(RoomMood.PRESET_DIM_AMBER_RED)
+		(post_fx_node as PostFXController).apply_settings(inferno_preset.post_fx_settings)

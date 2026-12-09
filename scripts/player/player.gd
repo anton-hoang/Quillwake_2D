@@ -273,6 +273,11 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Check lingering hazard overlaps once i-frames wear off.
+	if current_state != State.DEAD:
+		var cur_room: Room = get_tree().current_scene as Room
+		if cur_room != null and global_position.y > float(cur_room.camera_limits.end.y) + 32.0:
+			die_from_pit()
+			return
 	if current_state != State.DEAD and _invincibility_timer <= 0.0 and not _skill_invulnerable and current_state != State.DASH:
 		_check_overlapping_hazards()
 
@@ -796,6 +801,25 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		_invincibility_timer = stats.invincibility_duration
 		_blink_timer = stats.blink_interval
 		_change_state(State.HURT)
+
+
+## Immediately kills and respawns the player when falling into a lethal pit or out of bounds.
+func die_from_pit() -> void:
+	if current_state == State.DEAD:
+		return
+	_cancel_focus_heal()
+	if not GameState.god_mode:
+		health_exact = 0.0
+		health = 0
+		GameState.current_hp_exact = 0.0
+		GameState.current_hp = 0
+		var max_hp_val: int = _get_effective_max_hp()
+		health_changed.emit(0, max_hp_val)
+		EventBus.player_health_changed.emit(0, max_hp_val)
+		EventBus.player_damaged.emit(max_hp_val, 0, max_hp_val, global_position)
+	velocity = Vector2.ZERO
+	_play_player_status_sfx(_death_sfx_stream, 0.0)
+	_change_state(State.DEAD)
 
 
 ## Restores health masks up to the effective max HP and emits `health_changed`.
@@ -1524,7 +1548,7 @@ func _spawn_death_mask_shatter() -> void:
 
 
 func _begin_death_respawn() -> void:
-	await get_tree().create_timer(stats.death_respawn_delay).timeout
+	await get_tree().create_timer(stats.death_respawn_delay, false, false, true).timeout
 	if is_inside_tree():
 		RoomManager.respawn_at_checkpoint(0.45)
 
@@ -1560,7 +1584,12 @@ func _check_overlapping_hazards() -> void:
 
 
 func _handle_damage_area(area: Area2D) -> void:
-	if area == null or current_state == State.DEAD or _invincibility_timer > 0.0 or _skill_invulnerable or current_state == State.DASH:
+	if area == null or current_state == State.DEAD:
+		return
+	if area is HazardZone and (area as HazardZone).lethal_pit:
+		die_from_pit()
+		return
+	if _invincibility_timer > 0.0 or _skill_invulnerable or current_state == State.DASH:
 		return
 	var dmg: int = 1
 	if "damage" in area:

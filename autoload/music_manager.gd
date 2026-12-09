@@ -20,9 +20,11 @@ const SILENT_DB: float = -40.0
 @export var audio_bus: StringName = &"Master"
 
 var _player: AudioStreamPlayer = null
+var _alt_player: AudioStreamPlayer = null
 var _layer_player: AudioStreamPlayer = null
 var _stinger_player: AudioStreamPlayer = null
 var _fade_tween: Tween = null
+var _alt_fade_tween: Tween = null
 var _layer_tween: Tween = null
 var _current_stream: AudioStream = null
 var _is_paused_ducked: bool = false
@@ -38,8 +40,16 @@ func _ready() -> void:
 	_player.bus = String(audio_bus)
 	_player.volume_db = SILENT_DB
 	_player.process_mode = Node.PROCESS_MODE_ALWAYS
-	_player.finished.connect(_on_stream_finished)
+	_player.finished.connect(_on_player_finished.bind(0))
 	add_child(_player)
+
+	_alt_player = AudioStreamPlayer.new()
+	_alt_player.name = "BgmAltPlayer"
+	_alt_player.bus = String(audio_bus)
+	_alt_player.volume_db = SILENT_DB
+	_alt_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	_alt_player.finished.connect(_on_player_finished.bind(1))
+	add_child(_alt_player)
 
 	_layer_player = AudioStreamPlayer.new()
 	_layer_player.name = "BgmLayerPlayer"
@@ -63,21 +73,45 @@ func _ready() -> void:
 
 
 ## Plays `stream` with looping enabled and optional fade-in/crossfade duration.
-## Does nothing if the exact same stream is already playing.
+## Uses overlapping dual-player crossfading when another track is already playing.
 func play_music(stream: AudioStream, fade_time: float = 1.0) -> void:
 	if stream == null or _player == null:
 		return
-	if _current_stream == stream and _player.playing:
+	if _is_same_stream(_current_stream, stream) and _player.playing:
+		_ensure_no_extra_players_running()
 		return
 
 	_enable_looping(stream)
 	_current_stream = stream
 
 	var target_db: float = _get_target_volume_db()
-	if _fade_tween != null and _fade_tween.is_valid():
-		_fade_tween.kill()
+	_kill_fade_tween()
 
-	if _player.playing and fade_time > 0.05:
+	if _player.playing and _alt_player != null and fade_time > 0.05:
+		_kill_alt_fade_tween()
+		if _alt_player.playing:
+			_alt_player.stop()
+
+		var old_player: AudioStreamPlayer = _player
+		_player = _alt_player
+		_alt_player = old_player
+
+		_player.stream = stream
+		_player.pitch_scale = 1.0
+		_player.volume_db = SILENT_DB
+		_player.play()
+
+		_alt_fade_tween = create_tween()
+		_alt_fade_tween.set_ignore_time_scale(true)
+		_alt_fade_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		_alt_fade_tween.tween_property(old_player, "volume_db", SILENT_DB, fade_time)
+		_alt_fade_tween.tween_callback(old_player.stop)
+
+		_fade_tween = create_tween()
+		_fade_tween.set_ignore_time_scale(true)
+		_fade_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		_fade_tween.tween_property(_player, "volume_db", target_db, fade_time)
+	elif _player.playing and fade_time > 0.05:
 		var half: float = fade_time * 0.5
 		_fade_tween = create_tween()
 		_fade_tween.set_ignore_time_scale(true)
@@ -86,6 +120,7 @@ func play_music(stream: AudioStream, fade_time: float = 1.0) -> void:
 		_fade_tween.tween_callback(_swap_and_start_stream.bind(stream))
 		_fade_tween.tween_property(_player, "volume_db", target_db, half)
 	else:
+		_ensure_no_extra_players_running()
 		_swap_and_start_stream(stream)
 		if fade_time > 0.01:
 			_player.volume_db = SILENT_DB
@@ -97,12 +132,22 @@ func play_music(stream: AudioStream, fade_time: float = 1.0) -> void:
 			_player.volume_db = target_db
 
 
-## Smoothly fades out and stops the active background track.
+## Smoothly crossfades to `stream` without dipping to silence between tracks.
+func crossfade_music(stream: AudioStream, fade_time: float = 1.2) -> void:
+	play_music(stream, fade_time)
+
+
+## Smoothly fades out and stops all active background tracks.
 func stop_music(fade_time: float = 0.8) -> void:
+	_current_stream = null
+	_kill_fade_tween()
+	_kill_alt_fade_tween()
+	if _alt_player != null and _alt_player.playing:
+		_alt_player.stop()
+	if _layer_player != null and _layer_player.playing:
+		_layer_player.stop()
 	if _player == null or not _player.playing:
 		return
-	if _fade_tween != null and _fade_tween.is_valid():
-		_fade_tween.kill()
 	if fade_time > 0.01:
 		_fade_tween = create_tween()
 		_fade_tween.set_ignore_time_scale(true)
@@ -132,10 +177,11 @@ func _swap_and_start_stream(stream: AudioStream) -> void:
 	_player.play()
 
 
-func _on_stream_finished() -> void:
+func _on_player_finished(slot: int) -> void:
 	# Safety fallback loop if stream format did not honor native loop flag.
-	if _player != null and _current_stream != null and not _player.playing:
-		_player.play()
+	var target_player: AudioStreamPlayer = _player if ((slot == 0 and _player != null and _player.name == "BgmPlayer") or (slot == 1 and _player != null and _player.name == "BgmAltPlayer")) else null
+	if target_player != null and _current_stream != null and target_player.stream == _current_stream and not target_player.playing:
+		target_player.play()
 
 
 func _on_game_paused_changed(is_paused: bool) -> void:
@@ -186,35 +232,71 @@ func play_default_music(fade_time: float = 1.2) -> void:
 		play_music(default_bgm, fade_time)
 
 
-## Starts boss music with an optional secondary stem layer for higher phases.
-func play_boss_music(stream: AudioStream, layer_stream: AudioStream = null, fade_time: float = 0.9) -> void:
+## Starts boss music after cleanly stopping exploration BGM so tracks never overlap.
+func play_boss_music(stream: AudioStream, layer_stream: AudioStream = null, fade_time: float = 0.5) -> void:
 	_boss_phase_boost_db = 0.0
 	if _player != null:
 		_player.pitch_scale = 1.0
-	play_music(stream, fade_time)
-	if _layer_player != null:
+	if stream != null and _is_same_stream(_current_stream, stream) and _player != null and _player.playing:
+		_ensure_no_extra_players_running()
+		return
+
+	# Hard-stop exploration/outgoing BGM immediately so normal game music never overlaps boss music.
+	_kill_fade_tween()
+	_kill_alt_fade_tween()
+	if _player != null and _player.playing:
+		_player.stop()
+	if _alt_player != null and _alt_player.playing:
+		_alt_player.stop()
+	if _layer_player != null and _layer_player.playing:
 		_layer_player.stop()
-		if layer_stream != null:
-			_enable_looping(layer_stream)
-			_layer_player.stream = layer_stream
-			_layer_player.volume_db = SILENT_DB
-			_layer_player.play()
+	_current_stream = null
+
+	if stream != null:
+		play_music(stream, fade_time)
+	if _layer_player != null and layer_stream != null:
+		_enable_looping(layer_stream)
+		_layer_player.stream = layer_stream
+		_layer_player.volume_db = SILENT_DB
+		_layer_player.play()
 
 
-## Adjusts boss music intensity at Phase 2 and Phase 3.
+func _kill_fade_tween() -> void:
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade_tween = null
+
+
+func _kill_alt_fade_tween() -> void:
+	if _alt_fade_tween != null and _alt_fade_tween.is_valid():
+		_alt_fade_tween.kill()
+	_alt_fade_tween = null
+
+
+func _ensure_no_extra_players_running() -> void:
+	_kill_alt_fade_tween()
+	if _alt_player != null and _alt_player.playing:
+		_alt_player.stop()
+
+
+func _is_same_stream(a: AudioStream, b: AudioStream) -> bool:
+	if a == null or b == null:
+		return false
+	if a == b:
+		return true
+	return not a.resource_path.is_empty() and a.resource_path == b.resource_path
+
+
+## Adjusts boss music intensity at Phase 2 and Phase 3 without detuning D-minor pitch.
 func set_boss_intensity(phase: int) -> void:
 	if phase >= 3:
-		_boss_phase_boost_db = 3.5
-		if _player != null:
-			_player.pitch_scale = 1.04
+		_boss_phase_boost_db = 2.5
 	elif phase == 2:
-		_boss_phase_boost_db = 2.0
-		if _player != null:
-			_player.pitch_scale = 1.02
+		_boss_phase_boost_db = 1.5
 	else:
 		_boss_phase_boost_db = 0.0
-		if _player != null:
-			_player.pitch_scale = 1.0
+	if _player != null:
+		_player.pitch_scale = 1.0
 	_tween_to_target_volume(0.6)
 	if _layer_player != null and _layer_player.playing:
 		if _layer_tween != null and _layer_tween.is_valid():
