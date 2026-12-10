@@ -6,7 +6,6 @@ signal closed()
 
 const CELL_SIZE: Vector2 = Vector2(34.0, 20.0)
 const CELL_GAP: Vector2 = Vector2(6.0, 6.0)
-const TOTAL_WORLD_ROOMS: int = 13
 
 ## Room filename -> true for rooms containing a Checkpoint stone tablet.
 const CHECKPOINT_ROOMS: Dictionary = {
@@ -17,6 +16,7 @@ const CHECKPOINT_ROOMS: Dictionary = {
 	"room_07_mycelium_cistern.tscn": true,
 	"room_10_ashen_canopy_bridge.tscn": true,
 	"room_11_ashen_canopy_hollow.tscn": true,
+	"room_14_iron_gantry_approach.tscn": true,
 }
 
 ## Room filename -> Skill ID for rooms containing a Skill Shrine.
@@ -91,7 +91,7 @@ func _rebuild_map() -> void:
 
 	var visited: Dictionary = GameState.get_visited_rooms()
 	var room_count: int = visited.size()
-	var denom: int = maxi(TOTAL_WORLD_ROOMS, room_count)
+	var denom: int = maxi(GameState.TOTAL_WORLD_ROOMS, room_count)
 	var explored_pct: int = clampi(roundi(float(room_count) / float(denom) * 100.0), 0, 100)
 	_info_label.text = "EXPLORED: %d/%d (%d%%) | SHARDS: %d/%d" % [
 		room_count,

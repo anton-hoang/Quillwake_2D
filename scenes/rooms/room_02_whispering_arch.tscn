@@ -57,7 +57,7 @@ spawn_id = &"from_east"
 facing_direction = -1
 
 [node name="SpawnFromSouthShortcut" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
-position = Vector2(440, 256)
+position = Vector2(364, 156)
 script = ExtResource("4_spawn_point")
 spawn_id = &"from_south_shortcut"
 facing_direction = -1
@@ -75,10 +75,12 @@ target_spawn_id = &"from_west"
 direction = 1
 
 [node name="DoorSouthBelfry" parent="Doors" instance=ExtResource("2_room_door")]
-position = Vector2(468, 236)
+position = Vector2(388, 136)
 target_room_path = "res://scenes/rooms/room_08_ember_belfry.tscn"
 target_spawn_id = &"from_north_shortcut"
 direction = 1
+require_interact = true
+interact_prompt = "[E] Ember Belfry"
 
 [node name="SporeBloomShrine" parent="Props" instance=ExtResource("17_skill_shrine")]
 position = Vector2(328, 165)

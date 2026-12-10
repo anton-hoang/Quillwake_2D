@@ -7,7 +7,7 @@ extends Node
 
 const MAX_EMBER_SHARDS: int = 4
 const MAX_EQUIPPED_CHARMS: int = 2
-const TOTAL_WORLD_ROOMS: int = 12
+const TOTAL_WORLD_ROOMS: int = 15
 const WORLD_ROOM_IDS: Array[String] = [
 	"mosswake_yards_01",
 	"mosswake_yards_02",
@@ -15,12 +15,15 @@ const WORLD_ROOM_IDS: Array[String] = [
 	"rootmother_sanctum_01",
 	"skyfall_crypt_05",
 	"rust_foundry_01",
+	"crane_yard_arena",
 	"mycelium_cistern_01",
 	"ember_belfry_01",
 	"ashen_canopy_01",
 	"ashen_canopy_02",
 	"ashen_canopy_03",
 	"ashen_canopy_04",
+	"iron_scaffold_01",
+	"iron_scaffold_02",
 ]
 const DEFAULT_MAX_HP: int = 5
 const DEFAULT_MAX_ENERGY: float = 100.0
@@ -293,7 +296,7 @@ func get_visited_room_count() -> int:
 	return visited_rooms.size()
 
 
-## Returns how many of the 8 canonical world rooms have been visited.
+## Returns how many of the canonical world rooms have been visited.
 func get_world_visited_room_count() -> int:
 	var count: int = 0
 	for id_str: String in WORLD_ROOM_IDS:
