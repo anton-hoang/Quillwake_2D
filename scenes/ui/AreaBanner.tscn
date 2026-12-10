@@ -16,7 +16,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="BannerFrame" type="NinePatchRect" parent="CenterContainer"]
-custom_minimum_size = Vector2(224, 46)
+custom_minimum_size = Vector2(268, 46)
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("2_banner_frame")

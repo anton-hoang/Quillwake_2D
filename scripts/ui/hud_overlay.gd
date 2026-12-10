@@ -1,12 +1,10 @@
 class_name HudOverlay
 extends Control
-## Top-left gameplay HUD displaying the skill/ability icon frame, health masks,
+## Top-left gameplay HUD displaying the skill/ability icon frame, red health bar,
 ## special-skill energy bar, 4 radial-cooldown special skill slots, and Ember Shard progress.
 
 const SKILL_SLOT_COUNT: int = 4
 
-@export var mask_full_texture: Texture2D
-@export var mask_empty_texture: Texture2D
 @export var icon_default_skill: Texture2D
 @export var icon_double_jump: Texture2D
 @export var icon_dash: Texture2D
@@ -24,9 +22,9 @@ const SKILL_SLOT_COUNT: int = 4
 ## Duration in seconds of the ready flash tween.
 @export_range(0.05, 0.6, 0.02) var ready_flash_duration: float = 0.24
 
-var _mask_nodes: Array[TextureRect] = []
 var _shake_tween: Tween = null
-var _base_masks_x: float = 0.0
+var _health_lag_tween: Tween = null
+var _base_health_x: float = 0.0
 var _low_hp_active: bool = false
 var _low_hp_pulse_time: float = 0.0
 var _low_hp_edges: Array[ColorRect] = []
@@ -44,7 +42,10 @@ const SLOT_KEY_LABELS: Array[String] = ["U", "I", "O", "P"]
 
 @onready var _skill_icon: TextureRect = $TopLeftMargin/RootRow/SkillColumn/AbilityFrame/SkillIcon
 @onready var _ability_pips: Label = $TopLeftMargin/RootRow/SkillColumn/AbilityPips
-@onready var _masks_row: HBoxContainer = $TopLeftMargin/RootRow/VitalsColumn/MasksRow
+@onready var _health_bar_row: HBoxContainer = $TopLeftMargin/RootRow/VitalsColumn/HealthBarRow
+@onready var _health_lag_bar: ProgressBar = $TopLeftMargin/RootRow/VitalsColumn/HealthBarRow/HealthBarFrame/HealthLagBar
+@onready var _health_bar: ProgressBar = $TopLeftMargin/RootRow/VitalsColumn/HealthBarRow/HealthBarFrame/HealthBar
+@onready var _health_label: Label = $TopLeftMargin/RootRow/VitalsColumn/HealthBarRow/HealthLabel
 @onready var _energy_bar: ProgressBar = $TopLeftMargin/RootRow/VitalsColumn/EnergyBarFrame/EnergyBar
 @onready var _skill_slots_row: HBoxContainer = $TopLeftMargin/RootRow/VitalsColumn/SkillSlotsRow
 @onready var _shard_label: Label = $TopLeftMargin/RootRow/VitalsColumn/ShardRow/ShardCountLabel
@@ -52,7 +53,7 @@ const SLOT_KEY_LABELS: Array[String] = ["U", "I", "O", "P"]
 
 
 func _ready() -> void:
-	_base_masks_x = _masks_row.position.x
+	_base_health_x = _health_bar_row.position.x
 	_cache_skill_slot_nodes()
 	_build_low_hp_vignette()
 
@@ -70,9 +71,9 @@ func _ready() -> void:
 	refresh_all()
 
 
-## Refreshes masks, energy bar, ability frame, special skill slots, and shard readout from GameState.
+## Refreshes health bar, energy bar, ability frame, special skill slots, and shard readout from GameState.
 func refresh_all() -> void:
-	_update_masks(GameState.current_hp, GameState.max_hp)
+	_update_health_bar(GameState.current_hp, GameState.max_hp, false)
 	_on_player_energy_changed(GameState.energy, GameState.max_energy)
 	_refresh_skill_frame()
 	_sync_slots_from_active_player()
@@ -116,12 +117,12 @@ func _sync_slots_from_active_player() -> void:
 
 
 func _on_player_health_changed(current_hp: int, max_hp: int) -> void:
-	_update_masks(current_hp, max_hp)
+	_update_health_bar(current_hp, max_hp, true)
 
 
 func _on_player_damaged(_amount: int, current_hp: int, max_hp: int, _source_pos: Vector2) -> void:
-	_update_masks(current_hp, max_hp)
-	_shake_masks()
+	_update_health_bar(current_hp, max_hp, true)
+	_shake_health_bar()
 
 
 func _on_player_energy_changed(current_energy: float, max_energy: float) -> void:
@@ -231,47 +232,29 @@ func _play_slot_ready_flash(slot_index: int) -> void:
 	_slot_flash_tweens[slot_index] = tween
 
 
-func _update_masks(current_hp: int, max_hp: int) -> void:
-	var target_count: int = maxi(max_hp, 1)
-	if _mask_nodes.size() != target_count:
-		for child: Node in _masks_row.get_children():
-			child.queue_free()
-		_mask_nodes.clear()
+func _update_health_bar(_current_hp: int, max_hp: int, animate_lag: bool) -> void:
+	var target_max: float = float(maxi(max_hp, 1))
+	var exact_hp: float = clampf(GameState.current_hp_exact, 0.0, target_max)
 
-		for _i: int in range(target_count):
-			var tex_rect: TextureRect = TextureRect.new()
-			tex_rect.custom_minimum_size = Vector2(16, 16)
-			tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-			tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_masks_row.add_child(tex_rect)
-			_mask_nodes.append(tex_rect)
+	_health_bar.max_value = target_max
+	_health_bar.value = exact_hp
+	_health_lag_bar.max_value = target_max
 
-	var exact_hp: float = clampf(GameState.current_hp_exact, 0.0, float(target_count))
-	for i: int in range(_mask_nodes.size()):
-		var mask_rect: TextureRect = _mask_nodes[i]
-		var half_cover: ColorRect = mask_rect.get_node_or_null("HalfCover") as ColorRect
-		if float(i + 1) <= exact_hp + 0.01:
-			mask_rect.texture = mask_full_texture
-			mask_rect.modulate = Color.WHITE
-			if half_cover != null:
-				half_cover.visible = false
-		elif float(i) < exact_hp - 0.01:
-			mask_rect.texture = mask_full_texture
-			mask_rect.modulate = Color(1.0, 0.88, 0.65, 1.0)
-			if half_cover == null:
-				half_cover = ColorRect.new()
-				half_cover.name = "HalfCover"
-				half_cover.color = Color(0.05, 0.07, 0.07, 0.88)
-				half_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				half_cover.position = Vector2(8.0, 0.0)
-				half_cover.size = Vector2(8.0, 16.0)
-				mask_rect.add_child(half_cover)
-			half_cover.visible = true
-		else:
-			mask_rect.texture = mask_empty_texture
-			mask_rect.modulate = Color(0.85, 0.88, 0.86, 0.92)
-			if half_cover != null:
-				half_cover.visible = false
+	if not animate_lag or exact_hp >= _health_lag_bar.value:
+		if _health_lag_tween != null and _health_lag_tween.is_valid():
+			_health_lag_tween.kill()
+		_health_lag_bar.value = exact_hp
+	else:
+		if _health_lag_tween != null and _health_lag_tween.is_valid():
+			_health_lag_tween.kill()
+		_health_lag_tween = create_tween()
+		_health_lag_tween.tween_interval(0.12)
+		_health_lag_tween.tween_property(_health_lag_bar, "value", exact_hp, 0.34).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	if _health_label != null:
+		var is_whole: bool = absf(exact_hp - roundf(exact_hp)) < 0.05
+		var hp_str: String = str(int(roundf(exact_hp))) if is_whole else "%.1f" % exact_hp
+		_health_label.text = "%s/%d" % [hp_str, int(target_max)]
 
 	_set_low_hp_active(exact_hp <= 1.0)
 
@@ -359,11 +342,11 @@ func _refresh_orbs() -> void:
 		_orb_label.text = str(GameState.moss_orbs)
 
 
-func _shake_masks() -> void:
+func _shake_health_bar() -> void:
 	if _shake_tween != null and _shake_tween.is_valid():
 		_shake_tween.kill()
 	_shake_tween = create_tween()
-	_shake_tween.tween_property(_masks_row, "position:x", _base_masks_x - 2.0, 0.04)
-	_shake_tween.tween_property(_masks_row, "position:x", _base_masks_x + 2.0, 0.04)
-	_shake_tween.tween_property(_masks_row, "position:x", _base_masks_x - 1.0, 0.04)
-	_shake_tween.tween_property(_masks_row, "position:x", _base_masks_x, 0.04)
+	_shake_tween.tween_property(_health_bar_row, "position:x", _base_health_x - 2.0, 0.04)
+	_shake_tween.tween_property(_health_bar_row, "position:x", _base_health_x + 2.0, 0.04)
+	_shake_tween.tween_property(_health_bar_row, "position:x", _base_health_x - 1.0, 0.04)
+	_shake_tween.tween_property(_health_bar_row, "position:x", _base_health_x, 0.04)
