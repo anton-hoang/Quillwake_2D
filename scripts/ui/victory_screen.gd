@@ -2,7 +2,7 @@ class_name VictoryScreen
 extends CanvasLayer
 ## Ending summary screen shown after interacting with the Waking Altar.
 ##
-## Displays Play Time, Rooms Explored (X/8), Ember Shards (X/4), and Deaths,
+## Displays Play Time, Rooms Explored (X/15), Ember Shards (X/4), and Deaths,
 ## with buttons to Continue Exploring or Return to Main Menu.
 
 signal continued_exploring()
