@@ -1,0 +1,57 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/arc_drone.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/enemies/contact_hitbox.gd" id="2_contact"]
+[ext_resource type="Script" path="res://scripts/systems/drop_entry.gd" id="3_drop"]
+[ext_resource type="PackedScene" path="res://scenes/props/MossOrbPickup.tscn" id="4_orb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemy_arc_drone.png" id="5_tex"]
+[ext_resource type="Material" path="res://resources/SpriteOutline.tres" id="6_outline"]
+
+[sub_resource type="Resource" id="Resource_drop"]
+script = ExtResource("3_drop")
+pickup_scene = ExtResource("4_orb")
+drop_chance = 1.0
+min_count = 2
+max_count = 2
+
+[sub_resource type="CircleShape2D" id="Circle_body"]
+radius = 8.5
+
+[sub_resource type="CircleShape2D" id="Circle_contact"]
+radius = 7.5
+
+[node name="ArcDrone" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+max_health = 4
+chase_range = 175.0
+attack_range = 165.0
+attack_cooldown = 1.95
+drop_table = Array[ExtResource("3_drop")]([SubResource("Resource_drop")])
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Circle_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+material = ExtResource("6_outline")
+texture = ExtResource("5_tex")
+hframes = 2
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 8
+
+[node name="HurtboxShape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("Circle_body")
+
+[node name="ContactDamageArea" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_contact")
+damage = 1
+
+[node name="ContactShape" type="CollisionShape2D" parent="ContactDamageArea"]
+shape = SubResource("Circle_contact")
