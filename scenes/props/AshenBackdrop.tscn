@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[node name="AshenBackdrop" type="Node2D"]
+z_index = -34
+
+[node name="SkyBandTop" type="ColorRect" parent="."]
+offset_right = 960.0
+offset_bottom = 96.0
+color = Color(0.08, 0.04, 0.05, 0.92)
+
+[node name="SkyBandMid" type="ColorRect" parent="."]
+offset_top = 96.0
+offset_right = 960.0
+offset_bottom = 176.0
+color = Color(0.16, 0.06, 0.05, 0.85)
+
+[node name="SkyBandHorizon" type="ColorRect" parent="."]
+offset_top = 176.0
+offset_right = 960.0
+offset_bottom = 228.0
+color = Color(0.28, 0.1, 0.06, 0.78)
+
+[node name="MoltenChasmGlow" type="ColorRect" parent="."]
+offset_top = 228.0
+offset_right = 960.0
+offset_bottom = 272.0
+color = Color(0.62, 0.2, 0.07, 0.65)
+
+[node name="Spire1" type="ColorRect" parent="."]
+offset_left = 72.0
+offset_top = 34.0
+offset_right = 112.0
+offset_bottom = 240.0
+color = Color(0.06, 0.03, 0.04, 0.85)
+
+[node name="Spire2" type="ColorRect" parent="."]
+offset_left = 244.0
+offset_top = 18.0
+offset_right = 296.0
+offset_bottom = 240.0
+color = Color(0.05, 0.02, 0.03, 0.88)
+
+[node name="ArchBeam1" type="ColorRect" parent="."]
+offset_left = 104.0
+offset_top = 86.0
+offset_right = 252.0
+offset_bottom = 104.0
+color = Color(0.06, 0.03, 0.04, 0.82)
+
+[node name="Spire3" type="ColorRect" parent="."]
+offset_left = 448.0
+offset_top = 42.0
+offset_right = 492.0
+offset_bottom = 240.0
+color = Color(0.06, 0.03, 0.04, 0.85)
+
+[node name="ArchBeam2" type="ColorRect" parent="."]
+offset_left = 288.0
+offset_top = 108.0
+offset_right = 456.0
+offset_bottom = 124.0
+color = Color(0.06, 0.03, 0.04, 0.8)
+
+[node name="Spire4" type="ColorRect" parent="."]
+offset_left = 640.0
+offset_top = 24.0
+offset_right = 696.0
+offset_bottom = 240.0
+color = Color(0.05, 0.02, 0.03, 0.88)
+
+[node name="ArchBeam3" type="ColorRect" parent="."]
+offset_left = 484.0
+offset_top = 92.0
+offset_right = 648.0
+offset_bottom = 108.0
+color = Color(0.06, 0.03, 0.04, 0.82)
+
+[node name="Spire5" type="ColorRect" parent="."]
+offset_left = 812.0
+offset_top = 38.0
+offset_right = 860.0
+offset_bottom = 240.0
+color = Color(0.06, 0.03, 0.04, 0.85)
+
+[node name="MoltenVein1" type="ColorRect" parent="."]
+offset_left = 266.0
+offset_top = 132.0
+offset_right = 272.0
+offset_bottom = 228.0
+color = Color(0.95, 0.36, 0.12, 0.42)
+
+[node name="MoltenVein2" type="ColorRect" parent="."]
+offset_left = 664.0
+offset_top = 124.0
+offset_right = 670.0
+offset_bottom = 228.0
+color = Color(0.95, 0.36, 0.12, 0.42)
+
+[node name="AshEmberParticles" type="CPUParticles2D" parent="."]
+z_index = 4
+position = Vector2(460, 248)
+amount = 28
+lifetime = 4.2
+emission_shape = 3
+emission_rect_extents = Vector2(460, 20)
+direction = Vector2(-0.25, -1)
+spread = 28.0
+gravity = Vector2(0, -8)
+initial_velocity_min = 12.0
+initial_velocity_max = 28.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color = Color(1, 0.56, 0.22, 0.85)

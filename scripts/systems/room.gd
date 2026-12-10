@@ -96,7 +96,7 @@ func _enforce_light_budget() -> void:
 
 
 func _apply_room_light_shafts() -> void:
-	if not override_light_shafts or mood != AtmosphereRig.MOOD_WARM_FOG:
+	if not override_light_shafts or (mood != AtmosphereRig.MOOD_WARM_FOG and mood != RoomMood.PRESET_DIM_AMBER_RED):
 		return
 	if props_container == null:
 		return
