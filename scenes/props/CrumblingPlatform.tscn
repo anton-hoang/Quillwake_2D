@@ -1,24 +1,26 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/crumbling_platform.gd" id="1_crumble"]
+[ext_resource type="Texture2D" path="res://assets/props/crumbling_stone_platform.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(96, 18)
+size = Vector2(64, 12)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_step"]
-size = Vector2(92, 10)
+size = Vector2(60, 8)
 
 [node name="CrumblingPlatform" type="StaticBody2D"]
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1_crumble")
+platform_width = 64.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
 one_way_collision = true
 
 [node name="StepDetector" type="Area2D" parent="."]
-position = Vector2(0, -11)
+position = Vector2(0, -8)
 collision_layer = 0
 collision_mask = 2
 
@@ -27,26 +29,21 @@ shape = SubResource("RectangleShape2D_step")
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="BodyRect" type="ColorRect" parent="Visual"]
-offset_left = -48.0
-offset_top = -9.0
-offset_right = 48.0
-offset_bottom = 9.0
-color = Color(0.28, 0.23, 0.2, 1)
+[node name="StoneSprite" type="Sprite2D" parent="Visual"]
+texture = ExtResource("2_tex")
 
-[node name="TopTrim" type="ColorRect" parent="Visual"]
-offset_left = -48.0
-offset_top = -9.0
-offset_right = 48.0
-offset_bottom = -5.0
-color = Color(0.55, 0.45, 0.36, 1)
-
-[node name="CrackLine" type="Line2D" parent="Visual"]
-points = PackedVector2Array(-18, -8, -10, 0, -14, 7)
-width = 2.0
-default_color = Color(0.12, 0.09, 0.08, 1)
-
-[node name="CrackLine2" type="Line2D" parent="Visual"]
-points = PackedVector2Array(14, -8, 20, -1, 16, 8)
-width = 2.0
-default_color = Color(0.12, 0.09, 0.08, 1)
+[node name="DustParticles" type="CPUParticles2D" parent="Visual"]
+position = Vector2(0, 5)
+emitting = false
+amount = 10
+lifetime = 0.45
+emission_shape = 3
+emission_rect_extents = Vector2(26, 2)
+direction = Vector2(0, 1)
+spread = 28.0
+gravity = Vector2(0, 180)
+initial_velocity_min = 8.0
+initial_velocity_max = 26.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color = Color(0.62, 0.6, 0.56, 0.85)
