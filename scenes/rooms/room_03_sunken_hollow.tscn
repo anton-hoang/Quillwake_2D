@@ -44,10 +44,10 @@ spawn_id = &"from_east"
 facing_direction = -1
 
 [node name="SpawnFromSouthCistern" type="Marker2D" parent="Spawns" groups=["spawn_points"]]
-position = Vector2(248, 224)
+position = Vector2(404, 140)
 script = ExtResource("7_spawn_point")
 spawn_id = &"from_south_cistern"
-facing_direction = 1
+facing_direction = -1
 
 [node name="DoorWest" parent="Doors" instance=ExtResource("2_room_door")]
 position = Vector2(12, 200)
@@ -62,10 +62,12 @@ target_spawn_id = &"from_west"
 direction = 1
 
 [node name="DoorSouthCistern" parent="Doors" instance=ExtResource("2_room_door")]
-position = Vector2(220, 204)
+position = Vector2(432, 120)
 target_room_path = "res://scenes/rooms/room_07_mycelium_cistern.tscn"
 target_spawn_id = &"from_north"
 direction = 1
+require_interact = true
+interact_prompt = "[E] Mycelium Cistern"
 
 [node name="Checkpoint" parent="Props" instance=ExtResource("3_checkpoint")]
 position = Vector2(136, 224)

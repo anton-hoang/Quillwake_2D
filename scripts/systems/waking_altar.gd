@@ -13,6 +13,10 @@ const SPEAKER_NAME: String = "THE WAKING ALTAR"
 @export var is_portal: bool = false
 @export_file("*.tscn") var portal_target_room: String = ""
 @export var portal_target_spawn: StringName = &"default"
+@export var portal_intro_flag: StringName = &"ashen_portal_intro_seen"
+@export var portal_banner_text: String = "ASHEN PORTAL OPENED!"
+@export var portal_dialogue_1: String = "The Rootmother's seal shatters. A scorched gate opens toward the Ashen Canopy."
+@export var portal_dialogue_2: String = "Ember-forged beasts stalk the fallen boughs. Fight through to face The Cinder Warden."
 
 var _active: bool = false
 var _player_in_range: Player = null
@@ -86,7 +90,7 @@ func _set_altar_active(enabled: bool, with_fx: bool) -> void:
 		t.tween_property(self, "modulate:a", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 		Juice.spawn_ring_burst(get_parent(), global_position + Vector2(0.0, -8.0), Color(0.98, 0.88, 0.46, 0.95), 6.0, 32.0, 0.45, 0.45)
 		if is_portal:
-			Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -56.0), "ASHEN PORTAL OPENED!", Color(1.0, 0.72, 0.34, 1.0))
+			Juice.spawn_floating_text(get_parent(), global_position + Vector2(0.0, -56.0), portal_banner_text, Color(1.0, 0.72, 0.34, 1.0))
 
 
 func _activate_portal() -> void:
@@ -96,19 +100,19 @@ func _activate_portal() -> void:
 	if game_ui != null and game_ui.is_modal_ui_open():
 		return
 
-	if not GameState.get_flag(&"ashen_portal_intro_seen") and game_ui != null and game_ui.dialogue_box != null:
-		GameState.set_flag(&"ashen_portal_intro_seen", true)
+	if not portal_intro_flag.is_empty() and not GameState.get_flag(portal_intro_flag) and game_ui != null and game_ui.dialogue_box != null:
+		GameState.set_flag(portal_intro_flag, true)
 		SaveManager.save_game(SaveManager.active_slot)
 		var lines: Array[Dictionary] = [
 			{
 				"speaker": SPEAKER_NAME,
-				"text": "The Rootmother's seal shatters. A scorched gate opens toward the Ashen Canopy.",
+				"text": portal_dialogue_1,
 				"portrait": _portrait_tex,
 				"voice_pitch": 1.06,
 			},
 			{
 				"speaker": SPEAKER_NAME,
-				"text": "Ember-forged beasts stalk the fallen boughs. Fight through to face The Cinder Warden.",
+				"text": portal_dialogue_2,
 				"portrait": _portrait_tex,
 				"voice_pitch": 1.06,
 			},
