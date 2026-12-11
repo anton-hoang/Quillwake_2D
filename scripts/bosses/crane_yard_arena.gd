@@ -7,7 +7,7 @@ extends "res://scripts/systems/room.gd"
 ## Phase 3 collapsing center pit + creeping wall roots + dim_amber_red RoomMood,
 ## and an exported debug helper `apply_arena_phase(phase)` for instant testing.
 
-const DEFAULT_BOSS_BGM: String = "res://assets/audio/bgm_boss_rootmother.wav"
+const DEFAULT_BOSS_BGM: String = "res://assets/audio/bgm_cinder_warden_p3.mp3"
 
 @export_group("Arena References")
 @export var boss_path: NodePath = NodePath("Props/BossArena/GantryWarden")
@@ -150,14 +150,14 @@ func apply_arena_phase(phase: int) -> void:
 	# Creeping wall roots (Phase 3)
 	_set_wall_roots_active(center_collapsed)
 
-	# RoomMood switch
+	# RoomMood switch (Phase 1-2: cold industrial Iron Scaffold; Phase 3: molten forge dim_amber_red)
 	if target_phase >= 3:
 		mood = RoomMood.PRESET_DIM_AMBER_RED
 		use_custom_ambient = false
 	else:
-		mood = RoomMood.PRESET_WARM_FOG
+		mood = RoomMood.PRESET_GLOW_DARK
 		use_custom_ambient = true
-		ambient_color = Color(0.92, 0.88, 0.8, 1.0)
+		ambient_color = Color(0.74, 0.84, 0.92, 1.0)
 	RoomMood.apply_to_room(self)
 
 

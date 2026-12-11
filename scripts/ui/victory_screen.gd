@@ -16,7 +16,10 @@ var _ui_click_sfx: AudioStream = null
 var _ui_hover_sfx: AudioStream = null
 
 @onready var _root: Control = $Root
+@onready var _title_label: Label = $Root/VictoryPanel/MarginContainer/VBoxContainer/TitleLabel
+@onready var _subtitle_label: Label = $Root/VictoryPanel/MarginContainer/VBoxContainer/SubtitleLabel
 @onready var _time_value: Label = $Root/VictoryPanel/MarginContainer/VBoxContainer/StatsGrid/TimeValue
+@onready var _bosses_value: Label = get_node_or_null("Root/VictoryPanel/MarginContainer/VBoxContainer/StatsGrid/BossesValue") as Label
 @onready var _rooms_value: Label = $Root/VictoryPanel/MarginContainer/VBoxContainer/StatsGrid/RoomsValue
 @onready var _shards_value: Label = $Root/VictoryPanel/MarginContainer/VBoxContainer/StatsGrid/ShardsValue
 @onready var _deaths_value: Label = $Root/VictoryPanel/MarginContainer/VBoxContainer/StatsGrid/DeathsValue
@@ -48,7 +51,28 @@ func open_victory() -> void:
 	_root.visible = true
 	get_tree().paused = true
 
+	var has_root: bool = GameState.get_flag(&"boss_rootmother_defeated")
+	var has_cinder: bool = GameState.get_flag(&"cinder_warden_defeated")
+	var has_gantry: bool = GameState.get_flag(&"boss_gantry_defeated")
+	var defeated_count: int = int(has_root) + int(has_cinder) + int(has_gantry)
+
+	if defeated_count >= 3:
+		_title_label.text = "TRUE ENDING - MOSSWAKE REBORN"
+		_subtitle_label.text = "ALL 3 GUARDIANS VANQUISHED"
+		_subtitle_label.add_theme_color_override(&"font_color", Color(0.56, 0.94, 1.0, 1.0))
+	elif has_gantry:
+		_title_label.text = "MOSSWAKE AWAKENED"
+		_subtitle_label.text = "THE GANTRY WARDEN VANQUISHED"
+	elif has_cinder:
+		_title_label.text = "MOSSWAKE AWAKENED"
+		_subtitle_label.text = "THE CINDER WARDEN VANQUISHED"
+	else:
+		_title_label.text = "MOSSWAKE AWAKENED"
+		_subtitle_label.text = "THE ROOTMOTHER VANQUISHED"
+
 	_time_value.text = _format_play_time(GameState.play_time_seconds)
+	if _bosses_value != null:
+		_bosses_value.text = "%d / 3" % defeated_count
 	_rooms_value.text = "%d / %d" % [GameState.get_world_visited_room_count(), GameState.TOTAL_WORLD_ROOMS]
 	_shards_value.text = "%d / %d" % [GameState.ember_shards, GameState.MAX_EMBER_SHARDS]
 	_deaths_value.text = str(GameState.death_count)
