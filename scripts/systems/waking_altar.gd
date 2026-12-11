@@ -152,6 +152,48 @@ func _open_victory(game_ui: GameUI) -> void:
 
 
 func _get_ending_lines() -> Array[Dictionary]:
+	if boss_id == &"gantry_warden":
+		var all_three: bool = (
+			GameState.get_flag(&"boss_rootmother_defeated")
+			and GameState.get_flag(&"cinder_warden_defeated")
+			and GameState.get_flag(&"boss_gantry_defeated")
+		)
+		if all_three:
+			return [
+				{
+					"speaker": SPEAKER_NAME,
+					"text": "The Gantry Warden falls silent. The iron gears of the skyway finally rest.",
+					"portrait": _portrait_tex,
+					"voice_pitch": 1.04,
+				},
+				{
+					"speaker": SPEAKER_NAME,
+					"text": "Rootmother, Cinder Warden, and Gantry Warden — all three seals have been broken.",
+					"portrait": _portrait_tex,
+					"voice_pitch": 1.06,
+				},
+				{
+					"speaker": SPEAKER_NAME,
+					"text": "From moss to ash to iron heights, Mosswake is free at last. Your legend endures.",
+					"portrait": _portrait_tex,
+					"voice_pitch": 1.08,
+				},
+			]
+		return [
+			{
+				"speaker": SPEAKER_NAME,
+				"text": "The Gantry Warden collapses into stillness atop the Crane Yard.",
+				"portrait": _portrait_tex,
+				"voice_pitch": 1.05,
+			},
+			{
+				"speaker": SPEAKER_NAME,
+				"text": "The rusted skyway lies open — rest in victory, or seek any guardians still waiting below.",
+				"portrait": _portrait_tex,
+				"voice_pitch": 1.06,
+			},
+		]
+
 	if GameState.ember_shards >= GameState.MAX_EMBER_SHARDS:
 		return [
 			{
