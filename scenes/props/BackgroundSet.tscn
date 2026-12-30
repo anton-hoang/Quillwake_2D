@@ -21,7 +21,7 @@ repeat_size = Vector2(960, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="FarSkyLayer"]
-modulate = Color(0.95, 1, 0.98, 1)
+modulate = Color(0.74, 0.82, 0.78, 1)
 texture = ExtResource("2_layer1_far")
 centered = false
 
@@ -32,7 +32,7 @@ repeat_size = Vector2(960, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="DistantRuinsLayer"]
-modulate = Color(0.82, 0.9, 0.86, 1)
+modulate = Color(0.5, 0.58, 0.54, 1)
 texture = ExtResource("3_layer2_midfar")
 centered = false
 
@@ -43,7 +43,7 @@ repeat_size = Vector2(960, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="MidTreesLayer"]
-modulate = Color(0.7, 0.75, 0.62, 1)
+modulate = Color(0.38, 0.44, 0.38, 1)
 texture = ExtResource("4_layer3_mid")
 centered = false
 
