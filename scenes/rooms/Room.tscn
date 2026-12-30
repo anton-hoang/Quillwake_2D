@@ -15,7 +15,7 @@ offset_bottom = 270.0
 color = Color(0.04, 0.06, 0.06, 1)
 
 [node name="DecorationLayer" type="TileMapLayer" parent="."]
-modulate = Color(0.66, 0.68, 0.6, 1)
+modulate = Color(0.48, 0.52, 0.46, 0.92)
 z_index = -2
 tile_set = ExtResource("2_tileset")
 collision_enabled = false
